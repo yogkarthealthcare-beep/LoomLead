@@ -14,6 +14,7 @@ import { AuthService } from '../../services/auth.service';
 interface QueueContactState extends WhatsappOutreachContact {
   sent?: boolean;
   copied?: boolean;
+  converted?: boolean;
 }
 
 @Component({
@@ -51,6 +52,18 @@ export class WhatsappChatbotModalComponent implements OnInit, OnDestroy {
   actionToast: string = '';
   activeCommunityContextName: string | null = null;
   activeCommunityContextId: string | null = null;
+
+  // AI Customizer & Project Conversion state
+  aiGoalPrompt: string = '';
+  isAiGenerating: boolean = false;
+  showConvertPanel: boolean = false;
+  isConvertingProject: boolean = false;
+  projectForm = {
+    project_type: 'Website Maintenance & AMC',
+    stage: 'Qualified',
+    budget_value: 6999,
+    requirements_notes: ''
+  };
 
   private sub?: Subscription;
 
@@ -109,13 +122,25 @@ export class WhatsappChatbotModalComponent implements OnInit, OnDestroy {
   applyTemplateForCurrentContact(): void {
     if (!this.templates.length) return;
     let tpl: WhatsappChatbotTemplate | undefined;
+    const hasWebsite = this.currentHasWebsite;
+    const desiredMode = hasWebsite ? 'has_website' : 'no_website';
 
     if (this.autoMatchCategory && this.currentContact) {
       const cat = (this.currentContact.category || '').toLowerCase();
       tpl = this.templates.find(t => {
+        if (t.target_website_mode !== desiredMode) return false;
         const keywords = (t.category_match || '').toLowerCase().split(/[/,&]+/).map(s => s.trim()).filter(Boolean);
-        return keywords.some(k => k !== 'all' && cat.includes(k));
+        return keywords.some(k => !['all', 'existing website'].includes(k) && cat.includes(k));
       });
+      if (!tpl && hasWebsite) {
+        tpl = this.templates.find(t => t.target_website_mode === 'has_website');
+      }
+      if (!tpl) {
+        tpl = this.templates.find(t => {
+          const keywords = (t.category_match || '').toLowerCase().split(/[/,&]+/).map(s => s.trim()).filter(Boolean);
+          return keywords.some(k => !['all', 'existing website'].includes(k) && cat.includes(k));
+        });
+      }
     } else if (this.selectedTemplateId !== 'auto') {
       tpl = this.templates.find(t => t.id === this.selectedTemplateId);
     }
@@ -131,11 +156,83 @@ export class WhatsappChatbotModalComponent implements OnInit, OnDestroy {
     }
   }
 
+  get currentHasWebsite(): boolean {
+    const w = this.currentContact?.website;
+    return Boolean(w && String(w).trim() && w !== 'N/A');
+  }
+
+  get currentDomainName(): string {
+    return this.currentHasWebsite ? this.waService.extractDomainName(this.currentContact?.website) : '';
+  }
+
   selectContactIndex(idx: number): void {
     this.activeIndex = idx;
+    this.showConvertPanel = false;
     if (this.autoMatchCategory) {
       this.applyTemplateForCurrentContact();
     }
+  }
+
+  aiCustomizeForCurrent(): void {
+    if (!this.currentContact) return;
+    this.isAiGenerating = true;
+    this.waService.aiCustomizePitch(this.currentContact, this.aiGoalPrompt).subscribe({
+      next: (res) => {
+        this.isAiGenerating = false;
+        if (res?.website_flow_blueprint) this.customFlowBlueprint = res.website_flow_blueprint;
+        if (res?.message_template) this.customMessageTemplate = res.message_template;
+        if (Array.isArray(res?.chatbot_menu_json)) this.customMenuOptions = res.chatbot_menu_json;
+        this.actionToast = `✨ AI customized pitch for ${this.currentContact?.business_name} (${this.currentHasWebsite ? 'Existing Website: ' + this.currentDomainName : 'New Website Pitch'})!`;
+      },
+      error: () => {
+        this.isAiGenerating = false;
+      }
+    });
+  }
+
+  openConvertToProjectPanel(): void {
+    if (!this.currentContact) return;
+    this.projectForm = {
+      project_type: this.currentHasWebsite ? 'Website Maintenance, Domain & Changes' : 'New Website Development',
+      stage: 'Qualified',
+      budget_value: this.currentHasWebsite ? 5999 : 8999,
+      requirements_notes: ''
+    };
+    this.showConvertPanel = !this.showConvertPanel;
+  }
+
+  confirmConvertToProject(): void {
+    if (!this.currentContact) return;
+    if (this.authService.isDemo()) {
+      this.authService.triggerDemoLock('Convert Agreed Customer to Project');
+      return;
+    }
+
+    this.isConvertingProject = true;
+    this.waService.convertToProject({
+      lead_id: this.currentContact.lead_id || null,
+      community_id: this.activeCommunityContextId,
+      business_name: this.currentContact.business_name,
+      phone: this.currentContact.phone,
+      category: this.currentContact.category || 'Business',
+      city: this.currentContact.city || '',
+      website: this.currentContact.website || '',
+      project_type: this.projectForm.project_type,
+      stage: this.projectForm.stage,
+      budget_value: Number(this.projectForm.budget_value) || 0,
+      requirements_notes: this.projectForm.requirements_notes
+    }).subscribe({
+      next: (res) => {
+        this.isConvertingProject = false;
+        this.showConvertPanel = false;
+        if (this.currentContact) this.currentContact.converted = true;
+        this.actionToast = `🎉 ${res.message || 'Project converted & kickoff task created in CRM!'}`;
+      },
+      error: (err) => {
+        this.isConvertingProject = false;
+        this.actionToast = err?.error?.message || 'Failed to convert to project.';
+      }
+    });
   }
 
   get renderedMessage(): string {

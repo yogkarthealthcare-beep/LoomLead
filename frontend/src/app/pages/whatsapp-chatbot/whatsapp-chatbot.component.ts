@@ -37,21 +37,29 @@ export class WhatsappChatbotComponent implements OnInit {
   editForm: WhatsappChatbotTemplate = {
     name: '',
     category_match: '',
+    target_website_mode: 'any',
     website_flow_blueprint: '',
     message_template: '',
     chatbot_menu_json: []
   };
 
-  // Live Chatbot Simulator
+  // Live AI Chatbot Simulator
+  simSampleMode: 'no_website' | 'has_website' = 'has_website';
   simSampleContact = {
     business_name: 'MedPlus Pharma & Care',
     category: 'Pharma / Medical',
     city: 'Kanpur',
     phone: '+91 98765 43210',
-    website: ''
+    website: 'https://medpluskanpur.in'
   };
   simulatorChat: { from: 'bot' | 'user'; text: string }[] = [];
   simulatorInput: string = '';
+  simAgreedDetected: boolean = false;
+  simSuggestedProjectType: string = 'Website Maintenance & AMC';
+  simSuggestedBudget: number = 6999;
+  isSimThinking: boolean = false;
+  isAiBuildingTemplate: boolean = false;
+  aiTemplatePrompt: string = '';
 
   // Outreach Logs Tab
   logs: any[] = [];
@@ -182,10 +190,23 @@ export class WhatsappChatbotComponent implements OnInit {
       id: tpl.id,
       name: tpl.name,
       category_match: tpl.category_match,
+      target_website_mode: tpl.target_website_mode || 'any',
       website_flow_blueprint: tpl.website_flow_blueprint,
       message_template: tpl.message_template,
       chatbot_menu_json: JSON.parse(JSON.stringify(tpl.chatbot_menu_json || []))
     };
+    if (tpl.target_website_mode === 'no_website') {
+      this.setSimSampleMode('no_website');
+    } else if (tpl.target_website_mode === 'has_website') {
+      this.setSimSampleMode('has_website');
+    } else {
+      this.resetSimulator();
+    }
+  }
+
+  setSimSampleMode(mode: 'no_website' | 'has_website'): void {
+    this.simSampleMode = mode;
+    this.simSampleContact.website = mode === 'has_website' ? 'https://medpluskanpur.in' : '';
     this.resetSimulator();
   }
 
@@ -194,6 +215,7 @@ export class WhatsappChatbotComponent implements OnInit {
     this.editForm = {
       name: 'New Custom Industry Pitch',
       category_match: 'Pharma / Medical',
+      target_website_mode: this.simSampleMode,
       website_flow_blueprint:
         '1. Brand Hero & Direct Trust Banner\n2. Services / Products Showcase\n3. Instant WhatsApp Order / Booking\n4. Google Maps & Verified Reviews',
       message_template:
@@ -204,6 +226,23 @@ export class WhatsappChatbotComponent implements OnInit {
       ]
     };
     this.resetSimulator();
+  }
+
+  aiGenerateEditForm(): void {
+    this.isAiBuildingTemplate = true;
+    this.waService.aiCustomizePitch(this.simSampleContact, this.aiTemplatePrompt).subscribe({
+      next: (res) => {
+        this.isAiBuildingTemplate = false;
+        if (res?.website_flow_blueprint) this.editForm.website_flow_blueprint = res.website_flow_blueprint;
+        if (res?.message_template) this.editForm.message_template = res.message_template;
+        if (Array.isArray(res?.chatbot_menu_json)) this.editForm.chatbot_menu_json = res.chatbot_menu_json;
+        this.resetSimulator();
+        this.showToast(`✨ AI Chatbot template customized for ${this.simSampleMode === 'has_website' ? 'Existing Website AMC/Domain' : 'New Website Build'}!`);
+      },
+      error: () => {
+        this.isAiBuildingTemplate = false;
+      }
+    });
   }
 
   saveTemplate(): void {
@@ -245,6 +284,7 @@ export class WhatsappChatbotComponent implements OnInit {
   }
 
   resetSimulator(): void {
+    this.simAgreedDetected = false;
     const initialMsg = this.waService.renderMessagePreview(
       this.simSampleContact,
       this.editForm.message_template,
@@ -260,28 +300,81 @@ export class WhatsappChatbotComponent implements OnInit {
 
     this.simulatorChat.push({ from: 'user', text: input });
     this.simulatorInput = '';
+    this.isSimThinking = true;
 
-    const match = (this.editForm.chatbot_menu_json || []).find(
-      (opt: ChatbotMenuOption) =>
-        opt.key.toLowerCase() === input.toLowerCase() ||
-        opt.label.toLowerCase().includes(input.toLowerCase())
-    );
-
-    setTimeout(() => {
-      if (match) {
-        const replyRendered = match.reply
-          .replace(/\{\{business_name\}\}/gi, this.simSampleContact.business_name)
-          .replace(/\{\{category\}\}/gi, this.simSampleContact.category)
-          .replace(/\{\{city\}\}/gi, this.simSampleContact.city)
-          .replace(/\{\{phone\}\}/gi, this.simSampleContact.phone);
-        this.simulatorChat.push({ from: 'bot', text: replyRendered });
-      } else {
+    this.waService.aiChatReply(this.simSampleContact, input, this.editForm.chatbot_menu_json).subscribe({
+      next: (res) => {
+        this.isSimThinking = false;
+        this.simulatorChat.push({ from: 'bot', text: res?.reply || 'Thank you for your reply!' });
+        if (res?.agreed) {
+          this.simAgreedDetected = true;
+          this.simSuggestedProjectType = res.suggested_project_type || this.simSuggestedProjectType;
+          this.simSuggestedBudget = res.suggested_budget || this.simSuggestedBudget;
+        }
+      },
+      error: () => {
+        this.isSimThinking = false;
         this.simulatorChat.push({
           from: 'bot',
-          text: 'Dhanyawad! Kripya menu mein se number reply karein (e.g. 1, 2, 3) ya hamari team aapse call par connect karegi.'
+          text: 'Dhanyawad! Hamari team aapke query par turant connect karegi.'
         });
       }
-    }, 250);
+    });
+  }
+
+  convertSimulatorLeadToProject(): void {
+    if (this.authService.isDemo()) {
+      this.authService.triggerDemoLock('Convert Agreed Customer to Project');
+      return;
+    }
+    this.waService.convertToProject({
+      business_name: this.simSampleContact.business_name,
+      phone: this.simSampleContact.phone,
+      category: this.simSampleContact.category,
+      city: this.simSampleContact.city,
+      website: this.simSampleContact.website,
+      project_type: this.simSuggestedProjectType,
+      stage: 'Qualified',
+      budget_value: this.simSuggestedBudget,
+      requirements_notes: 'Converted from WhatsApp AI Chatbot discussion'
+    }).subscribe({
+      next: (res) => {
+        this.showToast(`🎉 ${res.message}`);
+        this.loadAll();
+      },
+      error: (err) => this.showToast(err?.error?.message || 'Error converting project')
+    });
+  }
+
+  convertLogToProject(log: any): void {
+    if (this.authService.isDemo()) {
+      this.authService.triggerDemoLock('Convert Customer to Project');
+      return;
+    }
+    const projectType = prompt(
+      'Enter Project Type (e.g. Website Maintenance & AMC, Domain & Server Fix, New Website Development):',
+      'Website Maintenance & AMC'
+    );
+    if (!projectType) return;
+
+    this.waService.convertToProject({
+      log_id: log.id,
+      lead_id: log.lead_id || null,
+      community_id: log.community_id || null,
+      business_name: log.business_name || 'Business',
+      phone: log.phone,
+      category: log.category || 'Business',
+      project_type: projectType,
+      stage: 'Qualified',
+      budget_value: 6999,
+      requirements_notes: `Converted from WhatsApp outreach (${log.launch_method})`
+    }).subscribe({
+      next: (res) => {
+        this.showToast(`🎉 ${res.message}`);
+        this.loadAll();
+      },
+      error: (err) => this.showToast(err?.error?.message || 'Failed to convert log to project')
+    });
   }
 
   showToast(msg: string): void {

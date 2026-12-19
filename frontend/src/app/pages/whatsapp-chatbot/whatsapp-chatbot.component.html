@@ -210,8 +210,14 @@
             (click)="selectTemplate(tpl)"
             class="list-group-item list-group-item-action p-2 px-3 text-start"
             [class.bg-primary-subtle]="activeTemplate?.id === tpl.id">
-            <div class="fw-bold text-dark" style="font-size: 0.78rem;">{{ tpl.name }}</div>
-            <div class="text-muted" style="font-size: 0.68rem;">Match: {{ tpl.category_match }}</div>
+            <div class="d-flex align-items-center justify-content-between gap-1">
+              <div class="fw-bold text-dark text-truncate" style="font-size: 0.78rem;">{{ tpl.name }}</div>
+            </div>
+            <div class="d-flex align-items-center gap-1 mt-1" style="font-size: 0.65rem;">
+              <span *ngIf="tpl.target_website_mode === 'has_website'" class="badge bg-indigo-subtle text-primary border" style="font-size: 0.6rem;">🛠️ Has Website (AMC/Domain)</span>
+              <span *ngIf="tpl.target_website_mode !== 'has_website'" class="badge bg-success-subtle text-success border" style="font-size: 0.6rem;">🌐 No Website (New Build)</span>
+              <span class="text-muted text-truncate">{{ tpl.category_match }}</span>
+            </div>
           </button>
         </div>
       </div>
@@ -227,14 +233,36 @@
           </button>
         </div>
         <div class="card-body p-3">
+          <!-- AI Auto-Customize Prompt -->
+          <div class="mb-2 p-2 rounded-2 bg-primary-subtle border border-primary-subtle">
+            <label class="form-label fw-bold text-primary mb-1" style="font-size: 0.7rem;">
+              <i class="bi bi-stars me-1"></i> AI Pitch Generator ({{ simSampleMode === 'has_website' ? 'Existing Site Maintenance / Domain / Renewal' : 'New Website Build' }})
+            </label>
+            <div class="input-group input-group-sm">
+              <input type="text" class="form-control" [(ngModel)]="aiTemplatePrompt"
+                placeholder="e.g. Domain renewal + server error fix + monthly AMC">
+              <button type="button" class="btn btn-primary fw-semibold" [disabled]="isAiBuildingTemplate" (click)="aiGenerateEditForm()">
+                {{ isAiBuildingTemplate ? 'Writing...' : '✨ AI Generate' }}
+              </button>
+            </div>
+          </div>
+
           <div class="row g-2 mb-2">
-            <div class="col-7">
+            <div class="col-5">
               <label class="form-label fw-semibold mb-1" style="font-size: 0.72rem;">Template Name</label>
               <input type="text" class="form-control form-control-sm" [(ngModel)]="editForm.name">
             </div>
-            <div class="col-5">
-              <label class="form-label fw-semibold mb-1" style="font-size: 0.72rem;">Category Match</label>
-              <input type="text" class="form-control form-control-sm" [(ngModel)]="editForm.category_match" placeholder="e.g. Pharma / Medical">
+            <div class="col-3">
+              <label class="form-label fw-semibold mb-1" style="font-size: 0.72rem;">Category</label>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="editForm.category_match" placeholder="Pharma">
+            </div>
+            <div class="col-4">
+              <label class="form-label fw-semibold mb-1" style="font-size: 0.72rem;">Target Mode</label>
+              <select class="form-select form-select-sm" [(ngModel)]="editForm.target_website_mode">
+                <option value="has_website">🛠️ Has Website</option>
+                <option value="no_website">🌐 No Website</option>
+                <option value="any">✨ Both</option>
+              </select>
             </div>
           </div>
 
@@ -282,16 +310,29 @@
           <button type="button" class="btn btn-light btn-sm py-0 px-2" style="font-size: 0.68rem;" (click)="resetSimulator()">Reset</button>
         </div>
 
-        <div class="p-2 bg-white border-bottom row g-1">
-          <div class="col-6">
-            <input type="text" class="form-control form-control-sm" style="font-size: 0.7rem;" [(ngModel)]="simSampleContact.business_name" (ngModelChange)="resetSimulator()" placeholder="Sample Business">
+        <div class="p-2 bg-white border-bottom">
+          <div class="btn-group btn-group-sm w-100 mb-2">
+            <button type="button" class="btn" [class.btn-primary]="simSampleMode === 'has_website'" [class.btn-outline-secondary]="simSampleMode !== 'has_website'" (click)="setSimSampleMode('has_website')" style="font-size: 0.68rem;">
+              🛠️ Has Website (AMC / Domain)
+            </button>
+            <button type="button" class="btn" [class.btn-success]="simSampleMode === 'no_website'" [class.btn-outline-secondary]="simSampleMode !== 'no_website'" (click)="setSimSampleMode('no_website')" style="font-size: 0.68rem;">
+              🌐 No Website (New Build)
+            </button>
           </div>
-          <div class="col-6">
-            <input type="text" class="form-control form-control-sm" style="font-size: 0.7rem;" [(ngModel)]="simSampleContact.city" (ngModelChange)="resetSimulator()" placeholder="Sample City">
+          <div class="row g-1">
+            <div class="col-4">
+              <input type="text" class="form-control form-control-sm" style="font-size: 0.68rem;" [(ngModel)]="simSampleContact.business_name" (ngModelChange)="resetSimulator()" placeholder="Business">
+            </div>
+            <div class="col-4">
+              <input type="text" class="form-control form-control-sm" style="font-size: 0.68rem;" [(ngModel)]="simSampleContact.website" (ngModelChange)="resetSimulator()" placeholder="Website URL">
+            </div>
+            <div class="col-4">
+              <input type="text" class="form-control form-control-sm" style="font-size: 0.68rem;" [(ngModel)]="simSampleContact.city" (ngModelChange)="resetSimulator()" placeholder="City">
+            </div>
           </div>
         </div>
 
-        <div class="card-body p-2 px-3 flex-grow-1 overflow-auto" style="background: #efeae2; min-height: 320px; max-height: 400px;">
+        <div class="card-body p-2 px-3 flex-grow-1 overflow-auto" style="background: #efeae2; min-height: 290px; max-height: 360px;">
           <div *ngFor="let m of simulatorChat" class="mb-2 d-flex" [class.justify-content-end]="m.from === 'user'">
             <div
               class="p-2 px-3 rounded-3 shadow-sm"
@@ -299,16 +340,31 @@
               [style.background-color]="m.from === 'user' ? '#d9fdd3' : '#ffffff'"
               style="max-width: 90%; font-size: 0.74rem; white-space: pre-wrap; line-height: 1.4;">{{ m.text }}</div>
           </div>
+          <div *ngIf="isSimThinking" class="text-muted small fst-italic">AI Chatbot typing...</div>
+        </div>
+
+        <!-- Customer Agreed Banner -->
+        <div *ngIf="simAgreedDetected" class="bg-primary-subtle border-top border-primary p-2 px-3 d-flex align-items-center justify-content-between gap-2">
+          <div style="font-size: 0.72rem;">
+            <strong class="text-primary">🎉 Customer Agreed!</strong>
+            <div class="text-muted">{{ simSuggestedProjectType }} (₹{{ simSuggestedBudget }})</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm rounded-pill fw-bold" style="font-size: 0.7rem;" (click)="convertSimulatorLeadToProject()">
+            Cover Project →
+          </button>
         </div>
 
         <div class="card-footer bg-white p-2 border-top">
           <div class="d-flex flex-wrap gap-1 mb-2">
-            <button *ngFor="let opt of editForm.chatbot_menu_json" type="button" class="btn btn-outline-success btn-sm py-0 px-2 rounded-pill" style="font-size: 0.68rem;" (click)="simulateUserReply(opt.key)">
+            <button *ngFor="let opt of editForm.chatbot_menu_json" type="button" class="btn btn-outline-success btn-sm py-0 px-2 rounded-pill" style="font-size: 0.66rem;" (click)="simulateUserReply(opt.key)">
               Reply "{{ opt.key }}"
+            </button>
+            <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 rounded-pill" style="font-size: 0.66rem;" (click)="simulateUserReply('Domain renewal aur server fix karwana hai, agree!')">
+              Test: "Domain fix, Agree"
             </button>
           </div>
           <div class="input-group input-group-sm">
-            <input type="text" class="form-control" [(ngModel)]="simulatorInput" (keyup.enter)="simulateUserReply()" placeholder="Type 1, 2, 3 to test bot...">
+            <input type="text" class="form-control" [(ngModel)]="simulatorInput" (keyup.enter)="simulateUserReply()" placeholder="Ask about domain, server, changes, price, or 'agree'...">
             <button type="button" class="btn btn-success" (click)="simulateUserReply()"><i class="bi bi-send-fill"></i></button>
           </div>
         </div>
@@ -331,23 +387,33 @@
             <th>PHONE</th>
             <th>CATEGORY</th>
             <th>COMMUNITY</th>
-            <th>METHOD</th>
+            <th>STATUS / PROJECT</th>
             <th>MESSAGE PREVIEW</th>
             <th>TIME</th>
+            <th class="text-end">ACTION</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngIf="logs.length === 0">
-            <td colspan="7" class="text-center py-4 text-muted">No WhatsApp messages launched yet. Select contacts in Google Maps Finder or Leads to launch!</td>
+            <td colspan="8" class="text-center py-4 text-muted">No WhatsApp messages launched yet. Select contacts in Google Maps Finder or Leads to launch!</td>
           </tr>
           <tr *ngFor="let l of logs">
             <td class="fw-semibold">{{ l.business_name }}</td>
             <td class="font-monospace text-primary">{{ l.phone }}</td>
             <td><span class="badge bg-light text-dark border">{{ l.category }}</span></td>
             <td><span *ngIf="l.community_name" class="badge bg-primary-subtle text-primary">{{ l.community_name }}</span><span *ngIf="!l.community_name">-</span></td>
-            <td><span class="badge bg-success-subtle text-success">{{ l.launch_method }}</span></td>
-            <td class="text-muted text-truncate" style="max-width: 280px;">{{ l.rendered_message }}</td>
+            <td>
+              <span *ngIf="l.status === 'converted_project'" class="badge bg-primary">{{ l.project_type || 'Project Covered' }}</span>
+              <span *ngIf="l.status !== 'converted_project'" class="badge bg-success-subtle text-success">{{ l.launch_method }}</span>
+            </td>
+            <td class="text-muted text-truncate" style="max-width: 240px;">{{ l.rendered_message }}</td>
             <td class="text-muted" style="font-size: 0.7rem;">{{ l.created_at | date:'short' }}</td>
+            <td class="text-end">
+              <button *ngIf="l.status !== 'converted_project'" type="button" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size: 0.68rem;" (click)="convertLogToProject(l)">
+                Agreed → Project
+              </button>
+              <span *ngIf="l.status === 'converted_project'" class="badge bg-success-subtle text-success" style="font-size: 0.65rem;">✓ Lead &amp; Task Created</span>
+            </td>
           </tr>
         </tbody>
       </table>

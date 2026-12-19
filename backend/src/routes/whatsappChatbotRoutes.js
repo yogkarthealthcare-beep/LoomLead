@@ -130,7 +130,44 @@ router.delete('/communities/:id/members/:memberId', async (req, res) => {
   }
 });
 
-// 3. Zero-API Queue Preview & Send Logging
+// 3. AI Chatbot Customization, Conversational Replies & Project Conversion
+router.post('/ai-customize', async (req, res) => {
+  try {
+    const { contact, goal_prompt } = req.body;
+    const result = await whatsappChatbotService.aiCustomizePitch(contact || {}, goal_prompt || '');
+    res.json({ success: true, data: result });
+  } catch (err) {
+    console.error('AI customize pitch error:', err);
+    res.status(400).json({ success: false, message: err.message });
+  }
+});
+
+router.post('/ai-reply', async (req, res) => {
+  try {
+    const { contact, message, menu_options } = req.body;
+    const result = await whatsappChatbotService.aiChatReply(contact || {}, message || '', menu_options || []);
+    res.json({ success: true, data: result });
+  } catch (err) {
+    console.error('AI chat reply error:', err);
+    res.status(400).json({ success: false, message: err.message });
+  }
+});
+
+router.post('/convert-to-project', async (req, res) => {
+  try {
+    const result = await whatsappChatbotService.convertToProject(req.tenantId, req.user.id, req.body);
+    res.status(201).json({
+      success: true,
+      data: result,
+      message: `Converted "${result.lead.company_name || result.lead.name}" to ${result.stage} Project (${result.project_type}) & created kickoff task!`
+    });
+  } catch (err) {
+    console.error('Convert to project error:', err);
+    res.status(400).json({ success: false, message: err.message });
+  }
+});
+
+// 4. Zero-API Queue Preview & Send Logging
 router.post('/prepare-queue', async (req, res) => {
   try {
     const result = await whatsappChatbotService.prepareQueue(req.tenantId, req.body);

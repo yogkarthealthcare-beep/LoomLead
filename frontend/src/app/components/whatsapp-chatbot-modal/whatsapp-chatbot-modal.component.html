@@ -76,9 +76,10 @@
                     <div class="fw-bold text-dark text-truncate" style="font-size: 0.78rem;">
                       {{ i + 1 }}. {{ c.business_name }}
                     </div>
-                    <span *ngIf="c.sent" class="badge bg-success rounded-pill" style="font-size: 0.6rem;">✓ Launched</span>
+                    <span *ngIf="c.converted" class="badge bg-primary rounded-pill" style="font-size: 0.6rem;">★ Project</span>
+                    <span *ngIf="!c.converted && c.sent" class="badge bg-success rounded-pill" style="font-size: 0.6rem;">✓ Launched</span>
                     <span *ngIf="c.is_dnd" class="badge bg-danger rounded-pill" style="font-size: 0.6rem;">DND</span>
-                    <span *ngIf="!c.sent && !c.is_dnd" class="badge bg-light text-muted border rounded-pill" style="font-size: 0.6rem;">Ready</span>
+                    <span *ngIf="!c.converted && !c.sent && !c.is_dnd" class="badge bg-light text-muted border rounded-pill" style="font-size: 0.6rem;">Ready</span>
                   </div>
                   <div class="d-flex align-items-center justify-content-between mt-1" style="font-size: 0.68rem;">
                     <span class="text-primary font-monospace">{{ c.phone }}</span>
@@ -86,10 +87,10 @@
                   </div>
                   <div class="mt-1 d-flex align-items-center gap-1" style="font-size: 0.64rem;">
                     <span *ngIf="!c.website || c.website === 'N/A'" class="text-danger fw-semibold">
-                      <i class="bi bi-exclamation-circle-fill"></i> No Website (Hot Web Pitch)
+                      <i class="bi bi-rocket-takeoff-fill"></i> No Website (New Build Pitch)
                     </span>
-                    <span *ngIf="c.website && c.website !== 'N/A'" class="text-muted text-truncate">
-                      <i class="bi bi-globe2 text-info"></i> {{ c.website }}
+                    <span *ngIf="c.website && c.website !== 'N/A'" class="text-indigo fw-semibold text-truncate" style="color: #4f46e5;">
+                      <i class="bi bi-tools"></i> Has Site: {{ waService.extractDomainName(c.website) }} (AMC/Domain Pitch)
                     </span>
                   </div>
                 </button>
@@ -110,11 +111,30 @@
               </div>
               <div class="card-body p-2 px-3 overflow-auto" style="max-height: 450px;">
                 <div class="mb-2">
-                  <label class="form-label fw-bold text-dark mb-1" style="font-size: 0.72rem;">Industry / Chatbot Blueprint</label>
+                  <label class="form-label fw-bold text-dark mb-1" style="font-size: 0.72rem;">Industry / Website Status Blueprint</label>
                   <select class="form-select form-select-sm" style="font-size: 0.75rem;" [(ngModel)]="selectedTemplateId" (change)="onTemplateSelectChange()">
-                    <option value="auto">✨ Auto-Match by Business Category ({{ currentContact?.category || 'General' }})</option>
-                    <option *ngFor="let tpl of templates" [value]="tpl.id">{{ tpl.name }} ({{ tpl.category_match }})</option>
+                    <option value="auto">
+                      ✨ Smart Auto-Match ({{ currentHasWebsite ? 'Has Site: ' + currentDomainName : 'No Site: New Build' }})
+                    </option>
+                    <option *ngFor="let tpl of templates" [value]="tpl.id">
+                      {{ tpl.target_website_mode === 'has_website' ? '🛠️' : '🌐' }} {{ tpl.name }}
+                    </option>
                   </select>
+                </div>
+
+                <!-- AI Pitch Customizer Bar -->
+                <div class="mb-2 p-2 rounded-2 bg-primary-subtle border border-primary-subtle">
+                  <label class="form-label fw-bold text-primary mb-1" style="font-size: 0.7rem;">
+                    <i class="bi bi-stars me-1"></i> AI Customize Pitch for {{ currentContact?.business_name }}
+                  </label>
+                  <div class="input-group input-group-sm">
+                    <input type="text" class="form-control" style="font-size: 0.72rem;" [(ngModel)]="aiGoalPrompt"
+                      placeholder="e.g. Domain renewal, server fix, or new booking site...">
+                    <button type="button" class="btn btn-primary fw-semibold" [disabled]="isAiGenerating" (click)="aiCustomizeForCurrent()">
+                      <span *ngIf="isAiGenerating" class="spinner-border spinner-border-sm"></span>
+                      <span *ngIf="!isAiGenerating">AI Write</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div class="mb-2">
@@ -127,7 +147,7 @@
                 <div class="mb-2">
                   <label class="form-label fw-bold text-dark mb-1" style="font-size: 0.72rem;">
                     Main WhatsApp Pitch Message
-                    <span class="text-muted fw-normal" ngNonBindable>(Tags: {{business_name}}, {{city}}, {{category}}, {{website_status}})</span>
+                    <span class="text-muted fw-normal" ngNonBindable>(Tags: {{business_name}}, {{domain_name}}, {{city}}, {{category}})</span>
                   </label>
                   <textarea class="form-control form-control-sm" rows="5" style="font-size: 0.74rem;" [(ngModel)]="customMessageTemplate"></textarea>
                 </div>
@@ -170,17 +190,53 @@
 
               <!-- Launch Action Controls -->
               <div class="card-footer bg-white p-2 px-3 border-top">
+                <!-- Convert Agreed Customer to Project Inline Form -->
+                <div *ngIf="showConvertPanel && currentContact" class="mb-2 p-2 rounded-3 bg-primary-subtle border border-primary-subtle">
+                  <div class="d-flex align-items-center justify-content-between mb-1">
+                    <span class="fw-bold text-primary" style="font-size: 0.74rem;">
+                      <i class="bi bi-briefcase-fill me-1"></i> Cover Agreed Project in CRM
+                    </span>
+                    <button type="button" class="btn-close btn-sm" style="font-size: 0.6rem;" (click)="showConvertPanel = false"></button>
+                  </div>
+                  <select class="form-select form-select-sm mb-1" style="font-size: 0.72rem;" [(ngModel)]="projectForm.project_type">
+                    <option value="New Website Development">New Website Development</option>
+                    <option value="Website Maintenance & AMC">Website Maintenance &amp; AMC</option>
+                    <option value="Domain & Server / Hosting Issue">Domain &amp; Server / Hosting Issue</option>
+                    <option value="Website Renewal & SSL">Website Renewal &amp; SSL</option>
+                    <option value="Website Redesign & Changes">Website Redesign &amp; Changes</option>
+                  </select>
+                  <div class="row g-1 mb-1">
+                    <div class="col-6">
+                      <select class="form-select form-select-sm" style="font-size: 0.72rem;" [(ngModel)]="projectForm.stage">
+                        <option value="Qualified">Stage: Qualified</option>
+                        <option value="Proposal">Stage: Proposal</option>
+                        <option value="Won">Stage: Won (Confirmed)</option>
+                      </select>
+                    </div>
+                    <div class="col-6">
+                      <input type="number" class="form-control form-control-sm" style="font-size: 0.72rem;" [(ngModel)]="projectForm.budget_value" placeholder="₹ Value">
+                    </div>
+                  </div>
+                  <input type="text" class="form-control form-control-sm mb-1" style="font-size: 0.72rem;" [(ngModel)]="projectForm.requirements_notes" placeholder="Scope / domain / change notes...">
+                  <button type="button" class="btn btn-primary btn-sm w-100 fw-bold" [disabled]="isConvertingProject" (click)="confirmConvertToProject()">
+                    <i class="bi bi-check2-circle me-1"></i> {{ isConvertingProject ? 'Saving Project...' : 'Confirm & Save Project Lead' }}
+                  </button>
+                </div>
+
                 <div class="d-grid gap-2">
                   <button type="button" class="btn btn-success fw-bold py-2 rounded-3 shadow-sm" style="font-size: 0.82rem;" (click)="sendCurrentOnWhatsapp('web', true)" [disabled]="!currentContact">
                     <i class="bi bi-send-fill me-1"></i>
                     {{ activeIndex < contacts.length - 1 ? 'Send via WhatsApp Web & Next →' : 'Send Final Lead on WhatsApp Web' }}
                   </button>
-                  <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-outline-success btn-sm flex-grow-1" style="font-size: 0.74rem;" (click)="sendCurrentOnWhatsapp('wame', true)">
-                      <i class="bi bi-phone me-1"></i> Open App (wa.me)
+                  <div class="d-flex gap-1 flex-wrap">
+                    <button type="button" class="btn btn-outline-success btn-sm flex-grow-1" style="font-size: 0.72rem;" (click)="sendCurrentOnWhatsapp('wame', true)">
+                      <i class="bi bi-phone me-1"></i> wa.me
                     </button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm flex-grow-1" style="font-size: 0.74rem;" (click)="copyCurrentMessage()">
-                      <i class="bi bi-clipboard me-1"></i> {{ currentContact?.copied ? 'Copied!' : 'Copy Text' }}
+                    <button type="button" class="btn btn-outline-secondary btn-sm flex-grow-1" style="font-size: 0.72rem;" (click)="copyCurrentMessage()">
+                      <i class="bi bi-clipboard me-1"></i> {{ currentContact?.copied ? 'Copied!' : 'Copy' }}
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-sm flex-grow-1 fw-semibold" style="font-size: 0.72rem;" (click)="openConvertToProjectPanel()" [disabled]="!currentContact">
+                      <i class="bi bi-check-circle-fill me-1"></i> {{ currentContact?.converted ? 'Converted ✓' : 'Agreed → Project' }}
                     </button>
                   </div>
                 </div>

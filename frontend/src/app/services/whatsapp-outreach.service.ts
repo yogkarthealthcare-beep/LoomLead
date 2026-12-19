@@ -13,6 +13,7 @@ export interface WhatsappChatbotTemplate {
   id?: string;
   name: string;
   category_match: string;
+  target_website_mode?: 'no_website' | 'has_website' | 'any';
   website_flow_blueprint: string;
   message_template: string;
   chatbot_menu_json: ChatbotMenuOption[];
@@ -118,6 +119,16 @@ export class WhatsappOutreachService {
     return digits;
   }
 
+  extractDomainName(websiteUrl?: string): string {
+    if (!websiteUrl || websiteUrl === 'N/A') return '';
+    try {
+      const normalized = /^https?:\/\//i.test(websiteUrl) ? websiteUrl : `https://${websiteUrl}`;
+      return new URL(normalized).hostname.replace(/^www\./i, '') || websiteUrl;
+    } catch {
+      return String(websiteUrl).replace(/^https?:\/\/(www\.)?/i, '').split('/')[0];
+    }
+  }
+
   renderMessagePreview(
     contact: WhatsappOutreachContact,
     templateText: string,
@@ -129,8 +140,9 @@ export class WhatsappOutreachService {
     const city = contact.city || 'your city';
     const phone = contact.phone || '';
     const hasWebsite = Boolean(contact.website && String(contact.website).trim() && contact.website !== 'N/A');
+    const domainName = hasWebsite ? this.extractDomainName(contact.website) : 'your business website';
     const websiteStatus = hasWebsite
-      ? `aapki existing website ${contact.website} ko upgrade & automate kar sakte hain`
+      ? `aapki website ${domainName} ke maintenance, domain/server & upgrades ke liye`
       : 'abhi aapki dedicated website list nahi hai';
 
     const menuText = Array.isArray(menuOptions) && menuOptions.length > 0
@@ -145,6 +157,7 @@ export class WhatsappOutreachService {
       .replace(/\{\{category\}\}/gi, category)
       .replace(/\{\{city\}\}/gi, city)
       .replace(/\{\{phone\}\}/gi, phone)
+      .replace(/\{\{domain_name\}\}/gi, domainName)
       .replace(/\{\{website_status\}\}/gi, websiteStatus)
       .replace(/\{\{website\}\}/gi, hasWebsite ? (contact.website || '') : 'No Website');
   }
@@ -254,5 +267,37 @@ export class WhatsappOutreachService {
       map(res => res?.data || []),
       catchError(() => of([]))
     );
+  }
+
+  aiCustomizePitch(contact: WhatsappOutreachContact, goalPrompt: string = ''): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/ai-customize`, {
+      contact,
+      goal_prompt: goalPrompt
+    }).pipe(map(res => res.data));
+  }
+
+  aiChatReply(contact: WhatsappOutreachContact, message: string, menuOptions: ChatbotMenuOption[] = []): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/ai-reply`, {
+      contact,
+      message,
+      menu_options: menuOptions
+    }).pipe(map(res => res.data));
+  }
+
+  convertToProject(payload: {
+    lead_id?: string | null;
+    log_id?: string | null;
+    community_id?: string | null;
+    business_name: string;
+    phone: string;
+    category?: string;
+    city?: string;
+    website?: string;
+    project_type: string;
+    stage: string;
+    budget_value: number;
+    requirements_notes?: string;
+  }): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/convert-to-project`, payload).pipe(map(res => res));
   }
 }
