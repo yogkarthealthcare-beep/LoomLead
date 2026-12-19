@@ -146,8 +146,8 @@ export class WhatsappOutreachService {
       : 'abhi aapki dedicated website list nahi hai';
 
     const menuText = Array.isArray(menuOptions) && menuOptions.length > 0
-      ? menuOptions.map(m => `*${m.key}.* ${m.label}`).join('\n')
-      : '*1.* Website Flow & Demo Dekhein\n*2.* Package & Pricing\n*3.* Free Call Back';
+      ? menuOptions.map(m => `${m.key}. ${m.label}`).join('\n')
+      : '1. Website Flow & Demo Dekhein\n2. Package & Pricing\n3. Free Call Back';
 
     return (templateText || '')
       .replace(/\{\{website_flow\}\}/gi, flowBlueprint || '')
