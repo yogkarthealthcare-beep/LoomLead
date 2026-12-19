@@ -147,11 +147,19 @@
           <i class="bi bi-collection-fill me-1"></i> Add to Community
         </button>
         <button 
+          class="btn btn-outline-dark btn-sm rounded-pill px-3 shadow-sm fw-semibold" 
+          style="font-size: 0.78rem; height: 30px;" 
+          [disabled]="filteredResults.length === 0" 
+          (click)="downloadContactsVcf()"
+          title="Download .vcf file for direct Android / iPhone Contacts import">
+          <i class="bi bi-person-vcard-fill me-1 text-primary"></i> Phone Contacts (.vcf)
+        </button>
+        <button 
           class="btn btn-gradient-emerald btn-sm rounded-pill px-3 shadow-sm" 
           style="font-size: 0.78rem; height: 30px;" 
           [disabled]="selectedPlaces.size === 0" 
           (click)="importSelected()">
-          <i class="bi bi-box-arrow-in-down me-1"></i> Import Selected ({{ selectedPlaces.size }}) to CRM Leads
+          <i class="bi bi-box-arrow-in-down me-1"></i> Import Selected ({{ selectedPlaces.size }})
         </button>
       </div>
     </div>
@@ -159,7 +167,7 @@
     <!-- Live Selection Action Bar (appears automatically when contacts are checked) -->
     <div *ngIf="selectedPlaces.size > 0" class="bg-success-subtle border-bottom border-success-subtle py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
       <div class="fw-bold text-success-emphasis" style="font-size: 0.78rem;">
-        <i class="bi bi-check2-circle me-1"></i> {{ selectedPlaces.size }} Business Contact(s) Selected — Launch Website Pitch or Save to Community (Zero API!)
+        <i class="bi bi-check2-circle me-1"></i> {{ selectedPlaces.size }} Business Contact(s) Selected — Launch YogTech Pitch, Save Community or Download Phone Contacts
       </div>
       <div class="d-flex gap-2 flex-wrap">
         <button type="button" class="btn btn-success btn-sm rounded-pill px-3 fw-bold shadow-xs" style="font-size: 0.74rem;" (click)="launchWhatsappChatbotSelected('sender')">
@@ -167,6 +175,9 @@
         </button>
         <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-xs" style="font-size: 0.74rem;" (click)="launchWhatsappChatbotSelected('community')">
           <i class="bi bi-people-fill me-1"></i> Create / Add to Community
+        </button>
+        <button type="button" class="btn btn-dark btn-sm rounded-pill px-3 fw-bold shadow-xs" style="font-size: 0.74rem;" (click)="downloadContactsVcf()">
+          <i class="bi bi-download me-1"></i> Download Selected (.vcf)
         </button>
       </div>
     </div>
@@ -263,28 +274,27 @@
       </div>
     </div>
 
-    <!-- DESKTOP TABLE VIEW (Visible on tablet & desktop screens >= 768px) -->
-    <div class="table-responsive d-none d-md-block">
-      <table class="table table-hover align-middle mb-0 table-sm">
+    <!-- DESKTOP TABLE VIEW (Scrollable horizontally with Sticky Check & Actions Columns; Address hidden visually but kept in DB/VCF) -->
+    <div class="table-scroll-wrapper d-none d-md-block">
+      <table class="table table-hover align-middle mb-0 table-sm" style="min-width: 780px;">
         <thead class="table-light">
           <tr>
-            <th width="34" class="text-center">
+            <th width="36" class="text-center sticky-check-col">
               <input class="form-check-input mt-0" type="checkbox" style="width: 14px; height: 14px;" (change)="toggleSelectAll($event)">
             </th>
-            <th>BUSINESS NAME</th>
-            <th>CATEGORY</th>
-            <th>CONTACT PHONE</th>
-            <th>FULL ADDRESS</th>
-            <th>RATING & REVIEWS</th>
-            <th>WEBSITE</th>
-            <th>STATUS</th>
-            <th class="text-end">QUICK ACTIONS</th>
+            <th style="min-width: 190px;">BUSINESS NAME</th>
+            <th style="min-width: 120px;">CATEGORY</th>
+            <th style="min-width: 125px;">CONTACT PHONE</th>
+            <th style="min-width: 95px;">RATING</th>
+            <th style="min-width: 140px;">WEBSITE</th>
+            <th style="min-width: 95px;">STATUS</th>
+            <th width="110" class="text-end sticky-action-col">ACTIONS</th>
           </tr>
         </thead>
         <tbody>
           <!-- Loading State -->
           <tr *ngIf="isLoading">
-            <td colspan="9" class="text-center py-5">
+            <td colspan="8" class="text-center py-5">
               <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
               <div class="small fw-semibold text-dark">Extracting verified business leads from Google Maps...</div>
               <div class="text-muted" style="font-size: 0.72rem;">Searching live places for "{{ searchQuery }}" in {{ selectedCity || 'India' }}</div>
@@ -293,7 +303,7 @@
 
           <!-- Empty State -->
           <tr *ngIf="!isLoading && filteredResults.length === 0">
-            <td colspan="9" class="text-center py-5">
+            <td colspan="8" class="text-center py-5">
               <div class="d-flex flex-column align-items-center justify-content-center">
                 <div class="rounded-circle bg-gradient-indigo text-white d-flex align-items-center justify-content-center mb-2 shadow-sm" style="width: 48px; height: 48px;">
                   <i class="bi bi-geo-alt-fill" style="font-size: 1.3rem;"></i>
@@ -307,7 +317,7 @@
           </tr>
 
           <tr *ngFor="let place of filteredResults">
-            <td class="text-center">
+            <td class="text-center sticky-check-col">
               <input 
                 class="form-check-input mt-0" 
                 type="checkbox" 
@@ -315,47 +325,46 @@
                 [checked]="selectedPlaces.has(place.place_id)"
                 (change)="togglePlace(place.place_id)">
             </td>
-            <td>
-              <div class="fw-semibold text-dark" style="font-size: 0.82rem; line-height: 1.2;">{{ place.name }}</div>
-              <small class="text-muted" style="font-size: 0.68rem;"><i class="bi bi-geo-alt text-danger me-1"></i> {{ place.city }}</small>
+            <td [title]="place.address || place.city">
+              <div class="fw-semibold text-dark text-truncate" style="max-width: 210px; font-size: 0.8rem; line-height: 1.2;">{{ place.name }}</div>
+              <small class="text-muted text-truncate d-block" style="max-width: 210px; font-size: 0.68rem;">
+                <i class="bi bi-geo-alt text-danger me-1"></i>{{ place.city }}
+              </small>
             </td>
             <td>
-              <span class="badge bg-primary-subtle text-primary border border-primary-subtle badge-tag">
-                <i class="bi bi-tag-fill me-1"></i> {{ place.category || 'Business' }}
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle badge-tag text-truncate d-inline-block" style="max-width: 130px;">
+                <i class="bi bi-tag-fill me-1"></i>{{ place.category || 'Business' }}
               </span>
             </td>
             <td>
-              <span class="fw-semibold text-primary font-monospace" style="font-size: 0.78rem;">{{ place.phone }}</span>
+              <span class="fw-semibold text-primary font-monospace text-nowrap" style="font-size: 0.76rem;">{{ place.phone }}</span>
             </td>
             <td>
-              <small class="text-secondary" style="font-size: 0.72rem;"><i class="bi bi-geo-alt me-1"></i> {{ place.address }}</small>
-            </td>
-            <td>
-              <span class="badge bg-warning-subtle text-dark border border-warning-subtle badge-tag">
-                <i class="bi bi-star-fill text-warning me-1"></i> {{ place.rating }} ({{ place.user_ratings_total }})
+              <span class="badge bg-warning-subtle text-dark border border-warning-subtle badge-tag text-nowrap">
+                <i class="bi bi-star-fill text-warning me-1"></i>{{ place.rating }} ({{ place.user_ratings_total }})
               </span>
             </td>
             <td>
-              <a *ngIf="place.website" [href]="place.website" target="_blank" class="text-truncate d-inline-block text-primary" style="max-width: 140px; font-size: 0.72rem;">
+              <a *ngIf="place.website" [href]="place.website" target="_blank" class="text-truncate d-inline-block text-primary" style="max-width: 140px; font-size: 0.72rem;" [title]="place.website">
                 <i class="bi bi-globe me-1"></i>{{ place.website }}
               </a>
-              <span *ngIf="!place.website" class="text-muted" style="font-size: 0.72rem;">N/A</span>
+              <span *ngIf="!place.website" class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size: 0.65rem;">No Website</span>
             </td>
             <td>
-              <span *ngIf="place.is_already_lead" class="badge bg-success-subtle text-success badge-tag">
-                <i class="bi bi-check2 me-1"></i> In CRM
+              <span *ngIf="place.is_already_lead" class="badge bg-success-subtle text-success badge-tag text-nowrap">
+                <i class="bi bi-check2 me-1"></i>In CRM
               </span>
-              <span *ngIf="!place.is_already_lead" class="badge bg-light text-muted border badge-tag">
-                New Prospect
+              <span *ngIf="!place.is_already_lead" class="badge bg-light text-muted border badge-tag text-nowrap">
+                Prospect
               </span>
             </td>
-            <td class="text-end">
-              <div class="btn-group">
+            <td class="text-end sticky-action-col">
+              <div class="d-inline-flex align-items-center gap-1">
                 <a [href]="'tel:' + place.phone" class="btn btn-outline-primary btn-action-icon shadow-sm" title="Call Now">
                   <i class="bi bi-telephone-fill"></i>
                 </a>
-                <button type="button" (click)="launchWhatsappChatbotSingle(place)" class="btn btn-whatsapp-color btn-action-icon shadow-sm" title="Send Website Pitch via WhatsApp Chatbot">
-                  <i class="bi bi-whatsapp"></i>
+                <button type="button" (click)="launchWhatsappChatbotSingle(place)" class="btn btn-whatsapp-color btn-sm rounded-pill px-2 py-0 fw-semibold shadow-sm" style="height: 25px; font-size: 0.7rem;" title="Send YogTech Pitch via WhatsApp Chatbot">
+                  <i class="bi bi-whatsapp me-1"></i>Send
                 </button>
               </div>
             </td>

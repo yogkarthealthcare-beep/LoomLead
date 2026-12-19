@@ -82,6 +82,62 @@ body {
   }
 }
 
+.main-viewport {
+  min-width: 0 !important;
+  overflow-x: hidden;
+}
+
+.table-scroll-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 #f1f5f9;
+}
+
+.table-scroll-wrapper::-webkit-scrollbar {
+  height: 8px;
+}
+
+.table-scroll-wrapper::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+.table-scroll-wrapper::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 4px;
+}
+
+.sticky-check-col {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background-color: #ffffff;
+}
+
+thead .sticky-check-col {
+  background-color: #f8fafc;
+  z-index: 4;
+}
+
+.sticky-action-col {
+  position: sticky;
+  right: 0;
+  z-index: 3;
+  background-color: #ffffff;
+  box-shadow: -4px 0 10px rgba(15, 23, 42, 0.08);
+}
+
+thead .sticky-action-col {
+  background-color: #f8fafc;
+  z-index: 4;
+}
+
+.table tbody tr:hover td.sticky-check-col,
+.table tbody tr:hover td.sticky-action-col {
+  background-color: #f8fafc;
+}
+
 @keyframes sidebarFadeIn {
   from { opacity: 0; }
   to { opacity: 1; }

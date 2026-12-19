@@ -160,4 +160,53 @@ export class GoogleMapsLeadsComponent implements OnInit {
   launchWhatsappChatbotSingle(place: GooglePlaceResult): void {
     this.waOutreach.openLauncher(this.mapPlacesToOutreachContacts([place]), { initialTab: 'sender' });
   }
+
+  /**
+   * Generates and downloads a .vcf (vCard 3.0) file containing selected (or all filtered)
+   * business contacts so users can import them directly into Android/iPhone Contacts.
+   */
+  downloadContactsVcf(): void {
+    const selected = this.filteredResults.filter(r => this.selectedPlaces.has(r.place_id));
+    const list = selected.length > 0 ? selected : this.filteredResults;
+    if (list.length === 0) return;
+
+    const escapeVcf = (val: string) =>
+      String(val || '').replace(/[\r\n]+/g, ' ').replace(/;/g, '\\;').replace(/,/g, '\\,');
+
+    const vcards = list.map(place => {
+      const cleanName = escapeVcf(place.name);
+      const cleanCategory = escapeVcf(place.category || 'Business');
+      const cleanAddress = escapeVcf(place.address || '');
+      const cleanCity = escapeVcf(place.city || '');
+      const phone = String(place.phone || '').replace(/[^\d+]/g, '');
+      const lines = [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        `FN:${cleanName}`,
+        `ORG:${cleanName};${cleanCategory}`,
+        phone ? `TEL;TYPE=CELL,VOICE:${phone}` : '',
+        place.website ? `URL:${place.website}` : '',
+        (cleanAddress || cleanCity) ? `ADR;TYPE=WORK:;;${cleanAddress};${cleanCity};;;` : '',
+        `NOTE:Category: ${cleanCategory} | Rating: ${place.rating || 0} (${place.user_ratings_total || 0} reviews) | LoomLead`,
+        'END:VCARD'
+      ].filter(Boolean);
+      return lines.join('\r\n');
+    }).join('\r\n');
+
+    const blob = new Blob([vcards], { type: 'text/vcard;charset=utf-8' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const slug = (this.selectedCity || this.searchQuery || 'loomlead')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_|_$/g, '');
+    a.href = url;
+    a.download = `${slug || 'loomlead'}_contacts_${list.length}.vcf`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+
+    this.importSuccessMessage = `Downloaded ${list.length} contacts as a phone-ready .vcf file! Open it on your phone or Google Contacts to import directly.`;
+  }
 }

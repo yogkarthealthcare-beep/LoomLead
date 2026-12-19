@@ -5,27 +5,32 @@ const suppressionService = require('./suppressionService');
 const scoringService = require('./scoringService');
 const scoringQueue = require('./scoringQueue');
 
+const YOGTECH_CONTACT_BLOCK =
+  '📞 Call / 📱 WhatsApp: *8299 209905*\n' +
+  '📧 Email: *yogtech@gmail.com*';
+
 const DEFAULT_BLUEPRINTS = [
   {
     name: 'Existing Website Maintenance, Domain/Server & Renewal Care',
     category_match: 'Existing Website',
     target_website_mode: 'has_website',
     website_flow_blueprint:
-      '1. Domain, DNS & SSL Expiry Audit + Auto-Renewal Shield\n' +
+      '1. Domain, DNS & SSL Renewal Shield (No Expiry Risk)\n' +
       '2. Server / Hosting Speed Optimization & Downtime Fix\n' +
       '3. Website UI Changes, Content Updates & Bug Resolution\n' +
       '4. Monthly Backup, Security Patching & Management Tasks\n' +
       '5. WhatsApp AI Lead Chatbot Integration on {{domain_name}}',
     message_template:
       'Namaste {{business_name}} Team! 👋\n\n' +
-      'Humne {{city}} mein aapki website *{{domain_name}}* visit ki ({{category}}).\n' +
-      'Agar aapki website mein koi bhi technical issue aa raha hai — jaise *Domain/Server problem, Website Renewal, Slow Loading, SSL error, ya Design/Content changes* — toh hum end-to-end *Website Management & Maintenance (AMC)* service provide karte hain:\n\n' +
-      '🛠️ *{{domain_name}} Support & Management Flow:*\n{{website_flow}}\n\n' +
-      '🤖 *WhatsApp AI Assistant (Number reply karein ya apna issue likhein):*\n{{chatbot_menu}}',
+      '*YogTech Business Solution* aapko aapki website *{{domain_name}}* ke liye best & reasonable price par complete *Web Solutions* provide karata hai ({{category}}, {{city}}).\n\n' +
+      'Agar aapki website mein koi bhi problem aa rahi hai — jaise *Domain/Server issue, Website Renewal, Slow Loading, ya Design/Content Changes* — toh hum complete Maintenance & Management support dete hain:\n\n' +
+      '🛠️ *YogTech Web Solutions for {{domain_name}}:*\n{{website_flow}}\n\n' +
+      YOGTECH_CONTACT_BLOCK + '\n\n' +
+      '🤖 *Reply karein ya apni requirement likhein:*\n{{chatbot_menu}}',
     chatbot_menu_json: [
-      { key: '1', label: 'Domain / Server / Hosting Issue Fix Karwana Hai', reply: 'Bilkul! Hum {{domain_name}} ke Domain DNS, SSL certificate, Server speed aur downtime errors ko 2-4 hours mein diagnose & fix kar dete hain. Kya aap abhi koi specific error face kar rahe hain?' },
-      { key: '2', label: 'Website Renewal, Updates ya Design Changes Chahiye', reply: 'Great! Hum {{domain_name}} ke yearly renewal management, naye pages/products add karne aur mobile redesign ka complete support dete hain. Monthly AMC ₹1,499 se start hota hai.' },
-      { key: '3', label: 'Website Management Call & Free Audit Book Karein', reply: 'Done! Hamare Web Maintenance Engineer aaj aapko {{domain_name}} ka free speed & domain health report bhejenge aur call par discuss karenge.' }
+      { key: '1', label: 'Domain / Server / Hosting Issue Fix Karwana Hai', reply: 'Bilkul! YogTech Business Solution {{domain_name}} ke Domain DNS, SSL aur Server speed/downtime issues ko best price mein fix kar dega. Call/WhatsApp: 8299 209905 | Email: yogtech@gmail.com' },
+      { key: '2', label: 'Website Renewal, Updates ya Design Changes Chahiye', reply: 'Great! Hum {{domain_name}} ka yearly renewal management, design changes aur monthly maintenance AMC uchit keemat par karte hain. Contact: 8299 209905' },
+      { key: '3', label: 'YogTech Team se Call / Free Website Audit Book Karein', reply: 'Done! YogTech Business Solution se hamare Web Architect aaj aapko 8299 209905 se call/WhatsApp karke {{domain_name}} par discuss karenge.' }
     ],
     is_default: true
   },
@@ -38,17 +43,17 @@ const DEFAULT_BLUEPRINTS = [
       '2. Medicine Catalog, Stock & Price Update Management\n' +
       '3. Server Speed Fix & SSL / Security Maintenance\n' +
       '4. WhatsApp Prescription Upload & Auto-Inquiry Bot\n' +
-      '5. Monthly Backup & Technical Support SLA',
+      '5. Monthly Backup & Best-Price Support SLA',
     message_template:
       'Namaste {{business_name}}! 🙏\n\n' +
-      'Humne {{city}} mein aapki pharma/medical website *{{domain_name}}* dekhi.\n' +
-      'Kya aapko *{{domain_name}}* par product updates, server/domain renewal, ya website changes mein support chahiye? Hum Pharma & Medical websites ka complete *Maintenance, Management & AI Chatbot Upgrade* karte hain:\n\n' +
+      '*YogTech Business Solution* aapko aapki pharma/medical website *{{domain_name}}* ke liye uchit keemat (best price) par complete *Web Solutions, Domain/Server Support & Maintenance* provide karata hai.\n\n' +
       '🔧 *Maintenance & Upgrade Plan for {{domain_name}}:*\n{{website_flow}}\n\n' +
+      YOGTECH_CONTACT_BLOCK + '\n\n' +
       '🤖 *Reply karke turant help paayein:*\n{{chatbot_menu}}',
     chatbot_menu_json: [
-      { key: '1', label: 'Website Changes / Product Catalog Update', reply: 'Hum {{domain_name}} par naye medicines, distributor forms aur WhatsApp ordering feature 24-48 hours mein live kar dete hain.' },
-      { key: '2', label: 'Domain / Server Issue ya Renewal Support', reply: 'Hum aapke domain, hosting aur SSL renewal ka poora management handle karte hain taaki site kabhi down na ho.' },
-      { key: '3', label: 'Agree & Project Discussion Call Karein', reply: 'Shukriya! Hum {{business_name}} ke maintenance project ko cover karne ke liye aapse call par connect kar rahe hain.' }
+      { key: '1', label: 'Website Changes / Product Catalog Update', reply: 'YogTech Business Solution {{domain_name}} par naye medicines, distributor forms aur WhatsApp ordering feature 24-48 hours mein live kar deta hai. WhatsApp: 8299 209905' },
+      { key: '2', label: 'Domain / Server Issue ya Renewal Support', reply: 'Hum aapke domain, hosting aur SSL renewal ka poora management reasonable price par handle karte hain. Call/WhatsApp: 8299 209905' },
+      { key: '3', label: 'Agree & YogTech Project Call Schedule Karein', reply: 'Shukriya! YogTech Business Solution (8299 209905 / yogtech@gmail.com) aapke {{business_name}} maintenance project ke liye jald connect karega.' }
     ],
     is_default: false
   },
@@ -57,21 +62,22 @@ const DEFAULT_BLUEPRINTS = [
     category_match: 'Pharma / Medical',
     target_website_mode: 'no_website',
     website_flow_blueprint:
-      '1. Trust Hero Banner (License & Certifications)\n' +
-      '2. Medicine / Product Catalog & Stock Search\n' +
-      '3. Doctor & Distributor Bulk Inquiry Form\n' +
-      '4. Instant WhatsApp Order & Prescription Upload\n' +
-      '5. Google Maps Location & 24x7 Support Badge',
+      '1. Free Premade Starter Website OR Custom Brand Website\n' +
+      '2. Medicine / Product Catalog & Stock Showcase\n' +
+      '3. Instant WhatsApp Order & Prescription Inquiry Bot\n' +
+      '4. Mobile & Internet Services + Google Maps Integration\n' +
+      '5. Complete Domain, Hosting & Ongoing Support',
     message_template:
       'Namaste {{business_name}} Team! 🙏\n\n' +
-      'Humne {{city}} mein aapki {{category}} profile dekhi ({{website_status}}).\n' +
-      'Aapke business ko online scale karne aur daily direct orders lane ke liye humne aapke liye ek *Custom Website Architecture & Flow* design kiya hai:\n\n' +
+      '{{city}} mein apne {{category}} business ko tezi se grow karne ke liye *YogTech Business Solution* ke saath judein!\n' +
+      'Hum aapke liye *Free Premade Website* aur *Custom Website* dono banate hain, aur saath hi *Mobile & Internet Services* aur complete Web Solutions uchit keemat par provide karate hain:\n\n' +
       '🌐 *Recommended Website Flow for {{business_name}}:*\n{{website_flow}}\n\n' +
+      YOGTECH_CONTACT_BLOCK + '\n\n' +
       '🤖 *Quick Chatbot Menu (Reply with number):*\n{{chatbot_menu}}',
     chatbot_menu_json: [
-      { key: '1', label: 'View Live Pharma Website Demo & Architecture', reply: 'Great! Aapka Pharma & Medical Website Demo link aur page-by-page flow hum abhi share kar rahe hain. Kya aap distributor B2B portal ya direct patient medicine order flow chahte hain?' },
-      { key: '2', label: 'Check Website Package & Delivery Timeline', reply: 'Humara Pharma/Medical Website + Domain + Hosting + 1 Year Maintenance setup 5-7 din mein live ho jata hai. Starter package ₹7,999 se start hota hai.' },
-      { key: '3', label: 'Schedule Free 10-Min Consultation Call', reply: 'Done! Hamare Website Architect aapko aaj call karke {{business_name}} ke liye exact wireframe dikhayenge.' }
+      { key: '1', label: 'Free Premade Website / Custom Website Demo Dekhein', reply: 'Great! YogTech Business Solution aapke Pharma/Medical business ke liye Free Premade aur Custom Website dono options share kar raha hai. WhatsApp: 8299 209905' },
+      { key: '2', label: 'Mobile, Internet Services & Website Pricing Jaanein', reply: 'Hum best reasonable price par Premade & Custom Websites ke saath Mobile & Internet Services provide karte hain. Contact: 8299 209905 | yogtech@gmail.com' },
+      { key: '3', label: 'Call / WhatsApp Par Project Discuss Karein', reply: 'Done! YogTech Business Solution (8299 209905) se hamari team aaj aapko call karke {{business_name}} ke website flow par baat karegi.' }
     ],
     is_default: true
   },
@@ -80,21 +86,22 @@ const DEFAULT_BLUEPRINTS = [
     category_match: 'Healthcare / Clinic / Dental',
     target_website_mode: 'no_website',
     website_flow_blueprint:
-      '1. Doctor Profile, Specialization & Degrees Showcase\n' +
-      '2. Treatment Services & Transparent Procedure Guide\n' +
+      '1. Free Premade Clinic Layout OR Custom Hospital Website\n' +
+      '2. Doctor Profile, Treatments & Specialization Showcase\n' +
       '3. 1-Click Appointment Slot Booking + WhatsApp Reminder\n' +
-      '4. Patient Reviews, Before/After Gallery & Google Map\n' +
-      '5. Patient Follow-up & Lead Management Panel',
+      '4. Mobile & Internet Services + Google Maps Integration\n' +
+      '5. Patient Reviews & Complete Lead Follow-up Panel',
     message_template:
       'Hello {{business_name}}! 🏥\n\n' +
-      '{{city}} mein {{category}} ke patients ab Google par search karke direct online appointment book karte hain ({{website_status}}).\n\n' +
-      'Humne {{business_name}} ke liye ek *Patient-Converting Website Architecture* ready kiya hai:\n' +
+      '{{city}} mein apne {{category}} business ko online grow karne ke liye *YogTech Business Solution* ke saath judein!\n' +
+      'Hum *Free Premade Website* aur *Custom Website* dono banate hain, aur *Mobile & Internet Services* ke saath complete Web Solutions uchit keemat par dete hain:\n\n' +
       '{{website_flow}}\n\n' +
+      YOGTECH_CONTACT_BLOCK + '\n\n' +
       '🤖 *Reply karke turant details paayein:*\n{{chatbot_menu}}',
     chatbot_menu_json: [
-      { key: '1', label: 'See Clinic Appointment Website Demo', reply: 'Yeh raha humara live Clinic & Appointment Booking website flow! Isme patient WhatsApp par automated slot confirmation paata hai.' },
-      { key: '2', label: 'Pricing & Features List', reply: 'Clinic Website + Online Appointment Booking + Google SEO setup ₹8,999 se shuru hota hai.' },
-      { key: '3', label: 'Talk to Healthcare Web Expert', reply: 'Thank you! Humari team aapko {{phone}} par jald hi call karegi.' }
+      { key: '1', label: 'See Clinic Appointment Website Demo', reply: 'YogTech Business Solution aapke liye Free Premade aur Custom Clinic Appointment Website demo share kar raha hai! WhatsApp: 8299 209905' },
+      { key: '2', label: 'Pricing, Mobile & Internet Services Info', reply: 'Best price par Clinic Website + Online Booking + Mobile & Internet Services available hain. Call: 8299 209905 | yogtech@gmail.com' },
+      { key: '3', label: 'Talk to YogTech Web Expert', reply: 'Thank you! YogTech team (8299 209905) aapko jald hi call karegi.' }
     ],
     is_default: false
   },
@@ -103,20 +110,22 @@ const DEFAULT_BLUEPRINTS = [
     category_match: 'Coaching / Education',
     target_website_mode: 'no_website',
     website_flow_blueprint:
-      '1. Courses, Batches & Toppers Results Showcase\n' +
-      '2. Free Demo Class & Scholarship Registration Form\n' +
-      '3. Syllabus PDF Download + Automated WhatsApp Follow-up\n' +
-      '4. Student Testimonials, Faculty Bio & Campus Tour\n' +
-      '5. Inquiry CRM Dashboard for Admission Counselors',
+      '1. Free Premade Coaching Template OR Custom Portal\n' +
+      '2. Courses, Batches & Toppers Results Showcase\n' +
+      '3. Free Demo Class Registration + WhatsApp Follow-up\n' +
+      '4. Mobile & Internet Services + Student Lead Form\n' +
+      '5. Campus Tour, Faculty Bio & Admission CRM',
     message_template:
       'Namaste {{business_name}}! 🎓\n\n' +
-      '{{city}} mein students coaching join karne se pehle website par results aur batches check karte hain ({{website_status}}).\n\n' +
-      '🚀 *{{business_name}} ke liye Website & Admission Flow:*\n{{website_flow}}\n\n' +
+      '{{city}} mein apne coaching business ko grow karne ke liye *YogTech Business Solution* ke saath judein!\n' +
+      'Hum *Free Premade Website* aur *Custom Website* dono banate hain, saath hi *Mobile & Internet Services* bhi provide karate hain:\n\n' +
+      '🚀 *{{business_name}} Website & Admission Flow:*\n{{website_flow}}\n\n' +
+      YOGTECH_CONTACT_BLOCK + '\n\n' +
       '🤖 *Chatbot Options (Number reply karein):*\n{{chatbot_menu}}',
     chatbot_menu_json: [
-      { key: '1', label: 'View Coaching Admission Website Flow', reply: 'Aapke coaching institute ke liye Demo Class Lead Capture + Student Portal wireframe ready hai.' },
-      { key: '2', label: 'Check Cost & Launch Time', reply: 'Coaching website + WhatsApp admission bot 5 days mein ready ho sakta hai.' },
-      { key: '3', label: 'Book Free Strategy Call', reply: 'Shukriya! Hamare education web specialist aapse jald connect karenge.' }
+      { key: '1', label: 'View Coaching Website Demo (Premade / Custom)', reply: 'YogTech Business Solution ke paas Coaching Institutes ke liye Free Premade aur Custom Website dono options ready hain. WhatsApp: 8299 209905' },
+      { key: '2', label: 'Check Best Price & Mobile/Internet Services', reply: 'Reasonable price par Coaching Website + Admission Bot + Mobile & Internet Services ke liye call karein: 8299 209905 | yogtech@gmail.com' },
+      { key: '3', label: 'Book Free Strategy Call', reply: 'Shukriya! YogTech Business Solution (8299 209905) aapse jald connect karega.' }
     ],
     is_default: false
   },
@@ -125,20 +134,21 @@ const DEFAULT_BLUEPRINTS = [
     category_match: 'Real Estate',
     target_website_mode: 'no_website',
     website_flow_blueprint:
-      '1. Featured Projects, Plots & Luxury Listings Hero\n' +
+      '1. Free Premade Property Showcase OR Custom Website\n' +
       '2. Interactive Floor Plan & Brochure Download Gate\n' +
       '3. Site Visit Booking + Instant WhatsApp Location Pin\n' +
-      '4. EMI Calculator & RERA Trust Badges\n' +
+      '4. Mobile & Internet Services + RERA Trust Badges\n' +
       '5. Automated Buyer Qualification & CRM Sync',
     message_template:
       'Hello {{business_name}} Team! 🏢\n\n' +
-      '{{city}} Real Estate buyers ke liye humne ek high-converting *Property Website & Site-Visit Funnel* design kiya hai ({{website_status}}):\n\n' +
+      '{{city}} mein apne Real Estate business ko grow karne ke liye *YogTech Business Solution* ke saath judein! Hum *Free Premade Website* aur *Custom Website* dono banate hain, aur *Mobile & Internet Services* bhi provide karate hain:\n\n' +
       '🏗️ *Recommended Architecture Flow:*\n{{website_flow}}\n\n' +
+      YOGTECH_CONTACT_BLOCK + '\n\n' +
       '🤖 *Reply karein:*\n{{chatbot_menu}}',
     chatbot_menu_json: [
-      { key: '1', label: 'See Real Estate Project Landing Page Demo', reply: 'Live Property Showcase + Brochure Lead Capture demo link bhej rahe hain!' },
-      { key: '2', label: 'Website + Lead Automation Cost', reply: 'Real Estate Lead Website + WhatsApp Automation setup ₹9,999 se start hota hai.' },
-      { key: '3', label: 'Request Callback', reply: 'Aapka callback schedule ho gaya hai!' }
+      { key: '1', label: 'See Real Estate Premade / Custom Website Demo', reply: 'YogTech Business Solution aapke liye Real Estate Website Demo bhej raha hai! WhatsApp: 8299 209905' },
+      { key: '2', label: 'Website, Mobile & Internet Services Pricing', reply: 'Best price packages ke liye call/WhatsApp karein: 8299 209905 | yogtech@gmail.com' },
+      { key: '3', label: 'Request Callback from YogTech', reply: 'Aapka callback schedule ho gaya hai! Contact: 8299 209905' }
     ],
     is_default: false
   },
@@ -147,21 +157,22 @@ const DEFAULT_BLUEPRINTS = [
     category_match: 'All',
     target_website_mode: 'no_website',
     website_flow_blueprint:
-      '1. High-Impact Brand Hero + Clear Value Proposition\n' +
-      '2. Core Services / Products Showcase with Pricing Tiers\n' +
+      '1. Free Premade Website OR Custom Business Website\n' +
+      '2. Core Services / Products Showcase & Trust Badges\n' +
       '3. Smart Lead Capture + Direct WhatsApp Inquiry Button\n' +
-      '4. Google Reviews, Client Logos & City SEO Integration\n' +
-      '5. Fast Mobile-First Design + Admin Analytics',
+      '4. Mobile & Internet Services + City SEO Integration\n' +
+      '5. Best Price Web Solutions + Ongoing Support',
     message_template:
       'Namaste {{business_name}}! 👋\n\n' +
-      'Humne {{city}} mein aapke {{category}} business ko dekha ({{website_status}}).\n' +
-      'Aaj har customer pehle online check karta hai—isliye humne aapke business flow ke hisaab se ek *Website Architecture Blueprint* banaya hai:\n\n' +
+      'Apne {{category}} business ko {{city}} mein tezi se grow karne ke liye *YogTech Business Solution* ke saath judein!\n' +
+      'Hum *Free Premade Website* aur *Custom Website* dono banate hain, aur iske alawa *Mobile & Internet Services* bhi uchit keemat par provide karate hain:\n\n' +
       '📐 *Suggested Website Flow:*\n{{website_flow}}\n\n' +
+      YOGTECH_CONTACT_BLOCK + '\n\n' +
       '🤖 *Reply with 1, 2 or 3:*\n{{chatbot_menu}}',
     chatbot_menu_json: [
-      { key: '1', label: 'Free Website Wireframe & Demo Dekhein', reply: 'Awesome! Hum aapke {{category}} business ke liye sample website design aur architecture bhej rahe hain.' },
-      { key: '2', label: 'Website Packages & Timeline Jaanein', reply: 'Custom mobile-friendly business website 4-6 din mein ready ho jati hai. Plans ₹6,999 se shuru hote hain.' },
-      { key: '3', label: 'Call par Discuss Karein', reply: 'Zaroor! Hamari web development team aapse jald sampark karegi.' }
+      { key: '1', label: 'Free Premade & Custom Website Demo Dekhein', reply: 'Awesome! YogTech Business Solution aapke {{category}} business ke liye Free Premade aur Custom Website options bhej raha hai. WhatsApp: 8299 209905' },
+      { key: '2', label: 'Mobile, Internet Services & Web Package Jaanein', reply: 'YogTech Business Solution uchit keemat par Web Solutions + Mobile & Internet Services provide karata hai. Email: yogtech@gmail.com | Call: 8299 209905' },
+      { key: '3', label: 'YogTech Team se Call par Discuss Karein', reply: 'Zaroor! YogTech Business Solution (8299 209905) aapse jald sampark karega.' }
     ],
     is_default: false
   }
@@ -353,7 +364,7 @@ Return ONLY valid JSON with keys:
       }
     }
 
-    // Smart Built-in AI Pitch Synthesizer (always works reliably)
+    // Smart Built-in AI Pitch Synthesizer (always works reliably with YogTech Business Solution branding)
     if (hasWebsite) {
       const focusNote = goal ? `\n🎯 *Special Focus:* ${goal}\n` : '';
       return {
@@ -367,14 +378,15 @@ Return ONLY valid JSON with keys:
           `5. WhatsApp AI Lead Bot Setup for ${category}`,
         message_template:
           `Namaste {{business_name}} Team! 👋\n\n` +
-          `Humne {{city}} mein aapki website *{{domain_name}}* check ki.${focusNote}\n` +
+          `*YogTech Business Solution* aapko aapki website *{{domain_name}}* ke liye best & reasonable price par complete *Web Solutions* provide karata hai.${focusNote}\n` +
           `Agar *{{domain_name}}* par Domain/Server issue, Website Renewal, speed slow hona, ya koi bhi design/content change karwana ho, toh hum complete *Website Maintenance & Management* cover karte hain:\n\n` +
-          `🛠️ *{{domain_name}} Care & Upgrade Plan:*\n{{website_flow}}\n\n` +
+          `🛠️ *YogTech Web Solutions for {{domain_name}}:*\n{{website_flow}}\n\n` +
+          YOGTECH_CONTACT_BLOCK + `\n\n` +
           `🤖 *WhatsApp AI Assistant (Reply karein):*\n{{chatbot_menu}}`,
         chatbot_menu_json: [
-          { key: '1', label: `Fix Domain / Server Issue on ${domainName}`, reply: `Sure! Hamari tech team ${domainName} ka DNS, SSL aur server log audit karke error turant fix kar degi.` },
-          { key: '2', label: `Website Renewal & Monthly Maintenance (AMC)`, reply: `AMC plans ₹1,499/month se start hote hain jisme domain/hosting renewal tracking, backups aur unlimited small content updates included hain.` },
-          { key: '3', label: `Website Changes Discuss Karein (Agree / Book Call)`, reply: `Awesome! Hum ${businessName} ke changes aur maintenance scope ko cover karne ke liye aaj call par connect karte hain.` }
+          { key: '1', label: `Fix Domain / Server Issue on ${domainName}`, reply: `Sure! YogTech Business Solution ${domainName} ka DNS, SSL aur server log audit karke best price par fix kar dega. Call/WhatsApp: 8299 209905` },
+          { key: '2', label: `Website Renewal & Monthly Maintenance (AMC)`, reply: `YogTech Business Solution uchit keemat par domain/hosting renewal tracking, backups aur unlimited content updates provide karata hai. Email: yogtech@gmail.com | Call: 8299 209905` },
+          { key: '3', label: `Website Changes Discuss Karein (Agree / Book Call)`, reply: `Awesome! YogTech Business Solution (8299 209905) ${businessName} ke changes aur maintenance scope ko cover karne ke liye aaj call par connect karega.` }
         ]
       };
     }
@@ -384,21 +396,22 @@ Return ONLY valid JSON with keys:
       mode: 'no_website',
       source: 'smart_ai',
       website_flow_blueprint:
-        `1. ${category} Authority Hero & Brand Trust Showcase\n` +
+        `1. Free Premade Website OR Custom ${category} Website\n` +
         `2. Service / Catalog Pages Built for ${city} Customers\n` +
         `3. Direct WhatsApp Inquiry & Automated Lead Qualification\n` +
-        `4. Google Maps Integration & Verified Customer Reviews\n` +
-        `5. Free 1-Year Domain/SSL Setup + Maintenance Support`,
+        `4. Mobile & Internet Services + Google Maps Integration\n` +
+        `5. Best Price Web Solutions + Maintenance Support`,
       message_template:
         `Namaste {{business_name}}! 🚀\n\n` +
-        `Humne {{city}} mein aapka {{category}} business dekha (${contact.website ? '{{website_status}}' : 'abhi aapki dedicated website nahi hai'}).${focusNote}\n` +
-        `Aapke business ko daily online leads dilane ke liye humne *{{business_name}}* ka *Website Flow & Architecture* design kiya hai:\n\n` +
+        `Apne {{category}} business ko {{city}} mein grow karne ke liye *YogTech Business Solution* ke saath judein!${focusNote}\n` +
+        `Hum *Free Premade Website* aur *Custom Website* dono banate hain, aur iske alawa *Mobile & Internet Services* bhi uchit keemat par provide karate hain:\n\n` +
         `🌐 *Custom Website Flow:*\n{{website_flow}}\n\n` +
+        YOGTECH_CONTACT_BLOCK + `\n\n` +
         `🤖 *AI Chatbot Options (Number reply karein):*\n{{chatbot_menu}}`,
       chatbot_menu_json: [
-        { key: '1', label: 'See Website Wireframe & Demo', reply: `Aapke ${category} business ke liye mobile-first demo website layout ready hai! Kya aapko online booking/inquiry form bhi chahiye?` },
-        { key: '2', label: 'Check Website Package & Maintenance Plan', reply: `Complete Website + Domain + Hosting + WhatsApp Chatbot ₹6,999 se start hota hai aur 5 din mein live ho jata hai.` },
-        { key: '3', label: 'Yes, Interested! Book Project Call', reply: `Badhiya! Hum ${businessName} ke website development project ko shuru karne ke liye aapse call par details confirm kar rahe hain.` }
+        { key: '1', label: 'Free Premade & Custom Website Demo Dekhein', reply: `YogTech Business Solution aapke ${category} business ke liye Free Premade aur Custom Website dono options share kar raha hai! WhatsApp: 8299 209905` },
+        { key: '2', label: 'Mobile, Internet Services & Web Package Jaanein', reply: `Hum uchit keemat par Premade/Custom Websites ke saath Mobile & Internet Services bhi provide karate hain. Email: yogtech@gmail.com | Call: 8299 209905` },
+        { key: '3', label: 'Yes, Interested! Book YogTech Project Call', reply: `Badhiya! YogTech Business Solution (8299 209905) ${businessName} ke project ko start karne ke liye aapse call par connect kar raha hai.` }
       ]
     };
   }
@@ -440,10 +453,10 @@ Return ONLY valid JSON with keys:
       };
     }
 
-    // 3. Topic-based intelligent AI responses
+    // 3. Topic-based intelligent AI responses (YogTech Business Solution)
     if (/(domain|dns|ssl|hosting|server|down|error|slow|expire|renewal)/i.test(lower)) {
       return {
-        reply: `Samajh gaya! ${domainName} ke Domain, Hosting/Server ya SSL Renewal issue ko hum priority par check kar sakte hain. Hum downtime zero rakhte hain aur renewal/server migration bhi handle karte hain. Kya main aapka maintenance/fix project confirm karke hamare engineer ka call schedule kar doon?`,
+        reply: `Samajh gaya! YogTech Business Solution ${domainName} ke Domain, Hosting/Server ya SSL Renewal issue ko priority par best price mein fix karega. Call/WhatsApp: 8299 209905 | Email: yogtech@gmail.com. Kya main aapka project confirm karke hamare engineer ka call schedule kar doon?`,
         agreed: isAgreed,
         suggested_project_type: 'Domain, Server & Renewal Fix',
         suggested_budget: 4999
@@ -452,9 +465,18 @@ Return ONLY valid JSON with keys:
 
     if (/(change|update|redesign|edit|maintain|maintenance|amc|support|manage|page|feature)/i.test(lower)) {
       return {
-        reply: `Bilkul! ${domainName} par design changes, naye sections/pages add karna, speed optimization aur regular management tasks hum Monthly AMC (₹1,499/mo) ya One-Time Upgrade package mein cover karte hain. Kya aap chahte hain ki hum iska scope finalize karein?`,
+        reply: `Bilkul! YogTech Business Solution ${domainName} par design changes, content updates aur regular management tasks uchit keemat par Monthly AMC mein cover karta hai. Call/WhatsApp: 8299 209905. Kya hum iska scope finalize karein?`,
         agreed: isAgreed,
         suggested_project_type: 'Website Changes & Maintenance AMC',
+        suggested_budget: 6999
+      };
+    }
+
+    if (/(mobile|internet|premade|free|custom|service)/i.test(lower)) {
+      return {
+        reply: `YogTech Business Solution Free Premade Website aur Custom Business Website dono banata hai, aur saath hi Mobile & Internet Services bhi best price par provide karata hai! Direct sampark: 8299 209905 | yogtech@gmail.com`,
+        agreed: isAgreed,
+        suggested_project_type: 'Custom / Premade Website & Mobile/Internet Services',
         suggested_budget: 6999
       };
     }
@@ -462,8 +484,8 @@ Return ONLY valid JSON with keys:
     if (/(price|cost|kitna|rate|charge|package|budget|quote|fees)/i.test(lower)) {
       return {
         reply: hasWebsite
-          ? `${domainName} ke liye One-Time Issue/Change Fix ₹2,499 se aur Full Monthly Website Maintenance + Domain/Server Management ₹1,499/month se start hota hai. Bataiye kaunsa plan aapke liye best rahega?`
-          : `${businessName} ke liye Complete Business Website (Design + Mobile Responsive + WhatsApp Lead Bot + Domain/SSL) ₹6,999 se start hota hai aur 5 din mein ready ho jata hai. Kya hum sample demo share karein?`,
+          ? `YogTech Business Solution ${domainName} ke liye uchit keemat (best price) par Web Solutions provide karata hai — One-Time Fix ya Monthly Maintenance AMC dono available hain. Direct baat karein: 8299 209905 | yogtech@gmail.com`
+          : `YogTech Business Solution mein Free Premade Website starter option ke saath Custom Website & Mobile/Internet Services sabse uchit keemat par milte hain! Direct Call/WhatsApp: 8299 209905 | yogtech@gmail.com`,
         agreed: isAgreed,
         suggested_project_type: hasWebsite ? 'Website Maintenance & AMC' : 'New Website Development',
         suggested_budget: hasWebsite ? 5999 : 8999
@@ -472,7 +494,7 @@ Return ONLY valid JSON with keys:
 
     if (isAgreed) {
       return {
-        reply: `Awesome ${businessName} Team! 🎉 Aapka project confirm ho gaya hai. Humne aapki requirement CRM mein "Agreed / Project Lead" ke roop mein mark kar di hai — hamare Website Architect aaj aapse connect karke kaam start karenge!`,
+        reply: `Awesome ${businessName} Team! 🎉 YogTech Business Solution (8299 209905 / yogtech@gmail.com) ke saath aapka project confirm ho gaya hai. Hamare Web Architect aaj aapse connect karke kaam start karenge!`,
         agreed: true,
         suggested_project_type: hasWebsite ? 'Website Maintenance, Domain & Changes' : 'New Website Development',
         suggested_budget: hasWebsite ? 6999 : 9999
@@ -481,8 +503,8 @@ Return ONLY valid JSON with keys:
 
     return {
       reply: hasWebsite
-        ? `Dhanyawad! Hum ${domainName} ke Domain/Server fixes, Website Renewal, aur regular Content/Design Management tasks sab handle karte hain. Aap apni exact problem bata sakte hain ya 1, 2, 3 reply kar sakte hain.`
-        : `Dhanyawad! Hum ${businessName} ke liye high-converting website + WhatsApp lead flow bana sakte hain. Kya aap demo layout dekhna chahenge ya pricing jaanna chahenge?`,
+        ? `Dhanyawad! YogTech Business Solution ${domainName} ke Domain/Server fixes, Website Renewal aur Maintenance uchit keemat par karta hai. Direct call/WhatsApp: 8299 209905 | yogtech@gmail.com`
+        : `Dhanyawad! YogTech Business Solution aapke business ke liye Free Premade Website, Custom Website aur Mobile & Internet Services provide karata hai. Direct call/WhatsApp: 8299 209905 | yogtech@gmail.com`,
       agreed: false,
       suggested_project_type: hasWebsite ? 'Website Maintenance & AMC' : 'New Website Development',
       suggested_budget: hasWebsite ? 5999 : 8999
