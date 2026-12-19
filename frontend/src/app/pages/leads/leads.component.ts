@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { CrmService, Lead } from '../../services/crm.service';
 import { AuthService } from '../../services/auth.service';
+import { WhatsappOutreachService, WhatsappOutreachContact } from '../../services/whatsapp-outreach.service';
 
 @Component({
   selector: 'app-leads',
@@ -61,7 +62,8 @@ export class LeadsComponent implements OnInit {
 
   constructor(
     private crmService: CrmService,
-    public authService: AuthService
+    public authService: AuthService,
+    private waOutreach: WhatsappOutreachService
   ) {}
 
   ngOnInit(): void {
@@ -262,5 +264,32 @@ export class LeadsComponent implements OnInit {
         this.applyFilters();
       });
     }
+  }
+
+  private mapLeadsToOutreach(items: Lead[]): WhatsappOutreachContact[] {
+    return items.map(l => ({
+      lead_id: l.id,
+      business_name: l.company_name || l.name,
+      phone: l.phone,
+      category: l.category || 'Business',
+      city: '',
+      website: l.website || '',
+      rating: l.google_rating,
+      is_dnd: !!l.is_dnd
+    }));
+  }
+
+  launchWhatsappChatbotSelected(tab: 'sender' | 'community' = 'sender'): void {
+    const selected = this.filteredLeads.filter(l => this.selectedLeadIds.has(l.id));
+    if (selected.length === 0) return;
+    this.waOutreach.openLauncher(this.mapLeadsToOutreach(selected), { initialTab: tab });
+  }
+
+  launchWhatsappChatbotSingle(lead: Lead): void {
+    if (lead.is_dnd) {
+      this.alertDnd(lead);
+      return;
+    }
+    this.waOutreach.openLauncher(this.mapLeadsToOutreach([lead]), { initialTab: 'sender' });
   }
 }

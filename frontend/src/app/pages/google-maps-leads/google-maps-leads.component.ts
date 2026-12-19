@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { CrmService, GooglePlaceResult } from '../../services/crm.service';
 import { AuthService } from '../../services/auth.service';
+import { WhatsappOutreachService, WhatsappOutreachContact } from '../../services/whatsapp-outreach.service';
 
 @Component({
   selector: 'app-google-maps-leads',
@@ -36,6 +37,7 @@ export class GoogleMapsLeadsComponent implements OnInit {
   constructor(
     private crmService: CrmService,
     public authService: AuthService,
+    private waOutreach: WhatsappOutreachService,
     private route: ActivatedRoute
   ) {}
 
@@ -108,7 +110,7 @@ export class GoogleMapsLeadsComponent implements OnInit {
 
   toggleSelectAll(event: any): void {
     if (event.target.checked) {
-      this.filteredResults.filter(r => !r.is_already_lead).forEach(r => this.selectedPlaces.add(r.place_id));
+      this.filteredResults.forEach(r => this.selectedPlaces.add(r.place_id));
     } else {
       this.selectedPlaces.clear();
     }
@@ -128,7 +130,7 @@ export class GoogleMapsLeadsComponent implements OnInit {
       return;
     }
 
-    const toImport = this.filteredResults.filter(r => this.selectedPlaces.has(r.place_id));
+    const toImport = this.filteredResults.filter(r => this.selectedPlaces.has(r.place_id) && !r.is_already_lead);
     if (toImport.length === 0) return;
 
     this.crmService.importGoogleMapsPlaces(toImport).subscribe(res => {
@@ -136,5 +138,26 @@ export class GoogleMapsLeadsComponent implements OnInit {
       toImport.forEach(r => r.is_already_lead = true);
       this.selectedPlaces.clear();
     });
+  }
+
+  private mapPlacesToOutreachContacts(places: GooglePlaceResult[]): WhatsappOutreachContact[] {
+    return places.map(p => ({
+      business_name: p.name,
+      phone: p.phone,
+      category: p.category || this.searchQuery || 'Business',
+      city: p.city || this.selectedCity || '',
+      website: p.website || '',
+      rating: p.rating
+    }));
+  }
+
+  launchWhatsappChatbotSelected(tab: 'sender' | 'community' = 'sender'): void {
+    const selected = this.filteredResults.filter(r => this.selectedPlaces.has(r.place_id));
+    if (selected.length === 0) return;
+    this.waOutreach.openLauncher(this.mapPlacesToOutreachContacts(selected), { initialTab: tab });
+  }
+
+  launchWhatsappChatbotSingle(place: GooglePlaceResult): void {
+    this.waOutreach.openLauncher(this.mapPlacesToOutreachContacts([place]), { initialTab: 'sender' });
   }
 }

@@ -18,6 +18,7 @@ const sequenceRoutes = require('./routes/sequenceRoutes');
 const scoringRoutes = require('./routes/scoringRoutes');
 const publicApiRoutes = require('./routes/publicApiRoutes');
 const integrationRoutes = require('./routes/integrationRoutes');
+const whatsappChatbotRoutes = require('./routes/whatsappChatbotRoutes');
 const sequenceWorker = require('./services/sequenceWorker');
 const webhookService = require('./services/webhookService');
 const { getDashboardStats } = require('./controllers/dashboardController');
@@ -98,6 +99,9 @@ app.use('/api/v1/public', publicApiLimiter, publicApiRoutes);
 
 // Integrations (API Keys, Outgoing Webhooks, Delivery Logs)
 app.use('/api/v1/integrations', integrationRoutes);
+
+// Zero-API WhatsApp Chatbot, Communities & Website Pitch Architect
+app.use('/api/v1/whatsapp-chatbot', whatsappChatbotRoutes);
 
 // Super Admin Platform Owner Portal
 app.use('/api/v1/superadmin', superAdminRoutes);

@@ -8,6 +8,7 @@ import { SuppressionComponent } from './pages/suppression/suppression.component'
 import { IntegrationsComponent } from './pages/integrations/integrations.component';
 import { PricingComponent } from './pages/pricing/pricing.component';
 import { SuperAdminComponent } from './pages/super-admin/super-admin.component';
+import { WhatsappChatbotComponent } from './pages/whatsapp-chatbot/whatsapp-chatbot.component';
 import { authGuard, superAdminGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
@@ -16,6 +17,7 @@ export const routes: Routes = [
   { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },
   { path: 'leads', component: LeadsComponent, canActivate: [authGuard] },
   { path: 'google-maps-leads', component: GoogleMapsLeadsComponent, canActivate: [authGuard] },
+  { path: 'whatsapp-chatbot', component: WhatsappChatbotComponent, canActivate: [authGuard] },
   { path: 'sequences', component: SequencesComponent, canActivate: [authGuard] },
   { path: 'suppression', component: SuppressionComponent, canActivate: [authGuard] },
   { path: 'integrations', component: IntegrationsComponent, canActivate: [authGuard] },

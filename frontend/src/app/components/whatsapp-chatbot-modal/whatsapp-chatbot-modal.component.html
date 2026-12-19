@@ -1,0 +1,257 @@
+<div class="modal fade show d-block" *ngIf="isOpen" tabindex="-1"
+  style="background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px); z-index: 1085;">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+      <!-- Colorful Top Bar -->
+      <div style="height: 5px; background: linear-gradient(90deg, #10b981 0%, #06b6d4 50%, #4f46e5 100%);"></div>
+
+      <!-- Modal Header -->
+      <div class="modal-header bg-white border-bottom py-2 px-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <div class="rounded-3 bg-success text-white d-flex align-items-center justify-content-center shadow-sm"
+            style="width: 34px; height: 34px;">
+            <i class="bi bi-whatsapp fs-5"></i>
+          </div>
+          <div>
+            <h6 class="fw-bold mb-0 text-dark" style="font-size: 0.96rem;">
+              WhatsApp Chatbot & Website Architect Launcher
+              <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill ms-1" style="font-size: 0.65rem;">
+                Zero-API • Direct WhatsApp Web
+              </span>
+            </h6>
+            <div class="text-muted" style="font-size: 0.72rem;">
+              <span *ngIf="activeCommunityContextName" class="badge bg-primary-subtle text-primary me-1">
+                <i class="bi bi-people-fill me-1"></i>{{ activeCommunityContextName }}
+              </span>
+              {{ contacts.length }} contact(s) selected • {{ sentCount }} launched in this session
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <div class="btn-group btn-group-sm">
+            <button type="button" class="btn" [class.btn-success]="activeTab === 'sender'" [class.btn-outline-secondary]="activeTab !== 'sender'" (click)="activeTab = 'sender'">
+              <i class="bi bi-chat-dots-fill me-1"></i> Chatbot & Send Queue
+            </button>
+            <button type="button" class="btn" [class.btn-primary]="activeTab === 'community'" [class.btn-outline-secondary]="activeTab !== 'community'" (click)="activeTab = 'community'">
+              <i class="bi bi-collection-fill me-1"></i> Save to Community
+            </button>
+          </div>
+          <button type="button" class="btn-close ms-2" (click)="close()"></button>
+        </div>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="modal-body p-3 bg-light">
+        <!-- Toast Banner -->
+        <div *ngIf="actionToast" class="alert alert-success py-2 px-3 mb-3 d-flex align-items-center justify-content-between shadow-sm border-0" style="font-size: 0.78rem;">
+          <span>{{ actionToast }}</span>
+          <button type="button" class="btn-close btn-sm" (click)="actionToast = ''"></button>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- TAB 1: CHATBOT DESIGNER + ZERO-API WHATSAPP SEND QUEUE       -->
+        <!-- ============================================================ -->
+        <div *ngIf="activeTab === 'sender'" class="row g-3">
+          <!-- LEFT COLUMN: Selected Contacts Queue -->
+          <div class="col-12 col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-header bg-white py-2 px-3 d-flex align-items-center justify-content-between">
+                <span class="fw-bold text-dark" style="font-size: 0.8rem;">
+                  <i class="bi bi-list-check text-primary me-1"></i> Selected Contacts Queue ({{ activeIndex + 1 }}/{{ contacts.length }})
+                </span>
+                <span class="badge bg-success-subtle text-success" style="font-size: 0.68rem;">{{ sentCount }} Sent</span>
+              </div>
+              <div class="list-group list-group-flush overflow-auto" style="max-height: 450px;">
+                <button
+                  type="button"
+                  *ngFor="let c of contacts; let i = index"
+                  (click)="selectContactIndex(i)"
+                  class="list-group-item list-group-item-action p-2 text-start border-bottom"
+                  [class.bg-primary-subtle]="i === activeIndex"
+                  [class.border-start]="i === activeIndex"
+                  [class.border-primary]="i === activeIndex"
+                  [class.border-3]="i === activeIndex">
+                  <div class="d-flex align-items-center justify-content-between gap-1">
+                    <div class="fw-bold text-dark text-truncate" style="font-size: 0.78rem;">
+                      {{ i + 1 }}. {{ c.business_name }}
+                    </div>
+                    <span *ngIf="c.sent" class="badge bg-success rounded-pill" style="font-size: 0.6rem;">✓ Launched</span>
+                    <span *ngIf="c.is_dnd" class="badge bg-danger rounded-pill" style="font-size: 0.6rem;">DND</span>
+                    <span *ngIf="!c.sent && !c.is_dnd" class="badge bg-light text-muted border rounded-pill" style="font-size: 0.6rem;">Ready</span>
+                  </div>
+                  <div class="d-flex align-items-center justify-content-between mt-1" style="font-size: 0.68rem;">
+                    <span class="text-primary font-monospace">{{ c.phone }}</span>
+                    <span class="badge bg-white text-secondary border text-truncate" style="max-width: 115px;">{{ c.category || 'Business' }}</span>
+                  </div>
+                  <div class="mt-1 d-flex align-items-center gap-1" style="font-size: 0.64rem;">
+                    <span *ngIf="!c.website || c.website === 'N/A'" class="text-danger fw-semibold">
+                      <i class="bi bi-exclamation-circle-fill"></i> No Website (Hot Web Pitch)
+                    </span>
+                    <span *ngIf="c.website && c.website !== 'N/A'" class="text-muted text-truncate">
+                      <i class="bi bi-globe2 text-info"></i> {{ c.website }}
+                    </span>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- MIDDLE COLUMN: Website Architect & Chatbot Customizer -->
+          <div class="col-12 col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-header bg-white py-2 px-3 d-flex align-items-center justify-content-between">
+                <span class="fw-bold text-dark" style="font-size: 0.8rem;">
+                  <i class="bi bi-sliders text-indigo me-1"></i> Customize Chatbot & Website Flow
+                </span>
+                <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size: 0.68rem;" (click)="saveCurrentTemplateAsPreset()">
+                  <i class="bi bi-bookmark-plus me-1"></i> Save Preset
+                </button>
+              </div>
+              <div class="card-body p-2 px-3 overflow-auto" style="max-height: 450px;">
+                <div class="mb-2">
+                  <label class="form-label fw-bold text-dark mb-1" style="font-size: 0.72rem;">Industry / Chatbot Blueprint</label>
+                  <select class="form-select form-select-sm" style="font-size: 0.75rem;" [(ngModel)]="selectedTemplateId" (change)="onTemplateSelectChange()">
+                    <option value="auto">✨ Auto-Match by Business Category ({{ currentContact?.category || 'General' }})</option>
+                    <option *ngFor="let tpl of templates" [value]="tpl.id">{{ tpl.name }} ({{ tpl.category_match }})</option>
+                  </select>
+                </div>
+
+                <div class="mb-2">
+                  <label class="form-label fw-bold text-dark mb-1" style="font-size: 0.72rem;">
+                    Website Architecture & Flow (<code ngNonBindable>{{website_flow}}</code>)
+                  </label>
+                  <textarea class="form-control form-control-sm" rows="4" style="font-size: 0.74rem;" [(ngModel)]="customFlowBlueprint"></textarea>
+                </div>
+
+                <div class="mb-2">
+                  <label class="form-label fw-bold text-dark mb-1" style="font-size: 0.72rem;">
+                    Main WhatsApp Pitch Message
+                    <span class="text-muted fw-normal" ngNonBindable>(Tags: {{business_name}}, {{city}}, {{category}}, {{website_status}})</span>
+                  </label>
+                  <textarea class="form-control form-control-sm" rows="5" style="font-size: 0.74rem;" [(ngModel)]="customMessageTemplate"></textarea>
+                </div>
+
+                <div class="mb-1">
+                  <div class="d-flex align-items-center justify-content-between mb-1">
+                    <label class="form-label fw-bold text-dark mb-0" style="font-size: 0.72rem;">Chatbot Reply Menu Options</label>
+                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 0.7rem;" (click)="addChatbotOption()">
+                      + Add Option
+                    </button>
+                  </div>
+                  <div *ngFor="let opt of customMenuOptions; let idx = index" class="input-group input-group-sm mb-1">
+                    <span class="input-group-text fw-bold bg-light" style="width: 34px; font-size: 0.72rem;">{{ opt.key }}</span>
+                    <input type="text" class="form-control" style="font-size: 0.72rem;" [(ngModel)]="opt.label" placeholder="Menu option label">
+                    <button type="button" class="btn btn-outline-danger" (click)="removeChatbotOption(idx)"><i class="bi bi-x"></i></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Live WhatsApp Preview & Direct Send Actions -->
+          <div class="col-12 col-lg-4">
+            <div class="card border-0 shadow-sm h-100 d-flex flex-column">
+              <div class="card-header bg-success text-white py-2 px-3 d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-2 text-truncate">
+                  <i class="bi bi-whatsapp"></i>
+                  <span class="fw-bold text-truncate" style="font-size: 0.8rem;">{{ currentContact?.business_name || 'Preview' }}</span>
+                </div>
+                <span class="badge bg-white text-success font-monospace" style="font-size: 0.68rem;">{{ currentContact?.phone }}</span>
+              </div>
+
+              <!-- WhatsApp Chat Canvas -->
+              <div class="card-body p-3 flex-grow-1 overflow-auto" style="background: #efeae2; max-height: 360px;">
+                <div class="p-2 px-3 rounded-3 shadow-sm bg-white border-start border-4 border-success" style="font-size: 0.76rem; white-space: pre-wrap; line-height: 1.45; color: #111b21;">{{ renderedMessage }}</div>
+                <div class="text-end text-muted mt-1" style="font-size: 0.65rem;">
+                  <i class="bi bi-check2-all text-primary"></i> Ready for Zero-API Launch
+                </div>
+              </div>
+
+              <!-- Launch Action Controls -->
+              <div class="card-footer bg-white p-2 px-3 border-top">
+                <div class="d-grid gap-2">
+                  <button type="button" class="btn btn-success fw-bold py-2 rounded-3 shadow-sm" style="font-size: 0.82rem;" (click)="sendCurrentOnWhatsapp('web', true)" [disabled]="!currentContact">
+                    <i class="bi bi-send-fill me-1"></i>
+                    {{ activeIndex < contacts.length - 1 ? 'Send via WhatsApp Web & Next →' : 'Send Final Lead on WhatsApp Web' }}
+                  </button>
+                  <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-success btn-sm flex-grow-1" style="font-size: 0.74rem;" (click)="sendCurrentOnWhatsapp('wame', true)">
+                      <i class="bi bi-phone me-1"></i> Open App (wa.me)
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm flex-grow-1" style="font-size: 0.74rem;" (click)="copyCurrentMessage()">
+                      <i class="bi bi-clipboard me-1"></i> {{ currentContact?.copied ? 'Copied!' : 'Copy Text' }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- TAB 2: ADD SELECTED CONTACTS TO WHATSAPP COMMUNITY           -->
+        <!-- ============================================================ -->
+        <div *ngIf="activeTab === 'community'" class="row g-3">
+          <div class="col-12 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-header bg-white fw-bold py-2 px-3" style="font-size: 0.84rem;">
+                <i class="bi bi-people-fill text-primary me-1"></i> Add {{ contacts.length }} Selected Contacts to Existing Community
+              </div>
+              <div class="card-body p-3">
+                <div *ngIf="communityStatusToast" class="alert alert-info py-2 px-3 mb-3" style="font-size: 0.76rem;">
+                  {{ communityStatusToast }}
+                </div>
+
+                <div *ngIf="communities.length === 0" class="text-muted small py-3 text-center">
+                  No communities created yet. Create your first community on the right (e.g. "Pharma Community" or "Medical Community")!
+                </div>
+
+                <div *ngIf="communities.length > 0">
+                  <label class="form-label fw-semibold" style="font-size: 0.76rem;">Select Target Community</label>
+                  <select class="form-select mb-3" style="font-size: 0.82rem;" [(ngModel)]="selectedCommunityId">
+                    <option *ngFor="let comm of communities" [value]="comm.id">
+                      {{ comm.name }} ({{ comm.category_tag }} • {{ comm.member_count }} members)
+                    </option>
+                  </select>
+                  <button type="button" class="btn btn-primary w-100 fw-bold rounded-3" [disabled]="isSavingCommunity" (click)="addSelectedContactsToCommunity()">
+                    <i class="bi bi-plus-circle-fill me-1"></i> Add {{ contacts.length }} Contacts to Community
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <div class="card border-0 shadow-sm h-100 card-accent-indigo">
+              <div class="card-header bg-white fw-bold py-2 px-3" style="font-size: 0.84rem;">
+                <i class="bi bi-stars text-indigo me-1"></i> Create New WhatsApp Community & Add Contacts
+              </div>
+              <div class="card-body p-3">
+                <div class="mb-2">
+                  <label class="form-label fw-semibold mb-1" style="font-size: 0.75rem;">Community Name *</label>
+                  <input type="text" class="form-control form-control-sm" [(ngModel)]="newCommunityName"
+                    placeholder="e.g. Pharma Community, Medical Clinics Kanpur, Coaching Hubs">
+                </div>
+                <div class="mb-2">
+                  <label class="form-label fw-semibold mb-1" style="font-size: 0.75rem;">Industry / Category Tag</label>
+                  <input type="text" class="form-control form-control-sm" [(ngModel)]="newCommunityCategory"
+                    placeholder="e.g. Pharma & Medical">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold mb-1" style="font-size: 0.75rem;">Community Pitch Goal</label>
+                  <textarea class="form-control form-control-sm" rows="2" [(ngModel)]="newCommunityDesc"
+                    placeholder="e.g. Website development & online ordering chatbot pitch for pharma stores"></textarea>
+                </div>
+                <button type="button" class="btn btn-gradient-indigo w-100 fw-bold rounded-3" [disabled]="isSavingCommunity" (click)="createAndAddToCommunity()">
+                  <i class="bi bi-collection-fill me-1"></i> Create Community & Add {{ contacts.length }} Contacts
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

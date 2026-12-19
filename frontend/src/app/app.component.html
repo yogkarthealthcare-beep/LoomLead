@@ -62,6 +62,12 @@
           </a>
         </li>
         <li class="nav-item">
+          <a routerLink="/whatsapp-chatbot" routerLinkActive="active" (click)="onNavLinkClick()" class="nav-link">
+            <i class="bi bi-whatsapp text-success"></i> <span>WhatsApp Chatbot</span>
+            <span class="badge bg-success ms-auto" style="font-size: 0.56rem;">Free</span>
+          </a>
+        </li>
+        <li class="nav-item">
           <a routerLink="/sequences" routerLinkActive="active" (click)="onNavLinkClick()" class="nav-link">
             <i class="bi bi-diagram-3-fill text-info"></i> <span>Sequences (Drip)</span>
           </a>
@@ -299,4 +305,8 @@
       </div>
     </div>
   </div>
+  <!-- ======================================================== -->
+  <!-- ZERO-API WHATSAPP CHATBOT & WEBSITE ARCHITECT LAUNCHER   -->
+  <!-- ======================================================== -->
+  <app-whatsapp-chatbot-modal></app-whatsapp-chatbot-modal>
 </ng-template>

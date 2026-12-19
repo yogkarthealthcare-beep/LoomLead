@@ -131,13 +131,42 @@
           </select>
         </div>
       </div>
-      <div>
+      <div class="d-flex flex-wrap gap-2">
+        <button 
+          class="btn btn-success btn-sm rounded-pill px-3 shadow-sm fw-semibold" 
+          style="font-size: 0.78rem; height: 30px;" 
+          [disabled]="selectedPlaces.size === 0" 
+          (click)="launchWhatsappChatbotSelected('sender')">
+          <i class="bi bi-whatsapp me-1"></i> WhatsApp Chatbot ({{ selectedPlaces.size }})
+        </button>
+        <button 
+          class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm fw-semibold" 
+          style="font-size: 0.78rem; height: 30px;" 
+          [disabled]="selectedPlaces.size === 0" 
+          (click)="launchWhatsappChatbotSelected('community')">
+          <i class="bi bi-collection-fill me-1"></i> Add to Community
+        </button>
         <button 
           class="btn btn-gradient-emerald btn-sm rounded-pill px-3 shadow-sm" 
           style="font-size: 0.78rem; height: 30px;" 
           [disabled]="selectedPlaces.size === 0" 
           (click)="importSelected()">
           <i class="bi bi-box-arrow-in-down me-1"></i> Import Selected ({{ selectedPlaces.size }}) to CRM Leads
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Selection Action Bar (appears automatically when contacts are checked) -->
+    <div *ngIf="selectedPlaces.size > 0" class="bg-success-subtle border-bottom border-success-subtle py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div class="fw-bold text-success-emphasis" style="font-size: 0.78rem;">
+        <i class="bi bi-check2-circle me-1"></i> {{ selectedPlaces.size }} Business Contact(s) Selected — Launch Website Pitch or Save to Community (Zero API!)
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="button" class="btn btn-success btn-sm rounded-pill px-3 fw-bold shadow-xs" style="font-size: 0.74rem;" (click)="launchWhatsappChatbotSelected('sender')">
+          <i class="bi bi-robot me-1"></i> Open WhatsApp Chatbot Queue
+        </button>
+        <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-xs" style="font-size: 0.74rem;" (click)="launchWhatsappChatbotSelected('community')">
+          <i class="bi bi-people-fill me-1"></i> Create / Add to Community
         </button>
       </div>
     </div>
@@ -181,7 +210,6 @@
           <input 
             class="form-check-input mt-1" 
             type="checkbox" 
-            [disabled]="place.is_already_lead"
             [checked]="selectedPlaces.has(place.place_id)"
             (change)="togglePlace(place.place_id)">
           <div class="flex-grow-1">
@@ -228,9 +256,9 @@
           <a [href]="'tel:' + place.phone" class="btn btn-outline-primary btn-sm flex-grow-1 rounded-pill fw-semibold" style="height: 28px;">
             <i class="bi bi-telephone-fill me-1"></i> Call Now
           </a>
-          <a [href]="'https://wa.me/' + place.phone.replace(' ', '')" target="_blank" class="btn btn-whatsapp-color btn-sm flex-grow-1 rounded-pill fw-semibold" style="height: 28px;">
-            <i class="bi bi-whatsapp me-1"></i> WhatsApp
-          </a>
+          <button type="button" (click)="launchWhatsappChatbotSingle(place)" class="btn btn-whatsapp-color btn-sm flex-grow-1 rounded-pill fw-semibold" style="height: 28px;">
+            <i class="bi bi-whatsapp me-1"></i> WhatsApp Bot
+          </button>
         </div>
       </div>
     </div>
@@ -284,7 +312,6 @@
                 class="form-check-input mt-0" 
                 type="checkbox" 
                 style="width: 14px; height: 14px;"
-                [disabled]="place.is_already_lead"
                 [checked]="selectedPlaces.has(place.place_id)"
                 (change)="togglePlace(place.place_id)">
             </td>
@@ -327,9 +354,9 @@
                 <a [href]="'tel:' + place.phone" class="btn btn-outline-primary btn-action-icon shadow-sm" title="Call Now">
                   <i class="bi bi-telephone-fill"></i>
                 </a>
-                <a [href]="'https://wa.me/' + place.phone.replace(' ', '')" target="_blank" class="btn btn-whatsapp-color btn-action-icon shadow-sm" title="Chat on WhatsApp">
+                <button type="button" (click)="launchWhatsappChatbotSingle(place)" class="btn btn-whatsapp-color btn-action-icon shadow-sm" title="Send Website Pitch via WhatsApp Chatbot">
                   <i class="bi bi-whatsapp"></i>
-                </a>
+                </button>
               </div>
             </td>
           </tr>

@@ -4,6 +4,7 @@ import { RouterModule, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CrmService } from './services/crm.service';
 import { AuthService, UserSession } from './services/auth.service';
+import { WhatsappChatbotModalComponent } from './components/whatsapp-chatbot-modal/whatsapp-chatbot-modal.component';
 
 interface ChatMessage {
   sender: 'user' | 'agent';
@@ -15,7 +16,7 @@ interface ChatMessage {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, RouterModule, FormsModule, WhatsappChatbotModalComponent],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })

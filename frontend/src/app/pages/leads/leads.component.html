@@ -153,10 +153,14 @@
     <div class="fw-semibold">
       <i class="bi bi-check-square-fill me-1"></i> {{ selectedLeadIds.size }} Leads Selected
     </div>
-    <div class="btn-group btn-group-sm">
-      <a routerLink="/sequences" class="btn btn-success btn-sm"><i class="bi bi-diagram-3-fill me-1"></i> Enroll in Sequence</a>
-      <button class="btn btn-light btn-sm"><i class="bi bi-person-check me-1"></i> Assign Staff</button>
-      <button class="btn btn-light btn-sm"><i class="bi bi-arrow-repeat me-1"></i> Change Status</button>
+    <div class="btn-group btn-group-sm flex-wrap">
+      <button type="button" class="btn btn-success btn-sm fw-semibold" (click)="launchWhatsappChatbotSelected('sender')">
+        <i class="bi bi-whatsapp me-1"></i> WhatsApp Chatbot
+      </button>
+      <button type="button" class="btn btn-info text-white btn-sm fw-semibold" (click)="launchWhatsappChatbotSelected('community')">
+        <i class="bi bi-collection-fill me-1"></i> Add to Community
+      </button>
+      <a routerLink="/sequences" class="btn btn-primary btn-sm"><i class="bi bi-diagram-3-fill me-1"></i> Enroll in Sequence</a>
       <button class="btn btn-light btn-sm" (click)="triggerPlanGating('Bulk Excel Export')"><i class="bi bi-file-earmark-excel me-1"></i> Export Selected</button>
       <button class="btn btn-danger btn-sm"><i class="bi bi-trash me-1"></i> Delete</button>
     </div>
@@ -251,9 +255,9 @@
             <i class="bi bi-telephone-fill me-1"></i> Call
           </button>
           <ng-container *ngIf="!lead.is_dnd; else dndWaMob">
-            <a [href]="'https://wa.me/' + lead.phone.replace(' ', '')" target="_blank" class="btn btn-whatsapp-color btn-sm flex-grow-1 rounded-pill">
-              <i class="bi bi-whatsapp me-1"></i> WhatsApp
-            </a>
+            <button type="button" (click)="launchWhatsappChatbotSingle(lead)" class="btn btn-whatsapp-color btn-sm flex-grow-1 rounded-pill">
+              <i class="bi bi-whatsapp me-1"></i> WhatsApp Bot
+            </button>
           </ng-container>
           <ng-template #dndWaMob>
             <button class="btn btn-outline-secondary btn-sm flex-grow-1 rounded-pill opacity-50" (click)="alertDnd(lead)">
@@ -375,9 +379,9 @@
                 </button>
                 <!-- WhatsApp -->
                 <ng-container *ngIf="!lead.is_dnd; else dndWaBtn">
-                  <a [href]="'https://wa.me/' + lead.phone.replace(' ', '')" target="_blank" class="btn btn-outline-success btn-action-icon" title="WhatsApp Chat">
+                  <button type="button" (click)="launchWhatsappChatbotSingle(lead)" class="btn btn-outline-success btn-action-icon" title="Open WhatsApp Chatbot & Website Pitch">
                     <i class="bi bi-whatsapp"></i>
-                  </a>
+                  </button>
                 </ng-container>
                 <ng-template #dndWaBtn>
                   <button class="btn btn-outline-secondary btn-action-icon opacity-50" (click)="alertDnd(lead)" title="DND Suppressed - Outbound WhatsApp Blocked">
@@ -483,9 +487,9 @@
                   <i class="bi bi-telephone-fill" [class.text-danger]="lead.is_dnd" style="font-size: 0.68rem;"></i>
                 </button>
                 <ng-container *ngIf="!lead.is_dnd; else dndWaKanban">
-                  <a [href]="'https://wa.me/' + lead.phone.replace(' ', '')" target="_blank" class="btn btn-outline-success btn-action-icon py-0 px-1" title="WhatsApp Chat">
+                  <button type="button" (click)="launchWhatsappChatbotSingle(lead)" class="btn btn-outline-success btn-action-icon py-0 px-1" title="Open WhatsApp Chatbot & Website Pitch">
                     <i class="bi bi-whatsapp" style="font-size: 0.68rem;"></i>
-                  </a>
+                  </button>
                 </ng-container>
                 <ng-template #dndWaKanban>
                   <button class="btn btn-outline-secondary btn-action-icon py-0 px-1 opacity-50" (click)="alertDnd(lead)">
