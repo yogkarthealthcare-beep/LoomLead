@@ -127,6 +127,40 @@ export class AuthService {
     this.router.navigate(['/login']);
   }
 
+  getGoogleAuthConfig(): Observable<{ configured: boolean; callback_url?: string }> {
+    return this.http.get<any>(`${this.apiUrl}/auth/google/config`);
+  }
+
+  startGoogleAuth(): void {
+    const returnOrigin = window.location.origin;
+    window.location.href = `${this.apiUrl}/auth/google/start?return_origin=${encodeURIComponent(returnOrigin)}`;
+  }
+
+  completeGoogleLogin(token: string): Observable<any> {
+    localStorage.setItem('loomlead_token', token);
+    return this.http.get<any>(`${this.apiUrl}/auth/session-from-token`).pipe(
+      tap(res => {
+        if (res.success && res.user) {
+          localStorage.setItem('loomlead_user', JSON.stringify(res.user));
+          this.currentUserSubject.next(res.user);
+        }
+      })
+    );
+  }
+
+  updateSessionPlan(planCode: string, planName: string, status: string = 'active'): void {
+    const current = this.currentUserValue;
+    if (!current) return;
+    const updated: UserSession = {
+      ...current,
+      plan: planCode,
+      plan_name: planName,
+      subscription_status: status
+    };
+    localStorage.setItem('loomlead_user', JSON.stringify(updated));
+    this.currentUserSubject.next(updated);
+  }
+
   // Demo Restriction Modal Helpers
   triggerDemoLock(featureName: string): void {
     this.demoModalSubject.next({ isOpen: true, featureName });

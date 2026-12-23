@@ -17,6 +17,8 @@ export class LoginComponent implements OnInit {
   errorMessage: string = '';
   successMessage: string = '';
   returnUrl: string = '/dashboard';
+  googleAuthConfigured: boolean = true;
+  isGoogleLoading: boolean = false;
 
   // Login form model
   loginData = {
@@ -52,13 +54,31 @@ export class LoginComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // If already authenticated, redirect to dashboard
-    if (this.authService.isAuthenticated()) {
-      this.router.navigate(['/dashboard']);
-      return;
-    }
+    this.authService.getGoogleAuthConfig().subscribe({
+      next: (cfg) => {
+        this.googleAuthConfigured = !!cfg?.configured;
+      },
+      error: () => {}
+    });
 
     this.route.queryParams.subscribe(params => {
+      if (params['google_token']) {
+        this.isGoogleLoading = true;
+        this.authService.completeGoogleLogin(params['google_token']).subscribe({
+          next: () => {
+            this.isGoogleLoading = false;
+            this.router.navigateByUrl('/dashboard');
+          },
+          error: () => {
+            this.isGoogleLoading = false;
+            this.errorMessage = 'Google login verification failed. Please try again.';
+          }
+        });
+        return;
+      }
+      if (params['google_error']) {
+        this.errorMessage = params['google_error'];
+      }
       if (params['returnUrl']) {
         this.returnUrl = params['returnUrl'];
       }
@@ -66,6 +86,18 @@ export class LoginComponent implements OnInit {
         this.isRegisterMode = true;
       }
     });
+
+    // If already authenticated, redirect to dashboard
+    if (this.authService.isAuthenticated()) {
+      this.router.navigate(['/dashboard']);
+      return;
+    }
+  }
+
+  onGoogleLogin(): void {
+    this.isGoogleLoading = true;
+    this.errorMessage = '';
+    this.authService.startGoogleAuth();
   }
 
   toggleMode(): void {
