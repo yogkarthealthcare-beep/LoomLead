@@ -46,8 +46,14 @@ router.get('/', authenticateToken, async (req, res) => {
     }
 
     if (source && source !== 'All') {
-      params.push(source);
-      query += ` AND l.source = $${params.length}`;
+      if (source === 'Google Maps' || source === 'GOOGLE_MAPS') {
+        query += ` AND (l.source ILIKE 'Google Maps' OR l.source = 'GOOGLE_MAPS')`;
+      } else if (source === 'Excel Import' || source === 'EXCEL_IMPORT') {
+        query += ` AND (l.source ILIKE 'Excel Import' OR l.source = 'EXCEL_IMPORT' OR l.source ILIKE '%Excel%')`;
+      } else {
+        params.push(source);
+        query += ` AND l.source = $${params.length}`;
+      }
     }
 
     if (city && city !== 'All') {

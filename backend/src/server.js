@@ -19,6 +19,7 @@ const scoringRoutes = require('./routes/scoringRoutes');
 const publicApiRoutes = require('./routes/publicApiRoutes');
 const integrationRoutes = require('./routes/integrationRoutes');
 const whatsappChatbotRoutes = require('./routes/whatsappChatbotRoutes');
+const excelImportRoutes = require('./routes/excelImportRoutes');
 const sequenceWorker = require('./services/sequenceWorker');
 const webhookService = require('./services/webhookService');
 const { getDashboardStats } = require('./controllers/dashboardController');
@@ -58,6 +59,10 @@ app.use('/api/v1/auth', authRoutes);
 
 // Dashboard KPI & Chart Analytics
 app.get('/api/v1/dashboard', authenticateToken, getDashboardStats);
+
+// Two-Step Excel / CSV Import with Preview & Batch Tracking (mounted on both /api/v1/leads/import and /api/leads/import)
+app.use('/api/v1/leads/import', excelImportRoutes);
+app.use('/api/leads/import', excelImportRoutes);
 
 // Leads Management
 app.use('/api/v1/leads', leadRoutes);

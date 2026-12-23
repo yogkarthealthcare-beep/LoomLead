@@ -19,8 +19,11 @@
       <span class="badge bg-gradient-indigo text-white px-2 py-1 rounded-pill shadow-sm" style="font-size: 0.7rem;">
         <i class="bi bi-lightning-charge-fill me-1"></i> Plan: Pro Lead Scraper
       </span>
-      <a routerLink="/leads" class="btn btn-outline-secondary btn-sm rounded-pill" style="font-size: 0.75rem; height: 28px;">
-        <i class="bi bi-people me-1"></i> View All CRM Leads
+      <button type="button" class="btn btn-success btn-sm rounded-pill px-3 shadow-sm fw-semibold" style="font-size: 0.75rem; height: 28px;" (click)="openExcelImport()">
+        <i class="bi bi-file-earmark-spreadsheet-fill me-1"></i> Import Excel
+      </button>
+      <a routerLink="/leads-history" class="btn btn-outline-secondary btn-sm rounded-pill" style="font-size: 0.75rem; height: 28px;">
+        <i class="bi bi-people me-1"></i> Leads History
       </a>
     </div>
   </div>

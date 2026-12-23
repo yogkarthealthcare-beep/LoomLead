@@ -5,6 +5,7 @@ import { RouterModule, ActivatedRoute } from '@angular/router';
 import { CrmService, GooglePlaceResult } from '../../services/crm.service';
 import { AuthService } from '../../services/auth.service';
 import { WhatsappOutreachService, WhatsappOutreachContact } from '../../services/whatsapp-outreach.service';
+import { ExcelImportService } from '../../services/excel-import.service';
 
 @Component({
   selector: 'app-google-maps-leads',
@@ -38,6 +39,7 @@ export class GoogleMapsLeadsComponent implements OnInit {
     private crmService: CrmService,
     public authService: AuthService,
     private waOutreach: WhatsappOutreachService,
+    private excelImport: ExcelImportService,
     private route: ActivatedRoute
   ) {}
 
@@ -165,6 +167,10 @@ export class GoogleMapsLeadsComponent implements OnInit {
    * Generates and downloads a .vcf (vCard 3.0) file containing selected (or all filtered)
    * business contacts so users can import them directly into Android/iPhone Contacts.
    */
+  openExcelImport(): void {
+    this.excelImport.openModal();
+  }
+
   downloadContactsVcf(): void {
     const selected = this.filteredResults.filter(r => this.selectedPlaces.has(r.place_id));
     const list = selected.length > 0 ? selected : this.filteredResults;

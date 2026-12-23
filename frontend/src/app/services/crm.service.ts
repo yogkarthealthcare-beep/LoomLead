@@ -10,6 +10,9 @@ export interface Lead {
   email: string;
   company_name: string;
   category?: string;
+  city?: string;
+  notes?: string;
+  import_batch_id?: string | null;
   source: string;
   sources?: string[];
   status: string;
@@ -206,6 +209,9 @@ export class CrmService {
             email: l.email || '',
             company_name: l.company_name || 'N/A',
             category: l.category || 'Business & Commercial',
+            city: l.city || '',
+            notes: l.notes || '',
+            import_batch_id: l.import_batch_id || null,
             source: l.source || 'Direct',
             status: l.status || 'New',
             score: l.score || 'Warm',
@@ -301,6 +307,15 @@ export class CrmService {
         this.currentLeads.unshift(fallbackCreated);
         return of(fallbackCreated);
       })
+    );
+  }
+
+  /**
+   * Update an existing lead (status, notes, etc.)
+   */
+  updateLead(id: string, patch: Partial<Lead>): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/leads/${id}`, patch).pipe(
+      map(res => res?.lead || null)
     );
   }
 

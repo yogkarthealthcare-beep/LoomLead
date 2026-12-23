@@ -58,6 +58,14 @@ class HygieneService {
     return null;
   }
 
+  normalizeEmail(rawEmail) {
+    if (!rawEmail || typeof rawEmail !== 'string') return null;
+    const cleaned = rawEmail.trim().toLowerCase();
+    if (!cleaned) return null;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(cleaned) ? cleaned : null;
+  }
+
   /**
    * Normalize Domain
    * Strips protocol (http/https), www., paths, query params, hash, and converts to lowercase
@@ -119,11 +127,12 @@ class HygieneService {
 
     const rawPhone = leadData.phone || '';
     const normPhone = this.normalizePhone(rawPhone);
+    const normEmail = this.normalizeEmail(leadData.email || '');
 
     // Extract domain from website or email
     let rawDomain = leadData.website || leadData.domain || '';
-    if (!rawDomain && leadData.email && leadData.email.includes('@')) {
-      const emailDomain = leadData.email.split('@')[1];
+    if (!rawDomain && normEmail && normEmail.includes('@')) {
+      const emailDomain = normEmail.split('@')[1];
       // Exclude generic public email domains for company domain matching
       const genericEmails = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'icloud.com', 'rediffmail.com'];
       if (!genericEmails.includes(emailDomain.toLowerCase())) {
@@ -135,22 +144,26 @@ class HygieneService {
     const source = leadData.source || 'Manual Entry';
 
     // 1. Check for existing duplicate lead within this tenant
+    // Matches on normalized_phone, OR (when phone is missing) normalized_email, OR normalized_domain
     let dupQuery = `
       SELECT * FROM leads 
       WHERE tenant_id = $1 AND is_deleted = FALSE AND (
         ($2::varchar IS NOT NULL AND normalized_phone = $2)
         OR
-        ($3::varchar IS NOT NULL AND normalized_domain = $3)
+        ($2::varchar IS NULL AND $3::varchar IS NOT NULL AND normalized_email = $3)
+        OR
+        ($4::varchar IS NOT NULL AND normalized_domain = $4)
       )
       LIMIT 1
     `;
-    const dupRes = await client.query(dupQuery, [tenantId, normPhone, normDomain]);
+    const dupRes = await client.query(dupQuery, [tenantId, normPhone, normEmail, normDomain]);
 
     if (dupRes.rows.length > 0) {
       const existing = dupRes.rows[0];
 
       // Merge: Enrich only fields that are currently empty or placeholder in existing lead
-      const mergedEmail = existing.email || leadData.email || null;
+      const mergedEmail = existing.email || normEmail || leadData.email || null;
+      const mergedNormEmail = existing.normalized_email || normEmail || null;
       const isPlaceholderCompany = !existing.company_name || existing.company_name === 'N/A' || existing.company_name === existing.name;
       const mergedCompany = isPlaceholderCompany && leadData.company_name ? leadData.company_name : (existing.company_name || leadData.company_name || 'N/A');
       const mergedCategory = (existing.category && existing.category !== 'Business & Commercial') ? existing.category : (leadData.category || existing.category || 'Business & Commercial');
@@ -166,28 +179,30 @@ class HygieneService {
       const updateQuery = `
         UPDATE leads 
         SET email = $1,
-            company_name = $2,
-            category = $3,
-            address = $4,
-            city = $5,
-            budget_value = $6,
-            notes = $7,
-            normalized_phone = COALESCE(normalized_phone, $8),
-            normalized_domain = COALESCE(normalized_domain, $9),
+            normalized_email = COALESCE(normalized_email, $2),
+            company_name = $3,
+            category = $4,
+            address = $5,
+            city = $6,
+            budget_value = $7,
+            notes = $8,
+            normalized_phone = COALESCE(normalized_phone, $9),
+            normalized_domain = COALESCE(normalized_domain, $10),
             sources = (
               SELECT array_agg(DISTINCT s) 
-              FROM unnest(array_cat(COALESCE(sources, ARRAY[]::text[]), ARRAY[$10::text])) AS s
+              FROM unnest(array_cat(COALESCE(sources, ARRAY[]::text[]), ARRAY[$11::text])) AS s
             ),
-            website = COALESCE(website, $11),
-            google_rating = GREATEST(COALESCE(google_rating, 0), $12),
-            review_count = GREATEST(COALESCE(review_count, 0), $13),
+            website = COALESCE(website, $12),
+            google_rating = GREATEST(COALESCE(google_rating, 0), $13),
+            review_count = GREATEST(COALESCE(review_count, 0), $14),
             last_seen_at = CURRENT_TIMESTAMP,
             updated_at = CURRENT_TIMESTAMP
-        WHERE id = $14 AND tenant_id = $15
+        WHERE id = $15 AND tenant_id = $16
         RETURNING *
       `;
       const updateRes = await client.query(updateQuery, [
         mergedEmail,
+        mergedNormEmail,
         mergedCompany,
         mergedCategory,
         mergedAddress,
@@ -218,17 +233,18 @@ class HygieneService {
     // 2. New Lead: Insert fresh row
     const insertQuery = `
       INSERT INTO leads 
-      (tenant_id, name, phone, email, company_name, category, address, city, 
+      (tenant_id, name, phone, email, normalized_email, company_name, category, address, city, 
        source, status, score, stage_id, assigned_to_user_id, budget_value, notes, 
-       normalized_phone, normalized_domain, sources, website, google_rating, review_count, last_seen_at)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, ARRAY[$18::text], $19, $20, $21, CURRENT_TIMESTAMP)
+       normalized_phone, normalized_domain, sources, website, google_rating, review_count, import_batch_id, last_seen_at)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, ARRAY[$19::text], $20, $21, $22, $23, CURRENT_TIMESTAMP)
       RETURNING *
     `;
     const insertRes = await client.query(insertQuery, [
       tenantId,
       leadData.name || 'New Prospect',
       leadData.phone || '',
-      leadData.email || null,
+      normEmail || leadData.email || null,
+      normEmail,
       leadData.company_name || leadData.name || 'N/A',
       leadData.category || 'Business & Commercial',
       leadData.address || null,
@@ -245,7 +261,8 @@ class HygieneService {
       source,
       leadData.website || null,
       leadData.google_rating || 0.0,
-      leadData.review_count || 0
+      leadData.review_count || 0,
+      leadData.import_batch_id || null
     ]);
 
     const createdLead = insertRes.rows[0];

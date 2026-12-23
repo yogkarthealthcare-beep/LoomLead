@@ -1,10 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { CrmService, Lead } from '../../services/crm.service';
 import { AuthService } from '../../services/auth.service';
 import { WhatsappOutreachService, WhatsappOutreachContact } from '../../services/whatsapp-outreach.service';
+import { ExcelImportService } from '../../services/excel-import.service';
 
 @Component({
   selector: 'app-leads',
@@ -12,18 +14,32 @@ import { WhatsappOutreachService, WhatsappOutreachContact } from '../../services
   imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './leads.component.html'
 })
-export class LeadsComponent implements OnInit {
+export class LeadsComponent implements OnInit, OnDestroy {
   leads: Lead[] = [];
   filteredLeads: Lead[] = [];
   availableCategories: string[] = [];
+  availableCities: string[] = [];
+
+  // Tabs & Filters
+  activeTab: 'all' | 'pending' | 'contacted' | 'qualified' = 'all';
   searchTerm: string = '';
+  selectedSource: string = 'All';
+  selectedCity: string = 'All';
+  selectedDateRange: 'all' | 'today' | '7d' | '30d' = 'all';
   selectedScore: string = 'All';
   selectedStatus: string = 'All';
   selectedCategory: string = 'All';
   selectedLeadIds: Set<string> = new Set();
   viewMode: 'table' | 'kanban' = 'table';
-  sortBy: string = 'score_desc';
+  sortBy: string = 'newest';
   kanbanStages: string[] = ['New', 'Contacted', 'Qualified', 'Won', 'Lost'];
+
+  // Notes Modal state
+  showNotesModal: boolean = false;
+  activeLeadForNotes: Lead | null = null;
+  editingNotesText: string = '';
+
+  private importSub?: Subscription;
 
   // Scoring Settings & Breakdown modal state
   showScoringSettingsModal: boolean = false;
@@ -63,45 +79,109 @@ export class LeadsComponent implements OnInit {
   constructor(
     private crmService: CrmService,
     public authService: AuthService,
-    private waOutreach: WhatsappOutreachService
+    private waOutreach: WhatsappOutreachService,
+    private excelImport: ExcelImportService
   ) {}
 
   ngOnInit(): void {
     this.loadLeads();
+    this.importSub = this.excelImport.importCompleted$.subscribe(res => {
+      this.activeTab = 'pending';
+      this.selectedStatus = 'All';
+      this.callSuccessToast = res.message || `${res.savedNew} new leads imported from Excel, ${res.duplicatesSkipped} duplicates skipped.`;
+      setTimeout(() => (this.callSuccessToast = ''), 6000);
+      this.loadLeads();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.importSub?.unsubscribe();
+  }
+
+  openExcelImport(): void {
+    this.excelImport.openModal();
   }
 
   loadLeads(): void {
     this.crmService.getLeads().subscribe(data => {
       this.leads = data;
-      this.extractCategories();
+      this.extractCategoriesAndCities();
       this.applyFilters();
     });
   }
 
-  extractCategories(): void {
-    const set = new Set<string>();
+  extractCategoriesAndCities(): void {
+    const catSet = new Set<string>();
+    const citySet = new Set<string>();
     this.leads.forEach(l => {
-      if (l.category && l.category.trim()) {
-        set.add(l.category.trim());
-      }
+      if (l.category && l.category.trim()) catSet.add(l.category.trim());
+      if (l.city && l.city.trim()) citySet.add(l.city.trim());
     });
-    this.availableCategories = Array.from(set).sort();
+    this.availableCategories = Array.from(catSet).sort();
+    this.availableCities = Array.from(citySet).sort();
+  }
+
+  setActiveTab(tab: 'all' | 'pending' | 'contacted' | 'qualified'): void {
+    this.activeTab = tab;
+    this.applyFilters();
+  }
+
+  get pendingCount(): number {
+    return this.leads.filter(l => l.status === 'New').length;
+  }
+
+  get contactedCount(): number {
+    return this.leads.filter(l => l.status === 'Contacted').length;
+  }
+
+  isExcelSource(source?: string): boolean {
+    const s = (source || '').toLowerCase();
+    return s.includes('excel');
   }
 
   applyFilters(): void {
-    this.filteredLeads = this.leads.filter(l => {
-      const matchSearch = !this.searchTerm || 
-        l.name.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        l.phone.includes(this.searchTerm) ||
-        (l.email && l.email.toLowerCase().includes(this.searchTerm.toLowerCase())) ||
-        (l.company_name && l.company_name.toLowerCase().includes(this.searchTerm.toLowerCase())) ||
-        (l.category && l.category.toLowerCase().includes(this.searchTerm.toLowerCase()));
+    const now = Date.now();
+    const todayStr = new Date().toISOString().split('T')[0];
 
+    this.filteredLeads = this.leads.filter(l => {
+      const matchTab =
+        this.activeTab === 'all' ||
+        (this.activeTab === 'pending' && l.status === 'New') ||
+        (this.activeTab === 'contacted' && l.status === 'Contacted') ||
+        (this.activeTab === 'qualified' && ['Qualified', 'Proposal', 'Negotiation', 'Won'].includes(l.status));
+
+      const term = this.searchTerm.toLowerCase();
+      const matchSearch = !term ||
+        l.name.toLowerCase().includes(term) ||
+        (l.phone && l.phone.includes(this.searchTerm)) ||
+        (l.email && l.email.toLowerCase().includes(term)) ||
+        (l.company_name && l.company_name.toLowerCase().includes(term)) ||
+        (l.category && l.category.toLowerCase().includes(term)) ||
+        (l.city && l.city.toLowerCase().includes(term));
+
+      const matchSource =
+        this.selectedSource === 'All' ||
+        (this.selectedSource === 'Google Maps' && (l.source || '').toLowerCase().includes('google')) ||
+        (this.selectedSource === 'Excel Import' && (l.source || '').toLowerCase().includes('excel')) ||
+        l.source === this.selectedSource;
+
+      const matchCity = this.selectedCity === 'All' || (l.city || '') === this.selectedCity;
       const matchCategory = this.selectedCategory === 'All' || l.category === this.selectedCategory;
       const matchScore = this.selectedScore === 'All' || l.score === this.selectedScore;
       const matchStatus = this.selectedStatus === 'All' || l.status === this.selectedStatus;
 
-      return matchSearch && matchCategory && matchScore && matchStatus;
+      let matchDate = true;
+      if (this.selectedDateRange !== 'all' && l.created_at) {
+        if (this.selectedDateRange === 'today') {
+          matchDate = l.created_at.startsWith(todayStr);
+        } else {
+          const createdMs = new Date(l.created_at).getTime();
+          const daysMs = this.selectedDateRange === '7d' ? 7 * 86400000 : 30 * 86400000;
+          matchDate = (now - createdMs) <= daysMs;
+        }
+      }
+
+      return matchTab && matchSearch && matchSource && matchCity && matchCategory && matchScore && matchStatus && matchDate;
     });
 
     // Apply sorting
@@ -172,10 +252,47 @@ export class LeadsComponent implements OnInit {
 
   resetFilters(): void {
     this.searchTerm = '';
+    this.selectedSource = 'All';
+    this.selectedCity = 'All';
+    this.selectedDateRange = 'all';
     this.selectedScore = 'All';
     this.selectedStatus = 'All';
     this.selectedCategory = 'All';
     this.applyFilters();
+  }
+
+  markAsContacted(lead: Lead): void {
+    if (this.authService.isDemo()) {
+      this.authService.triggerDemoLock('Update Lead Status');
+      return;
+    }
+    this.crmService.updateLead(lead.id, { status: 'Contacted' }).subscribe(() => {
+      lead.status = 'Contacted';
+      this.callSuccessToast = `Marked "${lead.name}" as Contacted.`;
+      setTimeout(() => (this.callSuccessToast = ''), 3500);
+      this.applyFilters();
+    });
+  }
+
+  openNotesModal(lead: Lead): void {
+    this.activeLeadForNotes = lead;
+    this.editingNotesText = lead.notes || '';
+    this.showNotesModal = true;
+  }
+
+  saveLeadNotes(): void {
+    if (!this.activeLeadForNotes) return;
+    if (this.authService.isDemo()) {
+      this.authService.triggerDemoLock('Save Lead Notes');
+      return;
+    }
+    const target = this.activeLeadForNotes;
+    this.crmService.updateLead(target.id, { notes: this.editingNotesText }).subscribe(() => {
+      target.notes = this.editingNotesText;
+      this.showNotesModal = false;
+      this.callSuccessToast = `Notes updated for "${target.name}".`;
+      setTimeout(() => (this.callSuccessToast = ''), 3500);
+    });
   }
 
   toggleSelectAll(event: any): void {

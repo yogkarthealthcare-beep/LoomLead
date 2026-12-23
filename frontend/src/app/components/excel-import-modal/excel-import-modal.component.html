@@ -1,0 +1,224 @@
+<div class="modal fade show d-block" *ngIf="isOpen" tabindex="-1"
+  style="background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px); z-index: 1086;">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+      <div style="height: 5px; background: linear-gradient(90deg, #10b981 0%, #2563eb 50%, #7c3aed 100%);"></div>
+
+      <!-- Header -->
+      <div class="modal-header bg-white border-bottom py-2 px-3 d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-2">
+          <div class="rounded-3 bg-success-subtle text-success d-flex align-items-center justify-content-center" style="width: 34px; height: 34px;">
+            <i class="bi bi-file-earmark-spreadsheet-fill fs-5"></i>
+          </div>
+          <div>
+            <h6 class="fw-bold mb-0 text-dark" style="font-size: 0.96rem;">
+              Excel / CSV Lead Import
+              <span class="badge bg-primary-subtle text-primary rounded-pill ms-1" style="font-size: 0.65rem;">
+                {{ step === 'upload' ? 'Step 1: Upload File' : 'Step 2: Preview & Deduplicate' }}
+              </span>
+            </h6>
+            <div class="text-muted" style="font-size: 0.72rem;">
+              Mandatory preview before saving • Deduplicates against CRM &amp; within file automatically
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn-close" (click)="close()"></button>
+      </div>
+
+      <!-- Body -->
+      <div class="modal-body p-3 bg-light">
+        <div *ngIf="errorMessage" class="alert alert-danger py-2 px-3 mb-3 d-flex align-items-center gap-2" style="font-size: 0.78rem;">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <span>{{ errorMessage }}</span>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- STEP A: UPLOAD SCREEN                                      -->
+        <!-- ========================================================== -->
+        <div *ngIf="step === 'upload'" class="card border-0 shadow-sm p-4 text-center bg-white">
+          <div class="rounded-circle bg-success-subtle text-success d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px;">
+            <i class="bi bi-cloud-arrow-up-fill fs-2"></i>
+          </div>
+          <h6 class="fw-bold text-dark mb-1">Upload Excel (.xlsx) or CSV (.csv) Leads File</h6>
+          <p class="text-muted small mb-3 mx-auto" style="max-width: 480px;">
+            Nothing is written to the database yet. We will parse your file, auto-map <strong>Name</strong>, <strong>Contact Number</strong>, and <strong>Email</strong>, and show you every New, Duplicate, and Invalid row first.
+          </p>
+
+          <div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
+            <label class="btn btn-gradient-primary btn-sm rounded-pill px-4 fw-bold shadow-sm" style="cursor: pointer;">
+              <span *ngIf="isParsing" class="spinner-border spinner-border-sm me-1"></span>
+              <i *ngIf="!isParsing" class="bi bi-folder2-open me-1"></i>
+              {{ isParsing ? 'Parsing & Checking Duplicates...' : 'Choose .xlsx / .csv File' }}
+              <input type="file" accept=".xlsx,.csv" class="d-none" (change)="onFileSelected($event)" [disabled]="isParsing">
+            </label>
+            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" (click)="downloadSampleCsv()">
+              <i class="bi bi-download me-1"></i> Download Sample CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- STEP B: PREVIEW & COLUMN MAPPING SCREEN                    -->
+        <!-- ========================================================== -->
+        <div *ngIf="step === 'preview'">
+          <!-- Summary Cards -->
+          <div class="row g-2 mb-3">
+            <div class="col-6 col-md-3">
+              <div class="card border-0 shadow-sm p-2 px-3 bg-white">
+                <div class="text-muted fw-semibold" style="font-size: 0.68rem;">TOTAL ROWS</div>
+                <div class="fw-bold fs-5 text-dark">{{ total }}</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="card border-0 shadow-sm p-2 px-3 bg-white border-start border-4 border-success">
+                <div class="text-success fw-semibold" style="font-size: 0.68rem;">NEW TO SAVE</div>
+                <div class="fw-bold fs-5 text-success">{{ validNew }}</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="card border-0 shadow-sm p-2 px-3 bg-white border-start border-4 border-warning">
+                <div class="text-warning-emphasis fw-semibold" style="font-size: 0.68rem;">DUPLICATES SKIPPED</div>
+                <div class="fw-bold fs-5 text-warning-emphasis">{{ duplicates }}</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="card border-0 shadow-sm p-2 px-3 bg-white border-start border-4 border-danger">
+                <div class="text-danger fw-semibold" style="font-size: 0.68rem;">INVALID ROWS</div>
+                <div class="fw-bold fs-5 text-danger">{{ invalid }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column Mapping Bar -->
+          <div class="card border-0 shadow-sm mb-3 bg-white">
+            <div class="card-body p-2 px-3">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <span class="fw-bold text-dark" style="font-size: 0.78rem;">
+                  <i class="bi bi-diagram-2-fill text-primary me-1"></i> Column Mapping ({{ fileName }})
+                </span>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size: 0.7rem;" (click)="revalidateInlineEdits()" [disabled]="isParsing">
+                    <i class="bi bi-arrow-repeat me-1"></i> Re-Validate Edits
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.7rem;" (click)="resetState()">
+                    Change File
+                  </button>
+                </div>
+              </div>
+              <div class="row g-2">
+                <div class="col-12 col-md-4">
+                  <label class="form-label fw-semibold mb-1" style="font-size: 0.7rem;">Name Column</label>
+                  <select class="form-select form-select-sm" style="font-size: 0.74rem;" [(ngModel)]="mapping.nameCol" (change)="onMappingChanged()">
+                    <option value="">-- Not Mapped --</option>
+                    <option *ngFor="let h of headers" [value]="h">{{ h }}</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-4">
+                  <label class="form-label fw-semibold mb-1" style="font-size: 0.7rem;">Contact Number Column</label>
+                  <select class="form-select form-select-sm" style="font-size: 0.74rem;" [(ngModel)]="mapping.phoneCol" (change)="onMappingChanged()">
+                    <option value="">-- Not Mapped --</option>
+                    <option *ngFor="let h of headers" [value]="h">{{ h }}</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-4">
+                  <label class="form-label fw-semibold mb-1" style="font-size: 0.7rem;">Email Column</label>
+                  <select class="form-select form-select-sm" style="font-size: 0.74rem;" [(ngModel)]="mapping.emailCol" (change)="onMappingChanged()">
+                    <option value="">-- Not Mapped --</option>
+                    <option *ngFor="let h of headers" [value]="h">{{ h }}</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filter Pills -->
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <div class="btn-group btn-group-sm">
+              <button type="button" class="btn" [class.btn-dark]="statusFilter === 'all'" [class.btn-outline-secondary]="statusFilter !== 'all'" (click)="statusFilter = 'all'">
+                All ({{ total }})
+              </button>
+              <button type="button" class="btn" [class.btn-success]="statusFilter === 'new'" [class.btn-outline-success]="statusFilter !== 'new'" (click)="statusFilter = 'new'">
+                New ({{ validNew }})
+              </button>
+              <button type="button" class="btn" [class.btn-warning]="statusFilter === 'duplicate'" [class.btn-outline-warning]="statusFilter !== 'duplicate'" (click)="statusFilter = 'duplicate'">
+                Duplicate ({{ duplicates }})
+              </button>
+              <button type="button" class="btn" [class.btn-danger]="statusFilter === 'invalid'" [class.btn-outline-danger]="statusFilter !== 'invalid'" (click)="statusFilter = 'invalid'">
+                Invalid ({{ invalid }})
+              </button>
+            </div>
+            <small class="text-muted" style="font-size: 0.7rem;">
+              You can edit phone/email inline and click <strong>Re-Validate Edits</strong>, or uncheck rows before saving.
+            </small>
+          </div>
+
+          <!-- Preview Table -->
+          <div class="card border-0 shadow-sm bg-white">
+            <div class="table-responsive" style="max-height: 320px;">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light sticky-top">
+                  <tr>
+                    <th width="34" class="text-center">Save</th>
+                    <th width="42">#</th>
+                    <th>NAME</th>
+                    <th>CONTACT NUMBER (Editable)</th>
+                    <th>EMAIL (Editable)</th>
+                    <th>STATUS BADGE</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let r of filteredPreviewRows">
+                    <td class="text-center">
+                      <input type="checkbox" class="form-check-input"
+                        [disabled]="r.status !== 'new'"
+                        [checked]="r.selected"
+                        (change)="toggleRowSelection(r)">
+                    </td>
+                    <td class="text-muted" style="font-size: 0.7rem;">{{ r.rowIndex }}</td>
+                    <td>
+                      <input type="text" class="form-control form-control-sm" style="height: 26px; font-size: 0.74rem;" [(ngModel)]="r.name">
+                    </td>
+                    <td>
+                      <input type="text" class="form-control form-control-sm font-monospace" style="height: 26px; font-size: 0.74rem;" [(ngModel)]="r.phone" placeholder="Phone / Mobile">
+                    </td>
+                    <td>
+                      <input type="email" class="form-control form-control-sm" style="height: 26px; font-size: 0.74rem;" [(ngModel)]="r.email" placeholder="email@company.com">
+                    </td>
+                    <td>
+                      <span *ngIf="r.status === 'new'" class="badge bg-success-subtle text-success border border-success-subtle">
+                        New (Ready to Save)
+                      </span>
+                      <span *ngIf="r.status === 'duplicate'" class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" [title]="r.reason">
+                        Duplicate ({{ r.duplicateSource === 'file' ? 'In File' : 'Already in DB' }})
+                      </span>
+                      <span *ngIf="r.status === 'invalid'" class="badge bg-danger-subtle text-danger border border-danger-subtle" [title]="r.reason">
+                        Invalid (Missing Phone &amp; Email)
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer bg-white border-top py-2 px-3 d-flex justify-content-between align-items-center">
+        <div class="text-muted" style="font-size: 0.74rem;">
+          <span *ngIf="step === 'preview'">
+            Ready to insert <strong>{{ approvedNewCount }}</strong> new leads into CRM Pending queue.
+          </span>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" (click)="close()">Cancel</button>
+          <button *ngIf="step === 'preview'" type="button" class="btn btn-gradient-emerald btn-sm rounded-pill px-4 fw-bold shadow-sm"
+            [disabled]="approvedNewCount === 0 || isConfirming" (click)="confirmAndSave()">
+            <span *ngIf="isConfirming" class="spinner-border spinner-border-sm me-1"></span>
+            Confirm &amp; Save ({{ approvedNewCount }} New Leads)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

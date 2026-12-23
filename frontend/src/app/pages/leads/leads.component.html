@@ -20,6 +20,11 @@
         </button>
       </div>
 
+      <!-- Import Excel CTA -->
+      <button type="button" class="btn btn-success btn-sm rounded-pill px-3 shadow-sm text-nowrap fw-semibold" style="height: 29px;" (click)="openExcelImport()">
+        <i class="bi bi-file-earmark-spreadsheet-fill me-1"></i> Import Excel
+      </button>
+
       <!-- Prominent Primary Action: Add Lead -->
       <button class="btn btn-gradient-primary btn-sm rounded-pill px-3 shadow-sm text-nowrap" style="height: 29px; font-weight: 600;" (click)="openAddLeadModal()">
         <i class="bi bi-person-plus-fill me-1"></i> + New Lead
@@ -75,6 +80,30 @@
     <button type="button" class="btn-close py-2" (click)="scoringToast = ''"></button>
   </div>
 
+  <!-- Status Stage Tabs (Pending / Contacted / Qualified / All) -->
+  <ul class="nav nav-pills mb-3 gap-2">
+    <li class="nav-item">
+      <button type="button" class="nav-link py-1 px-3 rounded-pill fw-semibold" [class.active]="activeTab === 'all'" (click)="setActiveTab('all')" style="font-size: 0.76rem;">
+        All Leads ({{ leads.length }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button type="button" class="nav-link py-1 px-3 rounded-pill fw-semibold" [class.active]="activeTab === 'pending'" (click)="setActiveTab('pending')" style="font-size: 0.76rem;">
+        <i class="bi bi-hourglass-split me-1"></i> Pending ({{ pendingCount }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button type="button" class="nav-link py-1 px-3 rounded-pill fw-semibold" [class.active]="activeTab === 'contacted'" (click)="setActiveTab('contacted')" style="font-size: 0.76rem;">
+        <i class="bi bi-check2-circle me-1"></i> Contacted ({{ contactedCount }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button type="button" class="nav-link py-1 px-3 rounded-pill fw-semibold" [class.active]="activeTab === 'qualified'" (click)="setActiveTab('qualified')" style="font-size: 0.76rem;">
+        <i class="bi bi-trophy-fill me-1"></i> Qualified / Won
+      </button>
+    </li>
+  </ul>
+
   <!-- Compact Live Search & Filter Bar -->
   <div class="card border-0 shadow-sm mb-3">
     <div class="card-body p-2 px-3">
@@ -87,7 +116,7 @@
               type="text" 
               class="form-control border-start-0" 
               style="height: 32px; font-size: 0.78rem;" 
-              placeholder="Search by name, category, phone, email..." 
+              placeholder="Search keyword, name, phone, email..." 
               [(ngModel)]="searchTerm" 
               (input)="applyFilters()">
             <button *ngIf="searchTerm" class="btn btn-outline-secondary py-0" type="button" (click)="searchTerm = ''; applyFilters()">
@@ -96,45 +125,42 @@
           </div>
         </div>
 
-        <!-- Filter by Category (if categories present) -->
-        <div class="col-6 col-md-4 col-lg-2" *ngIf="availableCategories.length > 0">
-          <select class="form-select form-select-sm" style="height: 32px; font-size: 0.76rem;" [(ngModel)]="selectedCategory" (change)="applyFilters()">
-            <option value="All">All Categories</option>
-            <option *ngFor="let cat of availableCategories" [value]="cat">{{ cat }}</option>
+        <!-- Source Filter (All / Google Maps / Excel Import) -->
+        <div class="col-6 col-md-4 col-lg-2">
+          <select class="form-select form-select-sm" style="height: 32px; font-size: 0.76rem;" [(ngModel)]="selectedSource" (change)="applyFilters()">
+            <option value="All">All Sources</option>
+            <option value="Google Maps">Google Maps</option>
+            <option value="Excel Import">Excel Import</option>
+            <option value="Manual Entry">Manual Entry</option>
+            <option value="WhatsApp AI Chatbot">WhatsApp AI Chatbot</option>
+          </select>
+        </div>
+
+        <!-- City Filter -->
+        <div class="col-6 col-md-4 col-lg-2">
+          <select class="form-select form-select-sm" style="height: 32px; font-size: 0.76rem;" [(ngModel)]="selectedCity" (change)="applyFilters()">
+            <option value="All">All Cities</option>
+            <option *ngFor="let c of availableCities" [value]="c">{{ c }}</option>
+          </select>
+        </div>
+
+        <!-- Date Filter -->
+        <div class="col-6 col-md-4 col-lg-2">
+          <select class="form-select form-select-sm" style="height: 32px; font-size: 0.76rem;" [(ngModel)]="selectedDateRange" (change)="applyFilters()">
+            <option value="all">All Dates</option>
+            <option value="today">Today</option>
+            <option value="7d">Last 7 Days</option>
+            <option value="30d">Last 30 Days</option>
           </select>
         </div>
 
         <!-- Filter by Score -->
         <div class="col-6 col-md-4 col-lg-2">
           <select class="form-select form-select-sm" style="height: 32px; font-size: 0.76rem;" [(ngModel)]="selectedScore" (change)="applyFilters()">
-            <option value="All">All Scores (Hot/Warm/Cold)</option>
+            <option value="All">All Scores</option>
             <option value="Hot">🔥 Hot Leads</option>
             <option value="Warm">☀️ Warm Leads</option>
             <option value="Cold">❄️ Cold Leads</option>
-          </select>
-        </div>
-
-        <!-- Filter by Status -->
-        <div class="col-6 col-md-4 col-lg-2">
-          <select class="form-select form-select-sm" style="height: 32px; font-size: 0.76rem;" [(ngModel)]="selectedStatus" (change)="applyFilters()">
-            <option value="All">All Stages / Statuses</option>
-            <option value="New">New Inquiries</option>
-            <option value="Contacted">Contacted</option>
-            <option value="Proposal">Proposal Sent</option>
-            <option value="Negotiation">Negotiation</option>
-            <option value="Won">Won Deals</option>
-            <option value="Lost">Lost</option>
-          </select>
-        </div>
-
-        <!-- Sort By -->
-        <div class="col-6 col-md-4 col-lg-2">
-          <select class="form-select form-select-sm" style="height: 32px; font-size: 0.76rem;" [(ngModel)]="sortBy" (change)="applyFilters()">
-            <option value="score_desc">🔥 Score (High to Low)</option>
-            <option value="score_asc">❄️ Score (Low to High)</option>
-            <option value="newest">⏰ Newest First</option>
-            <option value="deal_desc">💰 Deal Value</option>
-            <option value="name">🔤 Name (A-Z)</option>
           </select>
         </div>
 
@@ -250,13 +276,19 @@
         </div>
 
         <!-- Action Buttons -->
-        <div class="d-flex align-items-center gap-2">
-          <button class="btn btn-outline-primary btn-sm flex-grow-1 rounded-pill" [class.opacity-50]="lead.is_dnd" (click)="openCallModal(lead)">
-            <i class="bi bi-telephone-fill me-1"></i> Call
+        <div class="d-flex align-items-center gap-1 flex-wrap">
+          <a *ngIf="lead.phone" [href]="'tel:' + lead.phone" class="btn btn-outline-primary btn-sm rounded-pill" title="Call Dialer">
+            <i class="bi bi-telephone-fill"></i>
+          </a>
+          <button class="btn btn-outline-secondary btn-sm rounded-pill" (click)="openNotesModal(lead)" title="Notes">
+            <i class="bi bi-journal-text"></i>
+          </button>
+          <button *ngIf="lead.status !== 'Contacted'" class="btn btn-outline-info btn-sm rounded-pill" (click)="markAsContacted(lead)" title="Mark as Contacted">
+            <i class="bi bi-check2-circle"></i>
           </button>
           <ng-container *ngIf="!lead.is_dnd; else dndWaMob">
             <button type="button" (click)="launchWhatsappChatbotSingle(lead)" class="btn btn-whatsapp-color btn-sm flex-grow-1 rounded-pill">
-              <i class="bi bi-whatsapp me-1"></i> WhatsApp Bot
+              <i class="bi bi-whatsapp me-1"></i> WhatsApp
             </button>
           </ng-container>
           <ng-template #dndWaMob>
@@ -272,27 +304,26 @@
     </div>
 
     <!-- DESKTOP TABLE VIEW (d-none d-md-block) -->
-    <div class="table-responsive d-none d-md-block">
-      <table class="table table-hover align-middle mb-0 table-sm">
+    <div class="table-scroll-wrapper d-none d-md-block">
+      <table class="table table-hover align-middle mb-0 table-sm" style="min-width: 960px;">
         <thead class="table-light">
           <tr>
-            <th width="32" class="text-center">
+            <th width="32" class="text-center sticky-check-col">
               <input class="form-check-input mt-0" type="checkbox" style="width: 14px; height: 14px;" (change)="toggleSelectAll($event)">
             </th>
             <th>LEAD / CLIENT NAME</th>
-            <th>PHONE & WHATSAPP</th>
-            <th>COMPANY</th>
-            <th>ACQUISITION SOURCE</th>
+            <th>PHONE</th>
+            <th>EMAIL</th>
+            <th>COMPANY &amp; CITY</th>
+            <th>SOURCE</th>
             <th>SCORE</th>
-            <th>STAGE STATUS</th>
-            <th>DEAL VALUE</th>
-            <th>NEXT FOLLOW-UP</th>
-            <th class="text-end">QUICK ACTIONS</th>
+            <th>STATUS</th>
+            <th width="165" class="text-end sticky-action-col">ACTIONS</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let lead of filteredLeads">
-            <td class="text-center">
+            <td class="text-center sticky-check-col">
               <input 
                 class="form-check-input mt-0" 
                 type="checkbox" 
@@ -302,35 +333,38 @@
             </td>
             <td>
               <div class="fw-semibold text-dark" style="font-size: 0.8rem; line-height: 1.2;">{{ lead.name }}</div>
-              <small class="text-muted" style="font-size: 0.68rem;">{{ lead.email || 'No email' }}</small>
+              <small *ngIf="lead.notes" class="text-muted text-truncate d-block" style="max-width: 170px; font-size: 0.66rem;" [title]="lead.notes">
+                <i class="bi bi-journal-text me-1"></i>{{ lead.notes }}
+              </small>
             </td>
             <td>
               <div class="d-flex align-items-center gap-1">
-                <span class="fw-semibold font-monospace" style="font-size: 0.78rem;">{{ lead.phone }}</span>
-                <span *ngIf="lead.is_dnd" class="badge bg-danger text-white border border-danger-subtle px-1 py-0" style="font-size: 0.62rem;" [title]="'Suppressed / DND: ' + (lead.dnd_reason || 'Do Not Disturb active')">
-                  <i class="bi bi-slash-circle me-1"></i>DND
+                <span class="fw-semibold font-monospace text-nowrap" style="font-size: 0.76rem;">{{ lead.phone || '-' }}</span>
+                <span *ngIf="lead.is_dnd" class="badge bg-danger text-white border border-danger-subtle px-1 py-0" style="font-size: 0.6rem;">
+                  DND
                 </span>
               </div>
             </td>
             <td>
-              <div class="text-secondary fw-semibold" style="font-size: 0.76rem;">{{ lead.company_name }}</div>
+              <span *ngIf="lead.email" class="text-dark text-truncate d-inline-block" style="max-width: 170px; font-size: 0.74rem;" [title]="lead.email">{{ lead.email }}</span>
+              <span *ngIf="!lead.email" class="text-muted" style="font-size: 0.72rem;">-</span>
+            </td>
+            <td>
+              <div class="text-secondary fw-semibold text-truncate" style="max-width: 165px; font-size: 0.75rem;">{{ lead.company_name }}</div>
               <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
-                <span *ngIf="lead.category" class="badge bg-primary-subtle text-primary border border-primary-subtle badge-tag" style="font-size: 0.62rem;">
-                  <i class="bi bi-tag-fill me-1"></i> {{ lead.category }}
+                <span *ngIf="lead.city" class="badge bg-light text-muted border badge-tag" style="font-size: 0.6rem;">
+                  <i class="bi bi-geo-alt me-1"></i>{{ lead.city }}
                 </span>
-                <span *ngIf="lead.google_rating && lead.google_rating > 0" class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle badge-tag" style="font-size: 0.62rem;">
-                  ⭐ {{ lead.google_rating }} ({{ lead.review_count || 0 }})
-                </span>
-                <span *ngIf="!lead.website" class="badge bg-danger-subtle text-danger border border-danger-subtle badge-tag" style="font-size: 0.62rem;" title="No Website - Prime Web Agency Prospect">
-                  <i class="bi bi-globe2 me-1"></i> No Website
-                </span>
-                <span *ngIf="lead.website" class="badge bg-light text-secondary border badge-tag" style="font-size: 0.62rem;">
-                  <i class="bi bi-link-45deg me-1"></i> Website
+                <span *ngIf="lead.category" class="badge bg-primary-subtle text-primary border border-primary-subtle badge-tag" style="font-size: 0.6rem;">
+                  {{ lead.category }}
                 </span>
               </div>
             </td>
             <td>
-              <span class="badge bg-light text-dark border badge-tag">
+              <span *ngIf="isExcelSource(lead.source)" class="badge bg-success-subtle text-success border border-success-subtle badge-tag">
+                <i class="bi bi-file-earmark-spreadsheet-fill me-1"></i>Excel
+              </span>
+              <span *ngIf="!isExcelSource(lead.source)" class="badge bg-light text-dark border badge-tag">
                 <i *ngIf="lead.source === 'Google Maps'" class="bi bi-geo-alt-fill text-danger me-1"></i>
                 {{ lead.source }}
               </span>
@@ -342,9 +376,7 @@
                       [class.bg-warning]="lead.score === 'Warm'" 
                       [class.text-dark]="lead.score === 'Warm'" 
                       [class.bg-secondary]="lead.score === 'Cold'">
-                  <i class="bi" [class.bi-fire]="lead.score === 'Hot'" [class.bi-brightness-high-fill]="lead.score === 'Warm'" [class.bi-snow]="lead.score === 'Cold'"></i>
                   {{ lead.score }} ({{ lead.score_value !== undefined ? lead.score_value : 50 }})
-                  <i class="bi bi-info-circle ms-1 opacity-75" style="font-size: 0.62rem;"></i>
                 </span>
               </button>
             </td>
@@ -359,36 +391,31 @@
                     [class.bg-success-subtle]="lead.status === 'Won'"
                     [class.text-success]="lead.status === 'Won'"
                     [class.bg-danger-subtle]="lead.status === 'Lost'"
-                    [class.text-danger]="lead.status === 'Lost'"
-                    [style.background-color]="lead.status === 'Proposal' ? '#f3e8ff' : (lead.status === 'Negotiation' ? '#ffedd5' : null)"
-                    [style.color]="lead.status === 'Proposal' ? '#7e22ce' : (lead.status === 'Negotiation' ? '#c2410c' : null)">
-                {{ lead.status }}
+                    [class.text-danger]="lead.status === 'Lost'">
+                {{ lead.status === 'New' ? 'Pending' : lead.status }}
               </span>
             </td>
-            <td>
-              <span class="fw-semibold text-dark" style="font-size: 0.78rem;">₹{{ lead.budget_value | number }}</span>
-            </td>
-            <td>
-              <small class="text-muted" style="font-size: 0.72rem;"><i class="bi bi-clock me-1"></i> {{ lead.next_followup_at }}</small>
-            </td>
-            <td class="text-end">
-              <div class="btn-group">
-                <!-- Log Call -->
-                <button class="btn btn-outline-primary btn-action-icon" [class.opacity-50]="lead.is_dnd" (click)="openCallModal(lead)" [title]="lead.is_dnd ? 'DND Suppressed - Outbound Calls Blocked' : 'Log Call Outcome'">
-                  <i class="bi bi-telephone-fill" [class.text-danger]="lead.is_dnd"></i>
-                </button>
-                <!-- WhatsApp -->
+            <td class="text-end sticky-action-col">
+              <div class="d-inline-flex align-items-center gap-1">
+                <a *ngIf="lead.phone" [href]="'tel:' + lead.phone" class="btn btn-outline-primary btn-action-icon" title="Call Dialer (tel:)">
+                  <i class="bi bi-telephone-fill"></i>
+                </a>
                 <ng-container *ngIf="!lead.is_dnd; else dndWaBtn">
-                  <button type="button" (click)="launchWhatsappChatbotSingle(lead)" class="btn btn-outline-success btn-action-icon" title="Open WhatsApp Chatbot & Website Pitch">
+                  <button type="button" (click)="launchWhatsappChatbotSingle(lead)" class="btn btn-outline-success btn-action-icon" title="WhatsApp">
                     <i class="bi bi-whatsapp"></i>
                   </button>
                 </ng-container>
                 <ng-template #dndWaBtn>
-                  <button class="btn btn-outline-secondary btn-action-icon opacity-50" (click)="alertDnd(lead)" title="DND Suppressed - Outbound WhatsApp Blocked">
+                  <button class="btn btn-outline-secondary btn-action-icon opacity-50" (click)="alertDnd(lead)" title="DND Suppressed">
                     <i class="bi bi-slash-circle text-danger"></i>
                   </button>
                 </ng-template>
-                <!-- Delete -->
+                <button type="button" class="btn btn-outline-secondary btn-action-icon" (click)="openNotesModal(lead)" title="Notes">
+                  <i class="bi bi-journal-text"></i>
+                </button>
+                <button *ngIf="lead.status !== 'Contacted'" type="button" class="btn btn-outline-info btn-action-icon" (click)="markAsContacted(lead)" title="Mark as Contacted">
+                  <i class="bi bi-check2-circle"></i>
+                </button>
                 <button class="btn btn-outline-danger btn-action-icon" (click)="deleteLead(lead.id)" title="Delete Lead">
                   <i class="bi bi-trash"></i>
                 </button>
@@ -863,6 +890,31 @@
             <i class="bi bi-save me-1"></i> Save Rules
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- LEAD NOTES QUICK EDIT MODAL                -->
+<!-- ========================================== -->
+<div class="modal fade show d-block" *ngIf="showNotesModal && activeLeadForNotes" style="background: rgba(0,0,0,0.5); z-index: 1088;">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header py-2 px-3 bg-light">
+        <h6 class="modal-title fw-bold mb-0" style="font-size: 0.9rem;">
+          <i class="bi bi-journal-text text-primary me-1"></i> Notes — {{ activeLeadForNotes.name }}
+        </h6>
+        <button type="button" class="btn-close py-1" (click)="showNotesModal = false"></button>
+      </div>
+      <div class="modal-body p-3">
+        <textarea class="form-control form-control-sm" rows="4" [(ngModel)]="editingNotesText" placeholder="Add call notes, follow-up details, or requirements..."></textarea>
+      </div>
+      <div class="modal-footer py-2 px-3">
+        <button type="button" class="btn btn-secondary btn-sm" (click)="showNotesModal = false">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" (click)="saveLeadNotes()">
+          <i class="bi bi-save me-1"></i> Save Notes
+        </button>
       </div>
     </div>
   </div>

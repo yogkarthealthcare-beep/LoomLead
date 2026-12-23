@@ -16,6 +16,7 @@ export const routes: Routes = [
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
   { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },
   { path: 'leads', component: LeadsComponent, canActivate: [authGuard] },
+  { path: 'leads-history', component: LeadsComponent, canActivate: [authGuard] },
   { path: 'google-maps-leads', component: GoogleMapsLeadsComponent, canActivate: [authGuard] },
   { path: 'whatsapp-chatbot', component: WhatsappChatbotComponent, canActivate: [authGuard] },
   { path: 'sequences', component: SequencesComponent, canActivate: [authGuard] },
