@@ -1,8 +1,27 @@
-const API_BASE = 'https://api.yogkart.com/loomlead/api/v1';
+const DEFAULT_API_BASE = 'https://api.yogkart.com/loomlead/api/v1';
+
+async function parseApiResponse(resp) {
+  const rawText = await resp.text();
+  try {
+    return rawText ? JSON.parse(rawText) : {};
+  } catch {
+    const isHtml = /^\s*</.test(rawText);
+    const statusHint = resp.status ? `HTTP ${resp.status}` : 'Non-JSON response';
+    return {
+      success: false,
+      _nonJson: true,
+      message: isHtml
+        ? `Server unreachable or returned HTML (${statusHint}). Please verify backend API is online.`
+        : `Unexpected server response (${statusHint}).`
+    };
+  }
+}
 
 document.addEventListener('DOMContentLoaded', () => {
+  let activeApiBase = DEFAULT_API_BASE;
   const globalAlert = document.getElementById('globalAlert');
   const headerStatus = document.getElementById('headerStatus');
+  const apiBaseSelect = document.getElementById('apiBaseSelect');
 
   // Auth view elements
   const authView = document.getElementById('authView');
@@ -109,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
     loginSubmitBtn.textContent = 'Signing in...';
 
     try {
-      const resp = await fetch(`${API_BASE}/auth/login`, {
+      const resp = await fetch(`${activeApiBase}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -117,14 +136,15 @@ document.addEventListener('DOMContentLoaded', () => {
           password: loginPassword.value
         })
       });
-      const data = await resp.json();
+      const data = await parseApiResponse(resp);
       if (!resp.ok || !data.success || !data.token) {
-        throw new Error(data.message || 'Invalid login credentials.');
+        throw new Error(data.message || `Login failed (${resp.status}).`);
       }
 
       await chrome.storage.local.set({
         loomlead_token: data.token,
-        loomlead_user: data.user
+        loomlead_user: data.user,
+        loomlead_api_base: activeApiBase
       });
       switchView(true, data.user);
       await fetchPendingLeads();
@@ -144,7 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
     signupSubmitBtn.textContent = 'Creating account...';
 
     try {
-      const resp = await fetch(`${API_BASE}/auth/register`, {
+      const resp = await fetch(`${activeApiBase}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -155,9 +175,9 @@ document.addEventListener('DOMContentLoaded', () => {
           password: signupPassword.value
         })
       });
-      const data = await resp.json();
+      const data = await parseApiResponse(resp);
       if (!resp.ok || !data.success || !data.token) {
-        throw new Error(data.message || 'Registration failed.');
+        throw new Error(data.message || `Registration failed (${resp.status}).`);
       }
 
       const sessionUser = {
@@ -167,7 +187,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       await chrome.storage.local.set({
         loomlead_token: data.token,
-        loomlead_user: sessionUser
+        loomlead_user: sessionUser,
+        loomlead_api_base: activeApiBase
       });
       switchView(true, sessionUser);
       await fetchPendingLeads();
@@ -247,10 +268,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     try {
-      const resp = await fetch(`${API_BASE}/leads?status=New&page=1&limit=100`, {
+      const resp = await fetch(`${activeApiBase}/leads?status=New&page=1&limit=100`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      const data = await resp.json().catch(() => ({}));
+      const data = await parseApiResponse(resp);
 
       if (resp.status === 401) {
         await chrome.storage.local.remove(['loomlead_token', 'loomlead_user']);
@@ -380,8 +401,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  if (apiBaseSelect) {
+    apiBaseSelect.addEventListener('change', async () => {
+      activeApiBase = apiBaseSelect.value || DEFAULT_API_BASE;
+      await chrome.storage.local.set({ loomlead_api_base: activeApiBase });
+    });
+  }
+
   // Initial Load
-  chrome.storage.local.get(['loomlead_token', 'loomlead_user', 'waQueueState'], (res) => {
+  chrome.storage.local.get(['loomlead_token', 'loomlead_user', 'loomlead_api_base', 'waQueueState'], (res) => {
+    if (res.loomlead_api_base) {
+      activeApiBase = res.loomlead_api_base;
+      if (apiBaseSelect) apiBaseSelect.value = activeApiBase;
+    }
     if (res.waQueueState) {
       renderProgressState(res.waQueueState);
       if (res.waQueueState.messageTemplate) {

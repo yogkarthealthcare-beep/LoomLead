@@ -1,4 +1,18 @@
-const API_BASE = 'https://api.yogkart.com/loomlead/api/v1';
+const DEFAULT_API_BASE = 'https://api.yogkart.com/loomlead/api/v1';
+
+async function safeJsonParse(resp) {
+  const txt = await resp.text();
+  try {
+    return txt ? JSON.parse(txt) : {};
+  } catch {
+    return {
+      success: false,
+      message: /^\s*</.test(txt)
+        ? `Server returned HTML (HTTP ${resp.status}). Backend may be offline.`
+        : `Invalid response (${resp.status})`
+    };
+  }
+}
 
 const DEFAULT_QUEUE_STATE = {
   isRunning: false,
@@ -54,8 +68,9 @@ async function navigateCurrentLead() {
 }
 
 async function markLeadContactedInCrm(lead) {
-  const auth = await chrome.storage.local.get(['loomlead_token']);
+  const auth = await chrome.storage.local.get(['loomlead_token', 'loomlead_api_base']);
   const token = auth.loomlead_token;
+  const apiBase = auth.loomlead_api_base || DEFAULT_API_BASE;
   if (!token || !lead || !lead.id) return;
 
   const stamp = new Date().toISOString().replace('T', ' ').slice(0, 16);
@@ -64,7 +79,7 @@ async function markLeadContactedInCrm(lead) {
   const combinedNotes = existingNotes ? `${existingNotes}\n${appendedNote}` : appendedNote;
 
   try {
-    const resp = await fetch(`${API_BASE}/leads/${encodeURIComponent(lead.id)}`, {
+    const resp = await fetch(`${apiBase}/leads/${encodeURIComponent(lead.id)}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -76,7 +91,7 @@ async function markLeadContactedInCrm(lead) {
       })
     });
 
-    const data = await resp.json().catch(() => ({}));
+    const data = await safeJsonParse(resp);
 
     if (resp.status === 401) {
       const stored = await chrome.storage.local.get(['waQueueState']);

@@ -78,6 +78,15 @@
         <button type="button" id="syncTabBtn" class="btn btn-outline btn-full">
           🔄 Sync from Open CRM Tab
         </button>
+
+        <div class="form-group" style="margin-top: 10px; margin-bottom: 0; text-align: left;">
+          <label>Backend API Server URL</label>
+          <select id="apiBaseSelect" class="form-control">
+            <option value="https://api.yogkart.com/loomlead/api/v1">Production (api.yogkart.com)</option>
+            <option value="http://localhost:5000/api/v1">Local Backend (localhost:5000)</option>
+            <option value="http://localhost:5050/api/v1">Local Backend (localhost:5050)</option>
+          </select>
+        </div>
       </div>
     </div>
 
