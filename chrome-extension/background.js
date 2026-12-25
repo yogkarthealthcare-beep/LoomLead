@@ -15,7 +15,8 @@ const DEFAULT_QUEUE_STATE = {
   autoSend: true,
   autoMarkContacted: true,
   skipIfAlreadySent: true,
-  duplicateKeyword: 'Yog-Tech Business Solution',
+  duplicateKeyword: 'YogKart की तरफ़ से नमस्ते',
+  attachImage: true,
   lastStatus: 'Idle',
   lastError: ''
 };

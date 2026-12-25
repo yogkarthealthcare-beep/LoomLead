@@ -1,6 +1,6 @@
 /**
- * LoomLead WhatsApp Web Outreach Content Script (2-Layer Duplicate Prevention)
- * Executes strictly when waQueueState.isRunning === true and URL contains phone=
+ * LoomLead WhatsApp Web Outreach Content Script
+ * Supports 2-Layer Duplicate Prevention + Promo Banner Image + Caption Auto-Send
  */
 (() => {
   let activeHandledUrl = '';
@@ -9,6 +9,7 @@
   function findSendButton() {
     const directBtn =
       document.querySelector('button[aria-label="Send"]') ||
+      document.querySelector('div[role="button"][aria-label="Send"]') ||
       document.querySelector('button[data-tab="11"]');
     if (directBtn) return directBtn;
 
@@ -16,7 +17,24 @@
       document.querySelector('span[data-icon="send"]') ||
       document.querySelector('span[data-icon="wds-ic-send-filled"]');
     if (icon) {
-      return icon.closest('button') || icon;
+      return icon.closest('button, div[role="button"]') || icon;
+    }
+    return null;
+  }
+
+  function findMediaPreviewSendButton() {
+    // When WhatsApp Media Preview modal opens, its Send button sits outside #main footer
+    const candidates = Array.from(
+      document.querySelectorAll(
+        'div[role="button"][aria-label="Send"], button[aria-label="Send"], span[data-icon="send"], span[data-icon="wds-ic-send-filled"]'
+      )
+    );
+    for (const el of candidates) {
+      const btn = el.closest('button, div[role="button"]') || el;
+      const inFooter = btn.closest('#main footer');
+      if (!inFooter) {
+        return btn;
+      }
     }
     return null;
   }
@@ -54,17 +72,14 @@
       const msgText = normalizeText(node.innerText || node.textContent || '');
       if (!msgText) continue;
 
-      // 1. Brand / Keyword match
       if (normKeyword && normKeyword.length >= 3 && msgText.includes(normKeyword)) {
         return true;
       }
 
-      // 2. Prefix match (first ~38 chars of non-name template body)
       if (prefixSnippet && prefixSnippet.length >= 15 && msgText.includes(prefixSnippet)) {
         return true;
       }
 
-      // 3. >= 70% token overlap with non-name template body
       if (tokens.length >= 5) {
         let matched = 0;
         for (const tok of tokens) {
@@ -104,14 +119,118 @@
     return chosen * 1000;
   }
 
-  function proceedToSend(sendBtn, state) {
+  function renderLeadMessage(template, lead) {
+    const name = lead && (lead.name || lead.company_name) ? (lead.name || lead.company_name) : 'Friend';
+    return String(template || '').replace(/\{\{\s*name\s*\}\}/gi, name);
+  }
+
+  async function loadPromoImageFile() {
+    const stored = await chrome.storage.local.get(['customPromoImageDataUrl']);
+    const imgSrc = stored.customPromoImageDataUrl || chrome.runtime.getURL('assets/promo-banner.jpg');
+    const resp = await fetch(imgSrc);
+    const blob = await resp.blob();
+    return new File([blob], 'yogteck-promo-banner.jpg', { type: blob.type || 'image/jpeg' });
+  }
+
+  function setMediaCaptionIfEmpty(messageText) {
+    const captionBox =
+      document.querySelector('div[contenteditable="true"][aria-placeholder*="caption" i]') ||
+      document.querySelector('div[aria-label*="Add a caption" i]') ||
+      document.querySelector('div[contenteditable="true"][data-tab="10"]');
+
+    if (!captionBox) return;
+    const current = (captionBox.innerText || captionBox.textContent || '').trim();
+    if (!current && messageText) {
+      captionBox.focus();
+      try {
+        document.execCommand('insertText', false, messageText);
+      } catch {
+        captionBox.textContent = messageText;
+        captionBox.dispatchEvent(new InputEvent('input', { bubbles: true, data: messageText, inputType: 'insertText' }));
+      }
+    }
+  }
+
+  function waitForMediaSendButton(timeoutMs = 5000) {
+    return new Promise((resolve) => {
+      const start = Date.now();
+      const iv = setInterval(() => {
+        const mediaBtn = findMediaPreviewSendButton();
+        if (mediaBtn) {
+          clearInterval(iv);
+          resolve(mediaBtn);
+          return;
+        }
+        if (Date.now() - start >= timeoutMs) {
+          clearInterval(iv);
+          resolve(null);
+        }
+      }, 300);
+    });
+  }
+
+  async function tryAttachPromoImage(messageText) {
+    try {
+      const file = await loadPromoImageFile();
+      const dt = new DataTransfer();
+      dt.items.add(file);
+
+      // Method 1: Synthetic Paste ClipboardEvent into chat input box
+      const composeBox =
+        document.querySelector('#main footer div[contenteditable="true"]') ||
+        document.querySelector('footer div[contenteditable="true"]');
+
+      if (composeBox) {
+        composeBox.focus();
+        const pasteEvt = new ClipboardEvent('paste', {
+          bubbles: true,
+          cancelable: true,
+          clipboardData: dt
+        });
+        composeBox.dispatchEvent(pasteEvt);
+      }
+
+      let mediaSendBtn = await waitForMediaSendButton(3200);
+      if (mediaSendBtn) {
+        setMediaCaptionIfEmpty(messageText);
+        return mediaSendBtn;
+      }
+
+      // Method 2: Fallback via hidden image <input type="file">
+      let fileInput = document.querySelector('input[type="file"][accept*="image"]');
+      if (!fileInput) {
+        const attachBtn =
+          document.querySelector('#main footer button[title="Attach"]') ||
+          document.querySelector('#main footer span[data-icon="plus"]')?.closest('button');
+        if (attachBtn) {
+          attachBtn.click();
+          await new Promise(r => setTimeout(r, 500));
+          fileInput = document.querySelector('input[type="file"][accept*="image"]');
+        }
+      }
+
+      if (fileInput) {
+        fileInput.files = dt.files;
+        fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+        mediaSendBtn = await waitForMediaSendButton(4000);
+        if (mediaSendBtn) {
+          setMediaCaptionIfEmpty(messageText);
+          return mediaSendBtn;
+        }
+      }
+    } catch (err) {
+      console.warn('[LoomLead] Promo image attach fallback to text:', err.message);
+    }
+    return null;
+  }
+
+  function finishSendAndAdvance(targetBtn, state, waitMsBeforeClick = 2000) {
     if (state.autoSend) {
       setTimeout(async () => {
         const checkRun = await chrome.storage.local.get(['waQueueState']);
         if (!checkRun.waQueueState || !checkRun.waQueueState.isRunning) return;
 
-        const btnToClick = findSendButton() || sendBtn;
-        btnToClick.click();
+        targetBtn.click();
 
         chrome.runtime.sendMessage({ type: 'MARK_SENT' }, () => {
           const delayMs = getRandomDelayMs(checkRun.waQueueState.minDelay, checkRun.waQueueState.maxDelay);
@@ -122,7 +241,7 @@
             }
           }, delayMs);
         });
-      }, 2000);
+      }, waitMsBeforeClick);
     } else {
       const onManualClick = () => {
         chrome.runtime.sendMessage({ type: 'MARK_SENT' }, () => {
@@ -134,8 +253,22 @@
           }, 3000);
         });
       };
-      sendBtn.addEventListener('click', onManualClick, { once: true });
+      targetBtn.addEventListener('click', onManualClick, { once: true });
     }
+  }
+
+  async function proceedToSend(fallbackSendBtn, state, currentLead) {
+    if (state.attachImage) {
+      const renderedText = renderLeadMessage(state.messageTemplate, currentLead);
+      const mediaSendBtn = await tryAttachPromoImage(renderedText);
+      if (mediaSendBtn) {
+        finishSendAndAdvance(mediaSendBtn, state, 1500);
+        return;
+      }
+    }
+
+    const activeBtn = findSendButton() || fallbackSendBtn;
+    finishSendAndAdvance(activeBtn, state, 2000);
   }
 
   async function processWhatsappPage() {
@@ -207,11 +340,11 @@
                 });
               }, 3500);
             } else {
-              proceedToSend(sendBtn, recheck.waQueueState);
+              proceedToSend(sendBtn, recheck.waQueueState, currentLead);
             }
           }, 1800);
         } else {
-          proceedToSend(sendBtn, qState);
+          proceedToSend(sendBtn, qState, currentLead);
         }
         return;
       }

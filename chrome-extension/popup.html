@@ -133,7 +133,40 @@
 
         <div class="form-group">
           <label>Message Template (supports <code>{{name}}</code>)</label>
-          <textarea id="messageTemplateInput" class="form-control">नमस्ते {{name}} जी, मैं Yog-Tech Business Solution से बात कर रहा हूँ। हम बिज़नेस ग्रोथ के लिए फ्लेक्सिबल रेट्स पर Website, Web App और Mobile App बनाते हैं। अगर आप इंटरेस्टेड हैं तो कृपया YES या NO रिप्लाई करें।</textarea>
+          <textarea id="messageTemplateInput" class="form-control" style="min-height: 110px;">हेलो {{name}} जी! 👋
+
+YogKart की तरफ़ से नमस्ते ✨
+
+अपने बिज़नेस को ऑनलाइन ले जाकर कस्टमर रीच और सेल्स तेज़ी से बढ़ाना चाहते हैं? 🚀📈
+
+हम आपके लिए लेकर आए हैं कंप्लीट डिजिटल पैकेज:
+⚡ सुपर-फास्ट Website & Mobile App
+🔗 फास्ट API इंटीग्रेशन
+💳 सिक्योर और फास्ट Payment Gateway
+⏱️ क्विक डिलीवरी और तेज़ सपोर्ट सर्विस
+
+और सबसे बड़ी बात — मार्केट से 20%–25% तक कम दाम में! 💰🔥
+
+जानना चाहते हैं कि आपके बिज़नेस के लिए सबसे बेस्ट प्लान क्या होगा? 💡
+बस YES रिप्लाई करें या सीधे हमें कॉल करके पता करें! 📞👇</textarea>
+        </div>
+
+        <div class="form-group" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 7px;">
+          <label class="check-row" style="margin-bottom: 5px;">
+            <input type="checkbox" id="attachImageCheckbox" checked>
+            <span style="font-weight: 600; color: #0f172a;">Attach Promo Image with Message</span>
+          </label>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <img id="promoImagePreview" src="assets/promo-banner.jpg" alt="Promo Banner"
+              style="width: 78px; height: 44px; object-fit: cover; border-radius: 4px; border: 1px solid #cbd5e1;">
+            <div style="display: flex; flex-direction: column; gap: 4px; flex: 1;">
+              <label class="btn btn-outline btn-sm" style="cursor: pointer; margin: 0;">
+                🖼️ Change Image
+                <input type="file" id="customImageInput" accept="image/*" class="hidden">
+              </label>
+              <button type="button" id="resetImageBtn" class="btn btn-outline btn-sm hidden">Reset Default</button>
+            </div>
+          </div>
         </div>
 
         <div class="row-2" style="margin-bottom: 8px;">
@@ -162,7 +195,7 @@
 
         <div class="form-group" style="margin-top: 6px; margin-bottom: 8px;">
           <label>Duplicate Detection Keyword / Brand Name</label>
-          <input type="text" id="duplicateKeywordInput" class="form-control" value="Yog-Tech Business Solution" placeholder="e.g. Yog-Tech Business Solution">
+          <input type="text" id="duplicateKeywordInput" class="form-control" value="YogKart की तरफ़ से नमस्ते" placeholder="e.g. YogKart की तरफ़ से नमस्ते">
         </div>
 
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 11px;">

@@ -58,6 +58,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const autoMarkCheckbox = document.getElementById('autoMarkCheckbox');
   const skipIfAlreadySentCheckbox = document.getElementById('skipIfAlreadySentCheckbox');
   const duplicateKeywordInput = document.getElementById('duplicateKeywordInput');
+  const attachImageCheckbox = document.getElementById('attachImageCheckbox');
+  const promoImagePreview = document.getElementById('promoImagePreview');
+  const customImageInput = document.getElementById('customImageInput');
+  const resetImageBtn = document.getElementById('resetImageBtn');
   const sentCacheCount = document.getElementById('sentCacheCount');
   const resetSentCacheBtn = document.getElementById('resetSentCacheBtn');
   const startBtn = document.getElementById('startBtn');
@@ -348,6 +352,30 @@ document.addEventListener('DOMContentLoaded', () => {
   batchLimitInput.addEventListener('input', applySourceAndBatchFilter);
   refreshLeadsBtn.addEventListener('click', fetchPendingLeads);
 
+  customImageInput.addEventListener('change', (e) => {
+    const file = e.target?.files?.[0];
+    if (!file) return;
+    if (file.size > 3 * 1024 * 1024) {
+      showAlert('Image size must be under 3 MB.', 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const dataUrl = String(reader.result || '');
+      await chrome.storage.local.set({ customPromoImageDataUrl: dataUrl });
+      promoImagePreview.src = dataUrl;
+      resetImageBtn.classList.remove('hidden');
+      showAlert('Custom promo image saved!', 'success');
+    };
+    reader.readAsDataURL(file);
+  });
+
+  resetImageBtn.addEventListener('click', async () => {
+    await chrome.storage.local.remove(['customPromoImageDataUrl']);
+    promoImagePreview.src = 'assets/promo-banner.jpg';
+    resetImageBtn.classList.add('hidden');
+  });
+
   resetSentCacheBtn.addEventListener('click', async () => {
     const confirmed = window.confirm('Reset local sent-phone history cache? Previously messaged numbers will no longer be blocked by Layer 1 local cache.');
     if (!confirmed) return;
@@ -384,7 +412,8 @@ document.addEventListener('DOMContentLoaded', () => {
         autoSend: autoSendCheckbox.checked,
         autoMarkContacted: autoMarkCheckbox.checked,
         skipIfAlreadySent,
-        duplicateKeyword
+        duplicateKeyword,
+        attachImage: !!attachImageCheckbox.checked
       }
     });
   });
@@ -432,10 +461,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Initial Load
-  chrome.storage.local.get(['loomlead_token', 'loomlead_user', 'loomlead_api_base', 'waQueueState', 'sentPhones'], (res) => {
+  chrome.storage.local.get(['loomlead_token', 'loomlead_user', 'loomlead_api_base', 'waQueueState', 'sentPhones', 'customPromoImageDataUrl'], (res) => {
     if (res.loomlead_api_base) {
       activeApiBase = res.loomlead_api_base;
       if (apiBaseSelect) apiBaseSelect.value = activeApiBase;
+    }
+    if (res.customPromoImageDataUrl) {
+      promoImagePreview.src = res.customPromoImageDataUrl;
+      resetImageBtn.classList.remove('hidden');
     }
     sentCacheCount.textContent = String(Object.keys(res.sentPhones || {}).length);
     if (res.waQueueState) {
@@ -448,6 +481,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (typeof res.waQueueState.duplicateKeyword === 'string') {
         duplicateKeywordInput.value = res.waQueueState.duplicateKeyword;
+      }
+      if (typeof res.waQueueState.attachImage === 'boolean') {
+        attachImageCheckbox.checked = res.waQueueState.attachImage;
       }
     }
 

@@ -48,6 +48,11 @@ router.get('/download', (req, res) => {
       archive.directory(iconsDir, 'icons');
     }
 
+    const assetsDir = path.join(EXT_DIR, 'assets');
+    if (fs.existsSync(assetsDir)) {
+      archive.directory(assetsDir, 'assets');
+    }
+
     archive.finalize();
     return;
   }
