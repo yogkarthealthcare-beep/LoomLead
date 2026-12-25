@@ -56,13 +56,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const maxDelayInput = document.getElementById('maxDelayInput');
   const autoSendCheckbox = document.getElementById('autoSendCheckbox');
   const autoMarkCheckbox = document.getElementById('autoMarkCheckbox');
+  const skipIfAlreadySentCheckbox = document.getElementById('skipIfAlreadySentCheckbox');
+  const duplicateKeywordInput = document.getElementById('duplicateKeywordInput');
+  const sentCacheCount = document.getElementById('sentCacheCount');
+  const resetSentCacheBtn = document.getElementById('resetSentCacheBtn');
   const startBtn = document.getElementById('startBtn');
   const stopBtn = document.getElementById('stopBtn');
 
   const progCurrent = document.getElementById('progCurrent');
   const progTotal = document.getElementById('progTotal');
   const progSent = document.getElementById('progSent');
-  const progSkipped = document.getElementById('progSkipped');
+  const progSkippedAlreadySent = document.getElementById('progSkippedAlreadySent');
+  const progSkippedInvalid = document.getElementById('progSkippedInvalid');
   const progStatusText = document.getElementById('progStatusText');
 
   let allPendingLeads = [];
@@ -343,6 +348,14 @@ document.addEventListener('DOMContentLoaded', () => {
   batchLimitInput.addEventListener('input', applySourceAndBatchFilter);
   refreshLeadsBtn.addEventListener('click', fetchPendingLeads);
 
+  resetSentCacheBtn.addEventListener('click', async () => {
+    const confirmed = window.confirm('Reset local sent-phone history cache? Previously messaged numbers will no longer be blocked by Layer 1 local cache.');
+    if (!confirmed) return;
+    await chrome.storage.local.set({ sentPhones: {} });
+    sentCacheCount.textContent = '0';
+    showAlert('Local sent-phone cache cleared.', 'info');
+  });
+
   // Start / Stop Campaign
   startBtn.addEventListener('click', () => {
     showAlert('');
@@ -358,6 +371,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const minDelay = Math.max(5, parseInt(minDelayInput.value, 10) || 25);
     const maxDelay = Math.max(minDelay, parseInt(maxDelayInput.value, 10) || 45);
+    const skipIfAlreadySent = !!skipIfAlreadySentCheckbox.checked;
+    const duplicateKeyword = (duplicateKeywordInput.value || '').trim();
 
     chrome.runtime.sendMessage({
       type: 'START_CAMPAIGN',
@@ -367,7 +382,9 @@ document.addEventListener('DOMContentLoaded', () => {
         minDelay,
         maxDelay,
         autoSend: autoSendCheckbox.checked,
-        autoMarkContacted: autoMarkCheckbox.checked
+        autoMarkContacted: autoMarkCheckbox.checked,
+        skipIfAlreadySent,
+        duplicateKeyword
       }
     });
   });
@@ -380,11 +397,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!state) return;
     const total = Array.isArray(state.leads) ? state.leads.length : 0;
     const cur = state.isRunning ? Math.min(total, (state.currentIndex || 0) + 1) : Math.min(total, state.currentIndex || 0);
+    const stats = state.stats || {};
 
     progCurrent.textContent = String(cur);
     progTotal.textContent = String(total);
-    progSent.textContent = String(state.sentCount || 0);
-    progSkipped.textContent = String(state.skippedCount || 0);
+    progSent.textContent = String(stats.sent ?? 0);
+    progSkippedAlreadySent.textContent = String(stats.skippedAlreadySent ?? 0);
+    progSkippedInvalid.textContent = String(stats.skippedInvalid ?? 0);
     progStatusText.textContent = state.lastStatus || 'Idle';
 
     startBtn.disabled = !!state.isRunning;
@@ -396,8 +415,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName === 'local' && changes.waQueueState) {
+    if (areaName !== 'local') return;
+    if (changes.waQueueState) {
       renderProgressState(changes.waQueueState.newValue);
+    }
+    if (changes.sentPhones) {
+      sentCacheCount.textContent = String(Object.keys(changes.sentPhones.newValue || {}).length);
     }
   });
 
@@ -409,15 +432,22 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Initial Load
-  chrome.storage.local.get(['loomlead_token', 'loomlead_user', 'loomlead_api_base', 'waQueueState'], (res) => {
+  chrome.storage.local.get(['loomlead_token', 'loomlead_user', 'loomlead_api_base', 'waQueueState', 'sentPhones'], (res) => {
     if (res.loomlead_api_base) {
       activeApiBase = res.loomlead_api_base;
       if (apiBaseSelect) apiBaseSelect.value = activeApiBase;
     }
+    sentCacheCount.textContent = String(Object.keys(res.sentPhones || {}).length);
     if (res.waQueueState) {
       renderProgressState(res.waQueueState);
       if (res.waQueueState.messageTemplate) {
         messageTemplateInput.value = res.waQueueState.messageTemplate;
+      }
+      if (typeof res.waQueueState.skipIfAlreadySent === 'boolean') {
+        skipIfAlreadySentCheckbox.checked = res.waQueueState.skipIfAlreadySent;
+      }
+      if (typeof res.waQueueState.duplicateKeyword === 'string') {
+        duplicateKeywordInput.value = res.waQueueState.duplicateKeyword;
       }
     }
 

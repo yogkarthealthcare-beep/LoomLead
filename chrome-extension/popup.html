@@ -151,10 +151,26 @@
           <input type="checkbox" id="autoSendCheckbox" checked>
           <span>Auto-Click Send Button on WhatsApp Web</span>
         </label>
-        <label class="check-row" style="margin-bottom: 10px;">
+        <label class="check-row">
           <input type="checkbox" id="autoMarkCheckbox" checked>
           <span>Auto-Mark "Contacted" in CRM after sending</span>
         </label>
+        <label class="check-row">
+          <input type="checkbox" id="skipIfAlreadySentCheckbox" checked>
+          <span>Skip if already messaged in WhatsApp chat</span>
+        </label>
+
+        <div class="form-group" style="margin-top: 6px; margin-bottom: 8px;">
+          <label>Duplicate Detection Keyword / Brand Name</label>
+          <input type="text" id="duplicateKeywordInput" class="form-control" value="Yog-Tech Business Solution" placeholder="e.g. Yog-Tech Business Solution">
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 11px;">
+          <span style="color: #64748b;">Sent cache: <strong id="sentCacheCount">0</strong> numbers</span>
+          <button type="button" id="resetSentCacheBtn" class="btn btn-outline btn-sm" style="color: #b45309; border-color: #fcd34d;">
+            Reset Local Sent Cache
+          </button>
+        </div>
 
         <div class="row-2">
           <button type="button" id="startBtn" class="btn btn-success">▶ Start</button>
@@ -164,10 +180,13 @@
 
       <!-- Live Progress Box -->
       <div class="progress-box">
-        <div class="progress-stats">
+        <div class="progress-stats" style="flex-wrap: wrap; gap: 4px;">
           <span>Current: <span id="progCurrent">0</span> / <span id="progTotal">0</span></span>
           <span style="color: #34d399;">Sent: <span id="progSent">0</span></span>
-          <span style="color: #fbbf24;">Skipped: <span id="progSkipped">0</span></span>
+        </div>
+        <div class="progress-stats" style="font-size: 10.5px; font-weight: 600; margin-bottom: 5px;">
+          <span style="color: #60a5fa;">Skipped (Already Sent): <span id="progSkippedAlreadySent">0</span></span>
+          <span style="color: #fbbf24;">Skipped (Invalid / Timeout): <span id="progSkippedInvalid">0</span></span>
         </div>
         <div id="progStatusText" style="color: #94a3b8; font-size: 11px;">Idle. Keep WhatsApp Web logged in and click Start.</div>
       </div>
