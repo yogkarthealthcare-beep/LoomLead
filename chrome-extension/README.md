@@ -1,30 +1,14 @@
-# LoomLead B2B Lead Capturer - Chrome Extension (Manifest V3)
+# LoomLead WhatsApp Outreach & CRM Sync Extension (Manifest V3)
 
-Capture leads directly from **LinkedIn Profiles**, **Google Search / Maps**, and **any B2B company website** straight into LoomLead CRM with automated deduplication and lead scoring.
+This Chrome Extension connects directly to your LoomLead CRM account (`https://api.yogkart.com/loomlead/api/v1`), loads your Pending (`New`) leads (excluding DND numbers), and automates WhatsApp Web outreach with automatic `"Contacted"` CRM status updates.
 
----
+## Features
+- **Built-in Auth**: Login or Sign Up directly inside the extension popup, or click **Sync from Open CRM Tab** if you are already signed in on `loomlead-ec191.web.app` / `localhost:4200`.
+- **Smart Queue**: Filters by source (`All`, `Excel Import`, `Google Maps`, `Manual Entry`), skips DND leads, normalizes Indian numbers (`91...`), and supports batch limits & randomized human-like delays.
+- **Auto or Manual Send**: Auto-click Send or wait for your manual click, and automatically mark sent leads as `Contacted` with a timestamped note in LoomLead CRM.
 
-### Features
-1. **Zero-Friction Ingestion:** Instantly extracts visible contact name, company, email, phone number, website, and context.
-2. **Strict Privacy First:** Only captures data on the active tab when the user clicks the extension. **No background scraping or hidden web monitoring.**
-3. **Automatic Deduplication & Hygiene:** If the lead or phone number already exists, LoomLead intelligently merges new details without creating duplicates.
-4. **Live Score Preview:** Instantly displays the lead's evaluated score badge (🔥 Hot, ☀️ Warm, ❄️ Cold) right inside the extension.
-
----
-
-### How to Install (Takes 30 seconds)
-1. Open Google Chrome, Brave, or Microsoft Edge.
-2. Navigate to `chrome://extensions/` (or `edge://extensions/`).
-3. Turn on the **"Developer mode"** toggle in the top-right corner.
-4. Click **"Load unpacked"**.
-5. Select the `chrome-extension` folder inside the LoomLead project directory.
-6. The **LoomLead Capturer** icon will appear in your Chrome toolbar!
-
----
-
-### Configuration & Login
-1. Click the LoomLead icon in your browser toolbar.
-2. If disconnected, click the **⚙️ (Settings)** icon.
-3. Enter your LoomLead API Key (`ll_live_...`), which can be generated under **LoomLead CRM > Integrations & API**.
-4. Click **Save Connection**.
-5. Visit any website or LinkedIn profile, click the extension, review the pre-filled fields, and click **"Save to LoomLead CRM"**!
+## Install Locally (Load Unpacked)
+1. Download and extract `loomlead-wa-extension.zip`.
+2. Open `chrome://extensions/` in Google Chrome and turn on **Developer mode** (top-right).
+3. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
+4. Pin the extension to your toolbar, open **https://web.whatsapp.com** (logged in), open the LoomLead extension, sign in, and click **Start**.

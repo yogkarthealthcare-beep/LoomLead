@@ -21,6 +21,7 @@ const integrationRoutes = require('./routes/integrationRoutes');
 const whatsappChatbotRoutes = require('./routes/whatsappChatbotRoutes');
 const excelImportRoutes = require('./routes/excelImportRoutes');
 const billingRoutes = require('./routes/billingRoutes');
+const extensionRoutes = require('./routes/extensionRoutes');
 const sequenceWorker = require('./services/sequenceWorker');
 const webhookService = require('./services/webhookService');
 const { getDashboardStats } = require('./controllers/dashboardController');
@@ -114,6 +115,9 @@ app.use('/api/v1/superadmin', superAdminRoutes);
 
 // Billing, ₹99/mo + 18% GST Subscriptions & Invoices
 app.use('/api/v1/billing', billingRoutes);
+
+// Chrome Extension Zip Download
+app.use('/api/v1/extension', extensionRoutes);
 
 // Global Error Handler
 app.use((err, req, res, next) => {

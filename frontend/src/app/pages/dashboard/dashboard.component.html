@@ -39,6 +39,34 @@
     </div>
   </div>
 
+  <!-- Download WhatsApp Chrome Extension Card -->
+  <div class="card border-0 shadow-sm mb-3 border-start border-4 border-success" style="background: linear-gradient(90deg, #ecfdf5 0%, #ffffff 65%); border-radius: 8px;">
+    <div class="card-body py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <div class="rounded-3 bg-success text-white d-flex align-items-center justify-content-center shadow-xs" style="width: 36px; height: 36px;">
+          <i class="bi bi-whatsapp fs-5"></i>
+        </div>
+        <div>
+          <div class="fw-bold text-dark d-flex align-items-center gap-2" style="font-size: 0.85rem;">
+            <span>WhatsApp Web Outreach Chrome Extension (Manifest V3)</span>
+            <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.62rem;">Auto-Sync CRM</span>
+          </div>
+          <div class="text-muted" style="font-size: 0.72rem;">
+            Load your Pending leads directly in Chrome, send customized WhatsApp messages with human-like delays, and auto-mark leads as Contacted.
+          </div>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3" style="font-size: 0.74rem;" (click)="openInstallGuideOnly()">
+          <i class="bi bi-book me-1"></i> 4-Step Guide
+        </button>
+        <button type="button" class="btn btn-success btn-sm rounded-pill px-3 fw-bold shadow-sm" style="font-size: 0.76rem;" (click)="downloadWhatsappExtension()">
+          <i class="bi bi-download me-1"></i> Download WhatsApp Chrome Extension
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- 4 Core KPI Cards -->
   <div class="row g-2 mb-3">
     <!-- 1. Total Leads -->

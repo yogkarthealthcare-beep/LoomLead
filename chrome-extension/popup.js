@@ -1,213 +1,399 @@
-// LoomLead Chrome Extension - Popup Controller
+const API_BASE = 'https://api.yogkart.com/loomlead/api/v1';
+
 document.addEventListener('DOMContentLoaded', () => {
-  const DEFAULT_API_URL = 'https://api.yogkart.com/loomlead/api/v1/public';
+  const globalAlert = document.getElementById('globalAlert');
+  const headerStatus = document.getElementById('headerStatus');
 
-  const connectionBadge = document.getElementById('connectionBadge');
-  const toggleSettingsBtn = document.getElementById('toggleSettingsBtn');
-  const settingsPanel = document.getElementById('settingsPanel');
-  const apiUrlInput = document.getElementById('apiUrlInput');
-  const apiKeyInput = document.getElementById('apiKeyInput');
-  const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+  // Auth view elements
+  const authView = document.getElementById('authView');
+  const tabLoginBtn = document.getElementById('tabLoginBtn');
+  const tabSignupBtn = document.getElementById('tabSignupBtn');
+  const loginForm = document.getElementById('loginForm');
+  const signupForm = document.getElementById('signupForm');
+  const loginEmail = document.getElementById('loginEmail');
+  const loginPassword = document.getElementById('loginPassword');
+  const loginSubmitBtn = document.getElementById('loginSubmitBtn');
 
-  const sourceDomain = document.getElementById('sourceDomain');
-  const rescanBtn = document.getElementById('rescanBtn');
-  const leadForm = document.getElementById('leadForm');
+  const signupName = document.getElementById('signupName');
+  const signupCompany = document.getElementById('signupCompany');
+  const signupEmail = document.getElementById('signupEmail');
+  const signupPhone = document.getElementById('signupPhone');
+  const signupPassword = document.getElementById('signupPassword');
+  const signupSubmitBtn = document.getElementById('signupSubmitBtn');
+  const syncTabBtn = document.getElementById('syncTabBtn');
 
-  const leadName = document.getElementById('leadName');
-  const companyName = document.getElementById('companyName');
-  const leadCategory = document.getElementById('leadCategory');
-  const leadPhone = document.getElementById('leadPhone');
-  const leadEmail = document.getElementById('leadEmail');
-  const leadWebsite = document.getElementById('leadWebsite');
-  const leadStage = document.getElementById('leadStage');
-  const budgetValue = document.getElementById('budgetValue');
-  const leadNotes = document.getElementById('leadNotes');
+  // Dashboard view elements
+  const dashboardView = document.getElementById('dashboardView');
+  const userNameDisplay = document.getElementById('userNameDisplay');
+  const userEmailDisplay = document.getElementById('userEmailDisplay');
+  const refreshLeadsBtn = document.getElementById('refreshLeadsBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const sourceFilter = document.getElementById('sourceFilter');
+  const batchLimitInput = document.getElementById('batchLimitInput');
+  const leadCountBadge = document.getElementById('leadCountBadge');
+  const leadsListContainer = document.getElementById('leadsListContainer');
+  const messageTemplateInput = document.getElementById('messageTemplateInput');
+  const minDelayInput = document.getElementById('minDelayInput');
+  const maxDelayInput = document.getElementById('maxDelayInput');
+  const autoSendCheckbox = document.getElementById('autoSendCheckbox');
+  const autoMarkCheckbox = document.getElementById('autoMarkCheckbox');
+  const startBtn = document.getElementById('startBtn');
+  const stopBtn = document.getElementById('stopBtn');
 
-  const submitBtn = document.getElementById('submitBtn');
-  const btnSpinner = document.getElementById('btnSpinner');
-  const btnText = document.getElementById('btnText');
-  const resultCard = document.getElementById('resultCard');
-  const resultMessage = document.getElementById('resultMessage');
-  const resultDetails = document.getElementById('resultDetails');
+  const progCurrent = document.getElementById('progCurrent');
+  const progTotal = document.getElementById('progTotal');
+  const progSent = document.getElementById('progSent');
+  const progSkipped = document.getElementById('progSkipped');
+  const progStatusText = document.getElementById('progStatusText');
 
-  let activeCapturedData = null;
+  let allPendingLeads = [];
+  let filteredBatchLeads = [];
 
-  // 1. Load saved API settings
-  chrome.storage.sync.get(['loomlead_api_url', 'loomlead_api_key'], (res) => {
-    const apiUrl = res.loomlead_api_url || DEFAULT_API_URL;
-    const apiKey = res.loomlead_api_key || '';
-
-    apiUrlInput.value = apiUrl;
-    apiKeyInput.value = apiKey;
-
-    if (apiKey && apiKey.startsWith('ll_live_')) {
-      connectionBadge.textContent = 'Connected';
-      connectionBadge.className = 'status-badge connected';
-    } else {
-      connectionBadge.textContent = 'API Key Needed';
-      connectionBadge.className = 'status-badge disconnected';
-      settingsPanel.classList.add('active');
-    }
-
-    // Scan current tab
-    scanCurrentTab();
-  });
-
-  // 2. Toggle settings
-  toggleSettingsBtn.addEventListener('click', () => {
-    settingsPanel.classList.toggle('active');
-  });
-
-  // 3. Save settings
-  saveSettingsBtn.addEventListener('click', () => {
-    const url = apiUrlInput.value.trim() || DEFAULT_API_URL;
-    const key = apiKeyInput.value.trim();
-
-    if (!key.startsWith('ll_live_')) {
-      alert('API Key must start with "ll_live_". Generate one in LoomLead CRM > Integrations.');
+  function showAlert(message, type = 'error') {
+    if (!message) {
+      globalAlert.classList.add('hidden');
       return;
     }
-
-    chrome.storage.sync.set({
-      loomlead_api_url: url,
-      loomlead_api_key: key
-    }, () => {
-      connectionBadge.textContent = 'Connected';
-      connectionBadge.className = 'status-badge connected';
-      settingsPanel.classList.remove('active');
-    });
-  });
-
-  // 4. Rescan button
-  rescanBtn.addEventListener('click', () => {
-    scanCurrentTab();
-  });
-
-  // 5. Scan active browser tab
-  function scanCurrentTab() {
-    sourceDomain.textContent = 'Scanning active page...';
-
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      if (!tabs || tabs.length === 0) {
-        sourceDomain.textContent = 'No active tab';
-        return;
-      }
-
-      const activeTab = tabs[0];
-      if (!activeTab.url || activeTab.url.startsWith('chrome://') || activeTab.url.startsWith('edge://')) {
-        sourceDomain.textContent = 'Internal browser page (cannot capture)';
-        return;
-      }
-
-      chrome.scripting.executeScript({
-        target: { tabId: activeTab.id },
-        files: ['content.js']
-      }, (results) => {
-        if (chrome.runtime.lastError || !results || !results[0] || !results[0].result) {
-          sourceDomain.textContent = activeTab.title || 'Active Webpage';
-          leadName.value = activeTab.title || '';
-          leadWebsite.value = activeTab.url || '';
-          return;
-        }
-
-        const data = results[0].result;
-        activeCapturedData = data;
-
-        sourceDomain.textContent = `${data.source} (${data.domain})`;
-        leadName.value = data.name || data.title || '';
-        companyName.value = data.company || '';
-        leadCategory.value = data.category || '';
-        leadPhone.value = data.phone || '';
-        leadEmail.value = data.email || '';
-        leadWebsite.value = data.url || '';
-        leadNotes.value = data.notes || '';
-      });
-    });
+    globalAlert.textContent = message;
+    globalAlert.className = `alert alert-${type}`;
+    globalAlert.classList.remove('hidden');
   }
 
-  // 6. Submit form to LoomLead Public API
-  leadForm.addEventListener('submit', async (e) => {
+  function normalizeWaPhone(lead) {
+    const raw = (lead.normalized_phone || lead.phone || '').trim();
+    if (!raw) return '';
+    const digits = raw.replace(/\D/g, '');
+    if (!digits) return '';
+    if (digits.length === 10) return `91${digits}`;
+    if (digits.length === 11 && digits.startsWith('0')) return `91${digits.slice(1)}`;
+    if (digits.length < 7) return '';
+    return digits;
+  }
+
+  function switchView(isAuthenticated, user = null) {
+    if (isAuthenticated) {
+      authView.classList.add('hidden');
+      dashboardView.classList.remove('hidden');
+      userNameDisplay.textContent = user?.name || 'LoomLead User';
+      userEmailDisplay.textContent = user?.email || '';
+      headerStatus.textContent = 'Connected';
+    } else {
+      dashboardView.classList.add('hidden');
+      authView.classList.remove('hidden');
+      headerStatus.textContent = 'Sign In Required';
+    }
+  }
+
+  // Auth Tabs
+  tabLoginBtn.addEventListener('click', () => {
+    tabLoginBtn.classList.add('active');
+    tabSignupBtn.classList.remove('active');
+    loginForm.classList.remove('hidden');
+    signupForm.classList.add('hidden');
+    showAlert('');
+  });
+
+  tabSignupBtn.addEventListener('click', () => {
+    tabSignupBtn.classList.add('active');
+    tabLoginBtn.classList.remove('active');
+    signupForm.classList.remove('hidden');
+    loginForm.classList.add('hidden');
+    showAlert('');
+  });
+
+  // Login Handler
+  loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    showAlert('');
+    loginSubmitBtn.disabled = true;
+    loginSubmitBtn.textContent = 'Signing in...';
 
-    const apiKey = apiKeyInput.value.trim();
-    const apiUrl = apiUrlInput.value.trim() || DEFAULT_API_URL;
+    try {
+      const resp = await fetch(`${API_BASE}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: loginEmail.value.trim(),
+          password: loginPassword.value
+        })
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.success || !data.token) {
+        throw new Error(data.message || 'Invalid login credentials.');
+      }
 
-    if (!apiKey) {
-      settingsPanel.classList.add('active');
-      alert('Please enter your LoomLead API Key first.');
+      await chrome.storage.local.set({
+        loomlead_token: data.token,
+        loomlead_user: data.user
+      });
+      switchView(true, data.user);
+      await fetchPendingLeads();
+    } catch (err) {
+      showAlert(err.message, 'error');
+    } finally {
+      loginSubmitBtn.disabled = false;
+      loginSubmitBtn.textContent = 'Login to LoomLead';
+    }
+  });
+
+  // Sign Up Handler
+  signupForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showAlert('');
+    signupSubmitBtn.disabled = true;
+    signupSubmitBtn.textContent = 'Creating account...';
+
+    try {
+      const resp = await fetch(`${API_BASE}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: signupName.value.trim(),
+          company_name: signupCompany.value.trim(),
+          email: signupEmail.value.trim(),
+          phone: signupPhone.value.trim(),
+          password: signupPassword.value
+        })
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.success || !data.token) {
+        throw new Error(data.message || 'Registration failed.');
+      }
+
+      const sessionUser = {
+        ...data.user,
+        company: data.tenant?.company_name || signupCompany.value.trim()
+      };
+
+      await chrome.storage.local.set({
+        loomlead_token: data.token,
+        loomlead_user: sessionUser
+      });
+      switchView(true, sessionUser);
+      await fetchPendingLeads();
+    } catch (err) {
+      showAlert(err.message, 'error');
+    } finally {
+      signupSubmitBtn.disabled = false;
+      signupSubmitBtn.textContent = 'Create Account & Start';
+    }
+  });
+
+  // Sync Token from Open LoomLead CRM Tab
+  syncTabBtn.addEventListener('click', async () => {
+    showAlert('');
+    try {
+      const tabs = await chrome.tabs.query({
+        url: ['https://loomlead-ec191.web.app/*', 'http://localhost:4200/*']
+      });
+      if (!tabs || tabs.length === 0) {
+        showAlert('No open LoomLead CRM tab found. Open loomlead-ec191.web.app or localhost:4200 and login first.', 'error');
+        return;
+      }
+
+      const results = await chrome.scripting.executeScript({
+        target: { tabId: tabs[0].id },
+        func: () => ({
+          token: localStorage.getItem('loomlead_token'),
+          user: localStorage.getItem('loomlead_user')
+        })
+      });
+
+      const payload = results?.[0]?.result;
+      if (!payload || !payload.token) {
+        showAlert('Open CRM tab is not logged in yet. Please login in the tab or use the form above.', 'error');
+        return;
+      }
+
+      let parsedUser = null;
+      try {
+        parsedUser = payload.user ? JSON.parse(payload.user) : null;
+      } catch {
+        parsedUser = null;
+      }
+
+      await chrome.storage.local.set({
+        loomlead_token: payload.token,
+        loomlead_user: parsedUser
+      });
+      switchView(true, parsedUser);
+      await fetchPendingLeads();
+      showAlert('Synced session from your open LoomLead CRM tab!', 'success');
+    } catch (err) {
+      showAlert(`Could not sync from CRM tab: ${err.message}`, 'error');
+    }
+  });
+
+  // Logout
+  logoutBtn.addEventListener('click', async () => {
+    chrome.runtime.sendMessage({ type: 'STOP_CAMPAIGN' });
+    await chrome.storage.local.remove(['loomlead_token', 'loomlead_user']);
+    allPendingLeads = [];
+    filteredBatchLeads = [];
+    switchView(false);
+    showAlert('');
+  });
+
+  // Fetch Pending Leads (status=New)
+  async function fetchPendingLeads() {
+    showAlert('');
+    leadsListContainer.innerHTML = '<div style="padding: 14px; text-align: center; color: #64748b;">Loading pending leads...</div>';
+
+    const auth = await chrome.storage.local.get(['loomlead_token']);
+    const token = auth.loomlead_token;
+    if (!token) {
+      switchView(false);
       return;
     }
 
-    // Prepare payload
-    const payload = {
-      name: leadName.value.trim(),
-      company_name: companyName.value.trim() || leadName.value.trim(),
-      phone: leadPhone.value.trim() || null,
-      email: leadEmail.value.trim() || null,
-      category: leadCategory.value.trim() || 'Business & Commercial',
-      website: leadWebsite.value.trim() || null,
-      status: leadStage.value || 'New',
-      budget_value: parseFloat(budgetValue.value) || 0,
-      notes: leadNotes.value.trim() || null,
-      source: `Chrome Extension (${activeCapturedData ? activeCapturedData.source : 'Web'})`
-    };
-
-    // UI loading state
-    btnSpinner.style.display = 'inline-block';
-    btnText.textContent = 'Saving Lead...';
-    submitBtn.disabled = true;
-    resultCard.style.display = 'none';
-
     try {
-      const response = await fetch(`${apiUrl}/leads`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-API-Key': apiKey
-        },
-        body: JSON.stringify(payload)
+      const resp = await fetch(`${API_BASE}/leads?status=New&page=1&limit=100`, {
+        headers: { Authorization: `Bearer ${token}` }
       });
+      const data = await resp.json().catch(() => ({}));
 
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        throw new Error(data.error || data.message || `Server responded with ${response.status}`);
+      if (resp.status === 401) {
+        await chrome.storage.local.remove(['loomlead_token', 'loomlead_user']);
+        switchView(false);
+        showAlert('Session expired (401). Please login again.', 'error');
+        return;
       }
 
-      const lead = data.data;
-      const isDuplicate = data.is_duplicate;
-      const actionText = data.action === 'merged' ? 'Merged with Existing Lead' : 'New Lead Created';
+      if (resp.status === 403 && data.is_demo_locked) {
+        showAlert('Demo Account Detected (403): Outbound CRM updates are locked in Demo mode. Please register a free account.', 'error');
+      }
 
-      resultCard.className = 'result-card success';
-      resultCard.style.display = 'block';
-      resultMessage.innerHTML = `✅ ${actionText}!`;
+      if (!resp.ok || !data.success) {
+        throw new Error(data.message || `Failed to load leads (${resp.status})`);
+      }
 
-      const scoreBucket = lead.score || 'Warm';
-      const scoreClass = scoreBucket === 'Hot' ? 'score-hot' : (scoreBucket === 'Warm' ? 'score-warm' : 'score-cold');
-      const scoreVal = lead.score_value !== undefined ? lead.score_value : 50;
+      const rawLeads = Array.isArray(data.leads) ? data.leads : [];
+      allPendingLeads = rawLeads
+        .filter(l => !l.is_dnd)
+        .map(l => ({ ...l, waPhone: normalizeWaPhone(l) }))
+        .filter(l => Boolean(l.waPhone));
 
-      resultDetails.innerHTML = `
-        <div><strong>Name:</strong> ${lead.name} (${lead.company_name})</div>
-        <div>
-          <strong>Score:</strong>
-          <span class="score-tag ${scoreClass}">${scoreBucket} (${scoreVal}/100)</span>
-          ${isDuplicate ? '<span style="color: #2563eb; margin-left: 4px;">• Deduplicated</span>' : ''}
-        </div>
-        <div style="margin-top: 6px;">
-          <a href="https://loomlead-ec191.web.app/leads" target="_blank" style="color: #0284c7; text-decoration: underline; font-weight: 600;">
-            Open Lead in LoomLead CRM &rarr;
-          </a>
-        </div>
-      `;
+      applySourceAndBatchFilter();
     } catch (err) {
-      resultCard.className = 'result-card error';
-      resultCard.style.display = 'block';
-      resultMessage.textContent = '❌ Failed to Save Lead';
-      resultDetails.textContent = err.message;
-    } finally {
-      btnSpinner.style.display = 'none';
-      btnText.textContent = 'Save to LoomLead CRM';
-      submitBtn.disabled = false;
+      leadsListContainer.innerHTML = `<div style="padding: 12px; color: #dc2626; text-align: center;">${err.message}</div>`;
+      showAlert(err.message, 'error');
+    }
+  }
+
+  function applySourceAndBatchFilter() {
+    const src = sourceFilter.value;
+    const limit = Math.max(1, parseInt(batchLimitInput.value, 10) || 30);
+
+    const bySource = allPendingLeads.filter(l => {
+      if (src === 'All') return true;
+      const leadSrc = (l.source || '').toLowerCase();
+      if (src === 'Excel Import') return leadSrc.includes('excel');
+      if (src === 'Google Maps') return leadSrc.includes('google');
+      return l.source === src;
+    });
+
+    filteredBatchLeads = bySource.slice(0, limit);
+    leadCountBadge.textContent = String(filteredBatchLeads.length);
+
+    if (filteredBatchLeads.length === 0) {
+      leadsListContainer.innerHTML = '<div style="padding: 14px; text-align: center; color: #64748b;">No eligible pending leads found for this filter.</div>';
+      return;
+    }
+
+    leadsListContainer.innerHTML = filteredBatchLeads
+      .map(l => `
+        <div class="lead-item">
+          <span class="lead-name" title="${escapeHtml(l.name)}">${escapeHtml(l.name)}</span>
+          <span class="lead-phone">${escapeHtml(l.waPhone)}</span>
+        </div>
+      `)
+      .join('');
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  sourceFilter.addEventListener('change', applySourceAndBatchFilter);
+  batchLimitInput.addEventListener('input', applySourceAndBatchFilter);
+  refreshLeadsBtn.addEventListener('click', fetchPendingLeads);
+
+  // Start / Stop Campaign
+  startBtn.addEventListener('click', () => {
+    showAlert('');
+    if (filteredBatchLeads.length === 0) {
+      showAlert('No pending leads available to send.', 'error');
+      return;
+    }
+    const tpl = messageTemplateInput.value.trim();
+    if (!tpl) {
+      showAlert('Please enter a message template before starting.', 'error');
+      return;
+    }
+
+    const minDelay = Math.max(5, parseInt(minDelayInput.value, 10) || 25);
+    const maxDelay = Math.max(minDelay, parseInt(maxDelayInput.value, 10) || 45);
+
+    chrome.runtime.sendMessage({
+      type: 'START_CAMPAIGN',
+      payload: {
+        leads: filteredBatchLeads,
+        messageTemplate: tpl,
+        minDelay,
+        maxDelay,
+        autoSend: autoSendCheckbox.checked,
+        autoMarkContacted: autoMarkCheckbox.checked
+      }
+    });
+  });
+
+  stopBtn.addEventListener('click', () => {
+    chrome.runtime.sendMessage({ type: 'STOP_CAMPAIGN' });
+  });
+
+  function renderProgressState(state) {
+    if (!state) return;
+    const total = Array.isArray(state.leads) ? state.leads.length : 0;
+    const cur = state.isRunning ? Math.min(total, (state.currentIndex || 0) + 1) : Math.min(total, state.currentIndex || 0);
+
+    progCurrent.textContent = String(cur);
+    progTotal.textContent = String(total);
+    progSent.textContent = String(state.sentCount || 0);
+    progSkipped.textContent = String(state.skippedCount || 0);
+    progStatusText.textContent = state.lastStatus || 'Idle';
+
+    startBtn.disabled = !!state.isRunning;
+    stopBtn.disabled = !state.isRunning;
+
+    if (state.lastError) {
+      showAlert(state.lastError, 'error');
+    }
+  }
+
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === 'local' && changes.waQueueState) {
+      renderProgressState(changes.waQueueState.newValue);
+    }
+  });
+
+  // Initial Load
+  chrome.storage.local.get(['loomlead_token', 'loomlead_user', 'waQueueState'], (res) => {
+    if (res.waQueueState) {
+      renderProgressState(res.waQueueState);
+      if (res.waQueueState.messageTemplate) {
+        messageTemplateInput.value = res.waQueueState.messageTemplate;
+      }
+    }
+
+    if (res.loomlead_token) {
+      switchView(true, res.loomlead_user || null);
+      fetchPendingLeads();
+    } else {
+      switchView(false);
     }
   });
 });

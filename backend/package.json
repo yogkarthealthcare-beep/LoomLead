@@ -8,6 +8,7 @@
     "dev": "nodemon src/server.js",
     "db:init": "node src/config/initDb.js",
     "db:migrate": "node src/migrations/runMigrations.js",
+    "build:extension": "node scripts/build-extension-zip.js",
     "merge-duplicates": "node scripts/mergeDuplicates.js",
     "merge-duplicates:execute": "node scripts/mergeDuplicates.js --execute"
   },

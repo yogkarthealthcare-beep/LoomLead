@@ -2,6 +2,7 @@ import { Component, OnInit, AfterViewInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { CrmService, TaskItem, Lead } from '../../services/crm.service';
+import { ExtensionGuideService } from '../../services/extension-guide.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -22,7 +23,18 @@ export class DashboardComponent implements OnInit, AfterViewInit {
 
   private leadsList: Lead[] = [];
 
-  constructor(private crmService: CrmService) {}
+  constructor(
+    private crmService: CrmService,
+    private extensionGuide: ExtensionGuideService
+  ) {}
+
+  downloadWhatsappExtension(): void {
+    this.extensionGuide.openGuideAndDownload(true);
+  }
+
+  openInstallGuideOnly(): void {
+    this.extensionGuide.openGuideAndDownload(false);
+  }
 
   ngOnInit(): void {
     this.crmService.getLeads().subscribe(leads => {

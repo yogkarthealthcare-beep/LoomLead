@@ -7,6 +7,7 @@ import { CrmService, Lead } from '../../services/crm.service';
 import { AuthService } from '../../services/auth.service';
 import { WhatsappOutreachService, WhatsappOutreachContact } from '../../services/whatsapp-outreach.service';
 import { ExcelImportService } from '../../services/excel-import.service';
+import { ExtensionGuideService } from '../../services/extension-guide.service';
 
 @Component({
   selector: 'app-leads',
@@ -80,8 +81,13 @@ export class LeadsComponent implements OnInit, OnDestroy {
     private crmService: CrmService,
     public authService: AuthService,
     private waOutreach: WhatsappOutreachService,
-    private excelImport: ExcelImportService
+    private excelImport: ExcelImportService,
+    private extensionGuide: ExtensionGuideService
   ) {}
+
+  downloadExtension(): void {
+    this.extensionGuide.openGuideAndDownload(true);
+  }
 
   ngOnInit(): void {
     this.loadLeads();

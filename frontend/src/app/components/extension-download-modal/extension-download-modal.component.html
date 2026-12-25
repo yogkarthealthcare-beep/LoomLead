@@ -1,0 +1,74 @@
+<div class="modal fade show d-block" *ngIf="isOpen" tabindex="-1"
+  style="background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px); z-index: 1087;">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 540px;">
+    <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+      <div style="height: 5px; background: linear-gradient(90deg, #10b981 0%, #2563eb 100%);"></div>
+
+      <div class="modal-header bg-white border-bottom py-2 px-3">
+        <div class="d-flex align-items-center gap-2">
+          <div class="rounded-3 bg-success text-white d-flex align-items-center justify-content-center" style="width: 34px; height: 34px;">
+            <i class="bi bi-puzzle-fill fs-5"></i>
+          </div>
+          <div>
+            <h6 class="fw-bold mb-0 text-dark" style="font-size: 0.95rem;">
+              LoomLead WhatsApp Chrome Extension (Manifest V3)
+            </h6>
+            <div class="text-muted" style="font-size: 0.72rem;">4-Step Quick Install Guide</div>
+          </div>
+        </div>
+        <button type="button" class="btn-close" (click)="close()"></button>
+      </div>
+
+      <div class="modal-body p-3 bg-light">
+        <div class="alert alert-success py-2 px-3 mb-3 d-flex align-items-center justify-content-between gap-2 border-0 shadow-sm" style="font-size: 0.76rem;">
+          <span><i class="bi bi-download me-1"></i> <strong>loomlead-wa-extension.zip</strong> download started!</span>
+          <a [href]="extService.apiDownloadUrl" target="_blank" class="btn btn-outline-success btn-sm py-0 px-2" style="font-size: 0.7rem;">
+            Direct API Mirror
+          </a>
+        </div>
+
+        <div class="list-group shadow-sm">
+          <div class="list-group-item p-2 px-3 d-flex align-items-start gap-2">
+            <span class="badge bg-primary rounded-circle" style="width: 22px; height: 22px; line-height: 15px;">1</span>
+            <div style="font-size: 0.78rem;">
+              <strong>Download &amp; Extract:</strong> Extract <code>loomlead-wa-extension.zip</code> into a folder on your computer.
+            </div>
+          </div>
+
+          <div class="list-group-item p-2 px-3 d-flex align-items-start justify-content-between gap-2">
+            <div class="d-flex align-items-start gap-2" style="font-size: 0.78rem;">
+              <span class="badge bg-primary rounded-circle" style="width: 22px; height: 22px; line-height: 15px;">2</span>
+              <div>
+                <strong>Enable Developer Mode:</strong> Open <code>chrome://extensions/</code> in Chrome and turn on <strong>Developer mode</strong> (top-right).
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 flex-shrink-0" style="font-size: 0.68rem;" (click)="copyExtensionsUrl()">
+              {{ copiedUrl ? 'Copied!' : 'Copy URL' }}
+            </button>
+          </div>
+
+          <div class="list-group-item p-2 px-3 d-flex align-items-start gap-2">
+            <span class="badge bg-primary rounded-circle" style="width: 22px; height: 22px; line-height: 15px;">3</span>
+            <div style="font-size: 0.78rem;">
+              <strong>Load Unpacked:</strong> Click <strong>Load unpacked</strong> (top-left) and select the extracted extension folder.
+            </div>
+          </div>
+
+          <div class="list-group-item p-2 px-3 d-flex align-items-start gap-2">
+            <span class="badge bg-success rounded-circle" style="width: 22px; height: 22px; line-height: 15px;">4</span>
+            <div style="font-size: 0.78rem;">
+              <strong>Login &amp; Start Outreach:</strong> Open the extension from Chrome's toolbar, <strong>Login / Sign Up</strong> (or click <em>Sync from Open CRM Tab</em>), keep <strong>WhatsApp Web</strong> logged in, and click <strong>Start</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer bg-white border-top py-2 px-3 d-flex justify-content-between">
+        <a [href]="extService.staticDownloadUrl" download="loomlead-wa-extension.zip" class="btn btn-outline-success btn-sm rounded-pill px-3">
+          <i class="bi bi-arrow-down-circle me-1"></i> Re-download .zip
+        </a>
+        <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" (click)="close()">Got It</button>
+      </div>
+    </div>
+  </div>
+</div>

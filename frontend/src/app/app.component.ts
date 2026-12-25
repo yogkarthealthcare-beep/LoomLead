@@ -6,6 +6,7 @@ import { CrmService } from './services/crm.service';
 import { AuthService, UserSession } from './services/auth.service';
 import { WhatsappChatbotModalComponent } from './components/whatsapp-chatbot-modal/whatsapp-chatbot-modal.component';
 import { ExcelImportModalComponent } from './components/excel-import-modal/excel-import-modal.component';
+import { ExtensionDownloadModalComponent } from './components/extension-download-modal/extension-download-modal.component';
 
 interface ChatMessage {
   sender: 'user' | 'agent';
@@ -17,7 +18,7 @@ interface ChatMessage {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, WhatsappChatbotModalComponent, ExcelImportModalComponent],
+  imports: [CommonModule, RouterModule, FormsModule, WhatsappChatbotModalComponent, ExcelImportModalComponent, ExtensionDownloadModalComponent],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
