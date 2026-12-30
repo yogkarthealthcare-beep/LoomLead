@@ -192,6 +192,8 @@ export class AppComponent {
   }
 
   public logout(): void {
+    this.closeSidebar();
+    this.isAiChatOpen = false;
     this.authService.logout();
   }
 }

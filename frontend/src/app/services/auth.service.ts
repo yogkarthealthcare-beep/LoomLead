@@ -123,8 +123,9 @@ export class AuthService {
   logout(): void {
     localStorage.removeItem('loomlead_token');
     localStorage.removeItem('loomlead_user');
+    this.demoModalSubject.next({ isOpen: false, featureName: '' });
     this.currentUserSubject.next(null);
-    this.router.navigate(['/login']);
+    this.router.navigate(['/login'], { replaceUrl: true });
   }
 
   getGoogleAuthConfig(): Observable<{ configured: boolean; callback_url?: string }> {

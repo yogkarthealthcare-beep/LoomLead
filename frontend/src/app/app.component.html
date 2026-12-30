@@ -101,26 +101,28 @@
 
       <!-- Bottom User Profile Card & Logout -->
       <div class="border-top border-secondary border-opacity-25 pt-2 px-1">
-        <div class="d-flex align-items-center justify-content-between">
-          <div class="d-flex align-items-center gap-2 overflow-hidden">
-            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
-              style="width: 28px; height: 28px; font-size: 0.75rem;">
-              {{ ((currentUser?.name || 'LL').substring(0,2)).toUpperCase() }}
+        <div class="d-flex align-items-center gap-2 mb-2 px-1">
+          <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
+            style="width: 30px; height: 30px; font-size: 0.75rem;">
+            {{ ((currentUser?.name || 'LL').substring(0,2)).toUpperCase() }}
+          </div>
+          <div class="flex-grow-1" style="min-width: 0;">
+            <div class="text-white fw-semibold text-truncate" style="font-size: 0.76rem; line-height: 1.2;">
+              {{ currentUser?.name || 'Vikram Mehta' }}
             </div>
-            <div class="overflow-hidden">
-              <div class="text-white fw-semibold text-truncate" style="font-size: 0.75rem; line-height: 1.2;">
-                {{ currentUser?.name || 'Vikram Mehta' }}
-              </div>
-              <div class="text-muted text-truncate" style="font-size: 0.65rem;">
-                {{ currentUser?.company || 'Apex Realty Group' }}
-              </div>
+            <div class="text-white-50 text-truncate" style="font-size: 0.66rem;">
+              {{ currentUser?.company || 'Apex Realty Group' }}
             </div>
           </div>
-          <!-- Sign Out Button -->
-          <button class="btn btn-sm btn-link text-danger p-1 text-decoration-none" (click)="logout()" title="Sign Out of Workspace">
-            <i class="bi bi-box-arrow-right fs-6"></i>
-          </button>
         </div>
+        <button type="button"
+          class="btn btn-sm w-100 ll-sidebar-logout-btn d-flex align-items-center justify-content-center gap-2"
+          (click)="logout()"
+          aria-label="Logout from workspace"
+          title="Logout">
+          <i class="bi bi-box-arrow-right"></i>
+          <span>Logout</span>
+        </button>
       </div>
     </aside>
 
@@ -208,30 +210,36 @@
           <!-- Right Side Nav Utilities -->
           <div class="d-flex align-items-center gap-1 gap-sm-2 ms-auto">
             <!-- Active Plan Badge -->
-            <span class="badge plan-badge-medium px-2 py-1 rounded-pill" style="font-size: 0.68rem;">
+            <span class="badge plan-badge-medium px-2 py-1 rounded-pill d-none d-sm-inline-flex align-items-center" style="font-size: 0.68rem;">
               <i class="bi bi-star-fill text-warning me-1"></i>
               <span>{{ currentUser?.plan_name || 'Medium Pro' }}</span>
             </span>
 
             <!-- Notification Bell -->
-            <button class="btn btn-light rounded-circle p-1 position-relative shadow-sm"
-              style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;"
+            <button type="button" class="btn btn-light rounded-circle p-1 position-relative shadow-sm d-none d-sm-inline-flex align-items-center justify-content-center"
+              style="width: 32px; height: 32px;"
+              aria-label="Notifications"
               title="Notifications">
-              <i class="bi bi-bell-fill text-secondary" style="font-size: 0.75rem;"></i>
+              <i class="bi bi-bell-fill text-secondary" style="font-size: 0.78rem;"></i>
               <span
                 class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
             </button>
 
             <!-- Quick AI Assistant Button in Navbar -->
-            <button [llMagnetic]="4" class="btn btn-gradient-primary btn-sm rounded-pill shadow-sm d-inline-flex align-items-center gap-1"
+            <button type="button" [llMagnetic]="4" class="btn btn-gradient-primary btn-sm rounded-pill shadow-sm d-inline-flex align-items-center gap-1 flex-shrink-0"
               (click)="toggleAiChat()" title="AI Copilot Assistant" aria-label="Toggle AI Copilot Assistant">
               <img src="assets/logo-icon.png" alt="AI" style="width: 14px; height: 14px; object-fit: contain; background: white; border-radius: 3px; padding: 1px;">
               <span class="d-none d-sm-inline">AI Copilot</span>
             </button>
 
-            <!-- Quick Sign Out Icon in Navbar -->
-            <button class="btn btn-light btn-sm rounded-circle p-1 shadow-sm text-secondary" (click)="logout()" title="Sign Out">
-              <i class="bi bi-box-arrow-right" style="font-size: 0.8rem;"></i>
+            <!-- Logout Button in Navbar -->
+            <button type="button"
+              class="btn btn-sm ll-navbar-logout-btn rounded-pill d-inline-flex align-items-center gap-1 flex-shrink-0"
+              (click)="logout()"
+              aria-label="Logout"
+              title="Logout">
+              <i class="bi bi-box-arrow-right"></i>
+              <span>Logout</span>
             </button>
           </div>
         </div>
