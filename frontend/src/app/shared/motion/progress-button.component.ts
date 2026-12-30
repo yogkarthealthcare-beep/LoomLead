@@ -19,6 +19,7 @@ export type ProgressButtonState = 'idle' | 'loading' | 'success' | 'error';
       [llMagnetic]="magnetic ? 5 : 0"
       [class]="computedBtnClass"
       [disabled]="disabled || state === 'loading'"
+      [attr.aria-disabled]="disabled || state === 'loading'"
       [attr.aria-busy]="state === 'loading'"
       [attr.aria-label]="ariaLabel || currentLabel"
       [title]="title || currentLabel"

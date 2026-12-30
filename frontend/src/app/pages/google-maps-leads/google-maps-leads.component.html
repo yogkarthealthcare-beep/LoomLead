@@ -11,7 +11,7 @@
         </h5>
         <div class="d-flex align-items-center gap-2 mt-1">
           <span class="live-pulse-dot"></span>
-          <span class="text-muted" style="font-size: 0.72rem;">Discover verified business contacts, direct phone numbers, and addresses via Google Places API & Axios.</span>
+          <span class="text-muted" style="font-size: 0.76rem;">Find local businesses by niche and city, review phone numbers &amp; websites, and save leads directly to your CRM.</span>
         </div>
       </div>
     </div>
@@ -36,18 +36,20 @@
           <i class="bi bi-fire fs-6"></i>
           <span>Trending:</span>
         </div>
-        <!-- Horizontal Scrollable Container (Swipe left/right on mobile without wrapping) -->
-        <div class="scroll-chips-container flex-grow-1">
-          <button 
-            *ngFor="let item of trendingKeywords" 
-            type="button"
-            class="trending-chip"
-            [class.active]="searchQuery === item.label && selectedCity === item.city"
-            (click)="applyTrending(item)">
-            <span class="chip-icon">{{ item.emoji }}</span>
-            <span>{{ item.label }}</span>
-            <span class="badge bg-light text-secondary rounded-pill border" [class.bg-white]="searchQuery === item.label && selectedCity === item.city" [class.text-dark]="searchQuery === item.label && selectedCity === item.city" style="font-size: 0.62rem; padding: 1px 5px;">{{ item.city }}</span>
-          </button>
+        <!-- Horizontal Scrollable Container with right-edge fade (Swipe left/right on mobile without wrapping) -->
+        <div class="ll-h-scroll-fade flex-grow-1">
+          <div class="scroll-chips-container">
+            <button 
+              *ngFor="let item of trendingKeywords" 
+              type="button"
+              class="trending-chip"
+              [class.active]="searchQuery === item.label && selectedCity === item.city"
+              (click)="applyTrending(item)">
+              <span class="chip-icon">{{ item.emoji }}</span>
+              <span>{{ item.label }}</span>
+              <span class="badge bg-light text-secondary rounded-pill border" [class.bg-white]="searchQuery === item.label && selectedCity === item.city" [class.text-dark]="searchQuery === item.label && selectedCity === item.city" style="font-size: 0.62rem; padding: 1px 5px;">{{ item.city }}</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -186,26 +188,30 @@
       <div class="d-flex flex-wrap gap-2">
         <button 
           class="btn btn-whatsapp-color btn-sm rounded-pill px-3 shadow-sm fw-semibold" 
-          [disabled]="selectedPlaces.size === 0" 
+          [disabled]="selectedPlaces.size === 0"
+          [attr.aria-disabled]="selectedPlaces.size === 0"
           (click)="launchWhatsappChatbotSelected('sender')">
           <i class="bi bi-whatsapp me-1"></i> WhatsApp Chatbot ({{ selectedPlaces.size }})
         </button>
         <button 
           class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm fw-semibold" 
-          [disabled]="selectedPlaces.size === 0" 
+          [disabled]="selectedPlaces.size === 0"
+          [attr.aria-disabled]="selectedPlaces.size === 0"
           (click)="launchWhatsappChatbotSelected('community')">
           <i class="bi bi-collection-fill me-1"></i> Add to Community
         </button>
         <button 
           class="btn btn-outline-dark btn-sm rounded-pill px-3 shadow-sm fw-semibold" 
-          [disabled]="filteredResults.length === 0" 
+          [disabled]="filteredResults.length === 0"
+          [attr.aria-disabled]="filteredResults.length === 0"
           (click)="downloadContactsVcf()"
           title="Download .vcf file for direct Android / iPhone Contacts import">
           <i class="bi bi-person-vcard-fill me-1 text-primary"></i> Phone Contacts (.vcf)
         </button>
         <button 
           class="btn btn-gradient-primary btn-sm rounded-pill px-3 shadow-sm fw-semibold" 
-          [disabled]="selectedFreshCount === 0 || isImporting" 
+          [disabled]="selectedFreshCount === 0 || isImporting"
+          [attr.aria-disabled]="selectedFreshCount === 0 || isImporting"
           (click)="importSelected()">
           <span *ngIf="isImporting && !importingPlaceId" class="spinner-border spinner-border-sm me-1"></span>
           <i *ngIf="!isImporting || importingPlaceId" class="bi bi-database-add me-1"></i> Save Selected ({{ selectedFreshCount }})

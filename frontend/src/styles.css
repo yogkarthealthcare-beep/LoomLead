@@ -27,7 +27,7 @@ body {
   background-color: #f8fafc;
   font-size: 0.875rem;
   line-height: 1.5;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Slim & Readable Sidebar */
@@ -61,6 +61,7 @@ body {
   .crm-sidebar.show {
     transform: translateX(0) !important;
     box-shadow: 4px 0 28px rgba(0, 0, 0, 0.5) !important;
+    z-index: 1065 !important;
   }
 
   .sidebar-backdrop {
@@ -71,15 +72,15 @@ body {
     bottom: 0;
     background-color: rgba(15, 23, 42, 0.7);
     backdrop-filter: blur(2px);
-    z-index: 1040;
+    z-index: 1060;
     animation: sidebarFadeIn 0.2s ease-in-out;
   }
 
   .main-viewport {
     width: 100% !important;
     min-width: 0 !important;
-    overflow-x: hidden;
-    padding-bottom: 76px; /* Space for mobile bottom thumb navigation */
+    overflow-x: clip;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); /* Clearance above mobile bottom nav + safe area */
   }
 }
 
@@ -90,14 +91,20 @@ body {
   right: 0;
   bottom: 0;
   z-index: 1035;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.98);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-top: 1px solid #e2e8f0;
-  box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+  border-top: 1px solid #cbd5e1;
+  box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.1);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+  padding: 4px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 991.98px) {
+  .ll-mobile-bottom-nav {
+    display: grid !important;
+  }
 }
 
 .ll-bottom-nav-item {
@@ -107,19 +114,19 @@ body {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  color: #64748b;
+  color: #475569;
   text-decoration: none;
   background: transparent;
   border: none;
   border-radius: 10px;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 600;
   padding: 4px 2px;
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .ll-bottom-nav-item i {
-  font-size: 1.15rem;
+  font-size: 1.18rem;
   line-height: 1;
 }
 
@@ -163,7 +170,7 @@ body {
   }
 
   .ai-copilot-pill {
-    bottom: 74px !important;
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
     right: 12px !important;
     min-height: 44px;
     padding: 8px 14px !important;
@@ -172,14 +179,14 @@ body {
   .ai-chat-window {
     width: calc(100vw - 24px) !important;
     right: 12px !important;
-    bottom: 74px !important;
-    max-height: 68vh !important;
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
+    max-height: 65vh !important;
   }
 }
 
 .main-viewport {
   min-width: 0 !important;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .table-scroll-wrapper {
@@ -385,13 +392,28 @@ thead .sticky-action-col {
   background-color: #f8fafc;
 }
 
-/* Readable Forms & Inputs */
-.form-control, .form-select {
+/* Readable Forms & Inputs (Preserve right padding on .form-select so dropdown caret never overlaps text) */
+.form-control {
   font-size: 0.82rem;
   padding: 6px 10px;
   min-height: 36px;
   border-radius: 7px;
   border-color: #cbd5e1;
+}
+
+.form-select {
+  font-size: 0.82rem;
+  padding: 6px 2.35rem 6px 10px;
+  background-position: right 0.7rem center;
+  min-height: 36px;
+  border-radius: 7px;
+  border-color: #cbd5e1;
+}
+
+.form-select-sm {
+  font-size: 0.78rem;
+  padding: 4px 2.2rem 4px 10px !important;
+  background-position: right 0.65rem center !important;
 }
 
 .form-control:focus, .form-select:focus {
@@ -605,7 +627,24 @@ thead .sticky-action-col {
   border-radius: 10px !important;
 }
 
-/* Horizontal Scroll Container without Visible Scrollbar */
+/* Horizontal Scroll Container with Edge Fade Affordance */
+.ll-h-scroll-fade {
+  position: relative;
+  min-width: 0;
+}
+
+.ll-h-scroll-fade::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 28px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.96) 100%);
+  z-index: 2;
+}
+
 .scroll-chips-container,
 .scroll-actions-bar {
   display: flex;
@@ -614,9 +653,30 @@ thead .sticky-action-col {
   overflow-x: auto;
   white-space: nowrap;
   -webkit-overflow-scrolling: touch;
-  padding: 4px 2px;
+  scroll-snap-type: x proximity;
+  padding: 4px 28px 4px 2px;
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE/Edge */
+}
+
+/* Multi-line 2-line clamp for long lead names on mobile */
+.ll-line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+/* Explicit Disabled States on Action & Gradient Buttons */
+.btn:disabled,
+.btn.disabled,
+button[aria-disabled="true"] {
+  opacity: 0.5 !important;
+  filter: saturate(0.65);
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+  transform: none !important;
 }
 
 .scroll-chips-container::-webkit-scrollbar,
