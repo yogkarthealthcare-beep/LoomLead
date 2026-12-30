@@ -171,7 +171,7 @@
                 </tr>
               </thead>
               <tbody>
-                <tr *ngFor="let m of communityMembers">
+                <tr *ngFor="let m of communityMembers | paginate:membersPage:10">
                   <td class="fw-semibold text-dark">{{ m.business_name }}</td>
                   <td class="font-monospace text-primary fw-semibold">{{ m.phone }}</td>
                   <td><span class="badge bg-primary-subtle text-primary">{{ m.category }}</span></td>
@@ -188,6 +188,7 @@
                 </tr>
               </tbody>
             </table>
+            <app-table-pagination [totalItems]="communityMembers.length" [(page)]="membersPage" [pageSize]="10"></app-table-pagination>
           </div>
         </div>
       </div>
@@ -401,7 +402,7 @@
           <tr *ngIf="logs.length === 0">
             <td colspan="8" class="text-center py-4 text-muted">No WhatsApp messages launched yet. Select contacts in Google Maps Finder or Leads to launch!</td>
           </tr>
-          <tr *ngFor="let l of logs">
+          <tr *ngFor="let l of logs | paginate:logsPage:10">
             <td class="fw-semibold">{{ l.business_name }}</td>
             <td class="font-monospace text-primary">{{ l.phone }}</td>
             <td><span class="badge bg-light text-dark border">{{ l.category }}</span></td>
@@ -422,5 +423,6 @@
         </tbody>
       </table>
     </div>
+    <app-table-pagination [totalItems]="logs.length" [(page)]="logsPage" [pageSize]="10"></app-table-pagination>
   </div>
 </div>

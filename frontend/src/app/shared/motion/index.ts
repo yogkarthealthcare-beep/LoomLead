@@ -9,3 +9,4 @@ export * from './progress-button.component';
 export * from './hold-confirm-button.component';
 export * from './liquid-heart.component';
 export * from './search-expand.component';
+export * from './table-pagination.component';

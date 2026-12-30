@@ -9,11 +9,12 @@ import {
   ExcelPreviewRow
 } from '../../services/excel-import.service';
 import { AuthService } from '../../services/auth.service';
+import { PaginatePipe, TablePaginationComponent } from '../../shared/motion';
 
 @Component({
   selector: 'app-excel-import-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PaginatePipe, TablePaginationComponent],
   templateUrl: './excel-import-modal.component.html'
 })
 export class ExcelImportModalComponent implements OnInit, OnDestroy {
@@ -33,6 +34,8 @@ export class ExcelImportModalComponent implements OnInit, OnDestroy {
   previewRows: ExcelPreviewRow[] = [];
 
   statusFilter: 'all' | 'new' | 'duplicate' | 'invalid' = 'all';
+  previewPage: number = 1;
+  previewPageSize: number = 10;
   isParsing: boolean = false;
   isConfirming: boolean = false;
   errorMessage: string = '';
@@ -71,6 +74,7 @@ export class ExcelImportModalComponent implements OnInit, OnDestroy {
     this.invalid = 0;
     this.previewRows = [];
     this.statusFilter = 'all';
+    this.previewPage = 1;
     this.isParsing = false;
     this.isConfirming = false;
     this.errorMessage = '';

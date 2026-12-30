@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../services/auth.service';
+import { PaginatePipe, TablePaginationComponent } from '../../shared/motion';
 
 @Component({
   selector: 'app-pricing',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, PaginatePipe, TablePaginationComponent],
   templateUrl: './pricing.component.html'
 })
 export class PricingComponent implements OnInit {
@@ -21,6 +22,7 @@ export class PricingComponent implements OnInit {
   checkoutError: string = '';
   completedOrder: any = null;
   billingOrders: any[] = [];
+  ordersPage: number = 1;
   couponCode: string = '';
 
   readonly gstRate = 18;

@@ -8,11 +8,13 @@ import { WhatsappOutreachService, WhatsappOutreachContact } from '../../services
 import { ExcelImportService } from '../../services/excel-import.service';
 import {
   LiquidHeartComponent,
+  PaginatePipe,
   ProgressButtonComponent,
   ProgressButtonState,
   SearchExpandComponent,
   SkeletonLoaderComponent,
   TabGlideDirective,
+  TablePaginationComponent,
   ToggleSquashDirective,
   VelocityTiltDirective
 } from '../../shared/motion';
@@ -25,10 +27,12 @@ import {
     FormsModule,
     RouterModule,
     LiquidHeartComponent,
+    PaginatePipe,
     ProgressButtonComponent,
     SearchExpandComponent,
     SkeletonLoaderComponent,
     TabGlideDirective,
+    TablePaginationComponent,
     ToggleSquashDirective,
     VelocityTiltDirective
   ],
@@ -48,6 +52,8 @@ export class GoogleMapsLeadsComponent implements OnInit {
   availableCategories: string[] = [];
   selectedCategory: string = 'All';
   selectedPlaces: Set<string> = new Set();
+  resultsPage: number = 1;
+  resultsPageSize: number = 10;
   importSuccessMessage: string = '';
   importErrorMessage: string = '';
   isImporting: boolean = false;
@@ -196,6 +202,7 @@ export class GoogleMapsLeadsComponent implements OnInit {
         (this.websiteFilter === 'starred' && this.starredPlaceIds.has(r.place_id));
       return catOk && webOk;
     });
+    this.resultsPage = 1;
   }
 
   toggleSelectAll(event: any): void {

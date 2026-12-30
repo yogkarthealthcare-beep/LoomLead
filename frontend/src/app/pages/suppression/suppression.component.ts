@@ -3,12 +3,27 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { CrmService, SuppressionEntry } from '../../services/crm.service';
-import { HoldConfirmButtonComponent, SkeletonLoaderComponent, VelocityTiltDirective } from '../../shared/motion';
+import {
+  HoldConfirmButtonComponent,
+  PaginatePipe,
+  SkeletonLoaderComponent,
+  TablePaginationComponent,
+  VelocityTiltDirective
+} from '../../shared/motion';
 
 @Component({
   selector: 'app-suppression',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, HoldConfirmButtonComponent, SkeletonLoaderComponent, VelocityTiltDirective],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterModule,
+    HoldConfirmButtonComponent,
+    PaginatePipe,
+    SkeletonLoaderComponent,
+    TablePaginationComponent,
+    VelocityTiltDirective
+  ],
   templateUrl: './suppression.component.html'
 })
 export class SuppressionComponent implements OnInit {
@@ -17,6 +32,7 @@ export class SuppressionComponent implements OnInit {
   searchTerm: string = '';
   selectedType: string = 'All';
   isLoading: boolean = false;
+  currentPage: number = 1;
 
   // Add modal state
   showAddModal: boolean = false;
@@ -59,6 +75,7 @@ export class SuppressionComponent implements OnInit {
       const matchType = this.selectedType === 'All' || item.type === this.selectedType;
       return matchSearch && matchType;
     });
+    this.currentPage = 1;
   }
 
   get phoneCount(): number {

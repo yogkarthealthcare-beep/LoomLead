@@ -292,7 +292,7 @@
       </div>
 
       <!-- Mobile Lead Cards List -->
-      <div *ngFor="let place of filteredResults" 
+      <div *ngFor="let place of filteredResults | paginate:resultsPage:resultsPageSize" 
            llVelocityTilt
            class="mobile-lead-card ll-handoff-enter" 
            [class.selected]="selectedPlaces.has(place.place_id)">
@@ -407,7 +407,7 @@
             </td>
           </tr>
 
-          <tr *ngFor="let place of filteredResults">
+          <tr *ngFor="let place of filteredResults | paginate:resultsPage:resultsPageSize">
             <td class="text-center sticky-check-col">
               <input 
                 class="form-check-input mt-0" 
@@ -481,5 +481,13 @@
         </tbody>
       </table>
     </div>
+
+    <!-- Pagination Footer (10 per page) -->
+    <app-table-pagination
+      *ngIf="!isLoading && filteredResults.length > 0"
+      [totalItems]="filteredResults.length"
+      [(page)]="resultsPage"
+      [pageSize]="resultsPageSize">
+    </app-table-pagination>
   </div>
 </div>

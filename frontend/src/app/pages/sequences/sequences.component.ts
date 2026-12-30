@@ -14,10 +14,12 @@ import {
 import {
   HoldConfirmButtonComponent,
   MagneticDirective,
+  PaginatePipe,
   ProgressButtonComponent,
   ProgressButtonState,
   SkeletonLoaderComponent,
-  TabGlideDirective
+  TabGlideDirective,
+  TablePaginationComponent
 } from '../../shared/motion';
 
 @Component({
@@ -29,9 +31,11 @@ import {
     RouterModule,
     HoldConfirmButtonComponent,
     MagneticDirective,
+    PaginatePipe,
     ProgressButtonComponent,
     SkeletonLoaderComponent,
-    TabGlideDirective
+    TabGlideDirective,
+    TablePaginationComponent
   ],
   templateUrl: './sequences.component.html'
 })
@@ -45,6 +49,10 @@ export class SequencesComponent implements OnInit {
   // Enrollments & Logs for selected sequence
   enrollments: EnrollmentItem[] = [];
   messageLogs: SequenceLogItem[] = [];
+  enrollmentsPage: number = 1;
+  logsPage: number = 1;
+  sendersPage: number = 1;
+  enrollModalPage: number = 1;
 
   // Sender Accounts
   senders: SequenceSender[] = [];

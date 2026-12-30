@@ -71,15 +71,15 @@ export class LeadsComponent implements OnInit, OnDestroy {
   sortBy: string = 'newest';
   kanbanStages: string[] = ['New', 'Contacted', 'Qualified', 'Won', 'Lost'];
 
-  // Table & Kanban Pagination
+  // Table & Kanban Pagination (Default 10 per page)
   currentPage: number = 1;
-  pageSize: number = 25;
+  pageSize: number = 10;
   kanbanLimits: Record<string, number> = {
-    New: 25,
-    Contacted: 25,
-    Qualified: 25,
-    Won: 25,
-    Lost: 25
+    New: 10,
+    Contacted: 10,
+    Qualified: 10,
+    Won: 10,
+    Lost: 10
   };
 
   // Column visibility settings (Origin-Aware Menu)
@@ -448,12 +448,12 @@ export class LeadsComponent implements OnInit, OnDestroy {
   }
 
   getVisibleLeadsForStage(stage: string): Lead[] {
-    const limit = this.kanbanLimits[stage] || 25;
+    const limit = this.kanbanLimits[stage] || 10;
     return this.getLeadsForStage(stage).slice(0, limit);
   }
 
   showMoreInStage(stage: string): void {
-    this.kanbanLimits[stage] = (this.kanbanLimits[stage] || 25) + 25;
+    this.kanbanLimits[stage] = (this.kanbanLimits[stage] || 10) + 10;
   }
 
   moveLeadStage(lead: Lead, newStage: string): void {

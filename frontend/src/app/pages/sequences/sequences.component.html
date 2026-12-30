@@ -278,7 +278,7 @@
                 <tr *ngIf="enrollments.length === 0">
                   <td colspan="6" class="text-center py-4 text-muted small">No leads enrolled in this sequence yet.</td>
                 </tr>
-                <tr *ngFor="let item of enrollments">
+                <tr *ngFor="let item of enrollments | paginate:enrollmentsPage:10">
                   <td>
                     <div class="fw-semibold text-dark small">{{ item.lead_name }}</div>
                     <small class="text-muted">{{ item.company_name }}</small>
@@ -315,6 +315,7 @@
               </tbody>
             </table>
           </div>
+          <app-table-pagination [totalItems]="enrollments.length" [(page)]="enrollmentsPage" [pageSize]="10"></app-table-pagination>
         </div>
       </div>
 
@@ -337,7 +338,7 @@
                 <tr *ngIf="messageLogs.length === 0">
                   <td colspan="6" class="text-center py-4 text-muted small">No outreach messages logged yet.</td>
                 </tr>
-                <tr *ngFor="let log of messageLogs">
+                <tr *ngFor="let log of messageLogs | paginate:logsPage:10">
                   <td><small class="text-muted">{{ log.sent_at | date:'short' }}</small></td>
                   <td>
                     <div class="fw-semibold small">{{ log.lead_name }}</div>
@@ -359,6 +360,7 @@
               </tbody>
             </table>
           </div>
+          <app-table-pagination [totalItems]="messageLogs.length" [(page)]="logsPage" [pageSize]="10"></app-table-pagination>
         </div>
       </div>
     </div>
@@ -562,7 +564,7 @@
             <tr *ngIf="senders.length === 0">
               <td colspan="5" class="text-center py-3 text-muted small">No sender emails added yet. Outreach will use system default.</td>
             </tr>
-            <tr *ngFor="let s of senders">
+            <tr *ngFor="let s of senders | paginate:sendersPage:10">
               <td class="fw-semibold small font-monospace">{{ s.email }}</td>
               <td class="small">{{ s.display_name || 'N/A' }}</td>
               <td><span class="badge bg-light text-dark border">{{ s.daily_cap }} msgs/day</span></td>
@@ -579,6 +581,7 @@
             </tr>
           </tbody>
         </table>
+        <app-table-pagination [totalItems]="senders.length" [(page)]="sendersPage" [pageSize]="10" [compact]="true"></app-table-pagination>
       </div>
     </div>
   </div>
@@ -619,7 +622,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let lead of availableLeads">
+              <tr *ngFor="let lead of availableLeads | paginate:enrollModalPage:10">
                 <td>
                   <input class="form-check-input mt-0" type="checkbox" [checked]="selectedLeadIds.has(lead.id)" (change)="toggleLeadSelection(lead.id)">
                 </td>
@@ -637,6 +640,7 @@
             </tbody>
           </table>
         </div>
+        <app-table-pagination [totalItems]="availableLeads.length" [(page)]="enrollModalPage" [pageSize]="10" [compact]="true"></app-table-pagination>
 
         <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
           <span class="fw-semibold small text-primary">{{ selectedLeadIds.size }} lead(s) selected</span>

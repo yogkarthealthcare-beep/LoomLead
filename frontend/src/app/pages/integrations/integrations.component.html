@@ -102,7 +102,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let key of apiKeys">
+            <tr *ngFor="let key of apiKeys | paginate:apiKeysPage:10">
               <td>
                 <div class="fw-semibold text-dark" style="font-size: 0.8rem;">{{ key.name }}</div>
               </td>
@@ -149,6 +149,7 @@
           </tbody>
         </table>
       </div>
+      <app-table-pagination [totalItems]="apiKeys.length" [(page)]="apiKeysPage" [pageSize]="10"></app-table-pagination>
     </div>
   </div>
 
@@ -186,7 +187,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let sub of subscriptions">
+            <tr *ngFor="let sub of subscriptions | paginate:webhooksPage:10">
               <td>
                 <div class="fw-semibold font-monospace text-dark text-truncate" style="font-size: 0.76rem; max-width: 260px;" [title]="sub.url">
                   {{ sub.url }}
@@ -234,6 +235,7 @@
           </tbody>
         </table>
       </div>
+      <app-table-pagination [totalItems]="subscriptions.length" [(page)]="webhooksPage" [pageSize]="10"></app-table-pagination>
     </div>
   </div>
 
@@ -278,7 +280,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let item of deliveries">
+            <tr *ngFor="let item of deliveries | paginate:deliveriesPage:10">
               <td>
                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.68rem;">
                   {{ item.event }}
@@ -328,6 +330,7 @@
           </tbody>
         </table>
       </div>
+      <app-table-pagination [totalItems]="deliveries.length" [(page)]="deliveriesPage" [pageSize]="10"></app-table-pagination>
     </div>
   </div>
 

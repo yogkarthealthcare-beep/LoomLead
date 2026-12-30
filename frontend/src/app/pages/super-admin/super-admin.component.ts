@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { CrmService } from '../../services/crm.service';
+import { PaginatePipe, TablePaginationComponent } from '../../shared/motion';
 
 export interface TenantRow {
   id: string;
@@ -19,7 +20,7 @@ export interface TenantRow {
 @Component({
   selector: 'app-super-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, PaginatePipe, TablePaginationComponent],
   templateUrl: './super-admin.component.html'
 })
 export class SuperAdminComponent implements OnInit {
@@ -28,6 +29,7 @@ export class SuperAdminComponent implements OnInit {
 
   tenants: TenantRow[] = [];
   filteredTenants: TenantRow[] = [];
+  currentPage: number = 1;
   impersonationToast: string = '';
 
   totalTenants: number = 0;
@@ -65,6 +67,7 @@ export class SuperAdminComponent implements OnInit {
       const matchStatus = this.selectedStatus === 'All' || t.status === this.selectedStatus;
       return matchSearch && matchStatus;
     });
+    this.currentPage = 1;
   }
 
   impersonate(tenant: TenantRow): void {

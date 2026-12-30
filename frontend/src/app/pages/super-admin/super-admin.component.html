@@ -103,7 +103,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let t of filteredTenants">
+          <tr *ngFor="let t of filteredTenants | paginate:currentPage:10">
             <td>
               <div class="fw-semibold text-dark" style="font-size: 0.8rem; line-height: 1.2;">{{ t.name }}</div>
               <small class="text-muted" style="font-size: 0.68rem;">ID: {{ t.id }}</small>
@@ -147,5 +147,6 @@
         </tbody>
       </table>
     </div>
+    <app-table-pagination [totalItems]="filteredTenants.length" [(page)]="currentPage" [pageSize]="10"></app-table-pagination>
   </div>
 </div>

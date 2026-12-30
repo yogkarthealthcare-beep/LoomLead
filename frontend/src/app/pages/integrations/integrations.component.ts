@@ -2,17 +2,20 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CrmService, ApiKeyItem, WebhookSubscriptionItem, WebhookDeliveryItem } from '../../services/crm.service';
-import { MagneticDirective, TabGlideDirective } from '../../shared/motion';
+import { MagneticDirective, PaginatePipe, TabGlideDirective, TablePaginationComponent } from '../../shared/motion';
 
 @Component({
   selector: 'app-integrations',
   standalone: true,
-  imports: [CommonModule, FormsModule, MagneticDirective, TabGlideDirective],
+  imports: [CommonModule, FormsModule, MagneticDirective, PaginatePipe, TabGlideDirective, TablePaginationComponent],
   templateUrl: './integrations.component.html',
   styleUrls: []
 })
 export class IntegrationsComponent implements OnInit {
   activeTab: 'api_keys' | 'webhooks' | 'deliveries' | 'extension' = 'api_keys';
+  apiKeysPage: number = 1;
+  webhooksPage: number = 1;
+  deliveriesPage: number = 1;
 
   // API Keys
   apiKeys: ApiKeyItem[] = [];

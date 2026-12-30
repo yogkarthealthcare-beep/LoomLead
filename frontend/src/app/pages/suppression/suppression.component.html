@@ -158,8 +158,8 @@
           </tr>
 
           <!-- Data Rows -->
-          <tr *ngFor="let item of filteredList; let i = index">
-            <td class="text-center text-muted small">{{ i + 1 }}</td>
+          <tr *ngFor="let item of filteredList | paginate:currentPage:10; let i = index">
+            <td class="text-center text-muted small">{{ (currentPage - 1) * 10 + i + 1 }}</td>
             <td>
               <span *ngIf="item.type === 'phone'" class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1" style="font-size: 0.7rem;">
                 <i class="bi bi-telephone-fill me-1"></i> Phone
@@ -196,6 +196,7 @@
         </tbody>
       </table>
     </div>
+    <app-table-pagination *ngIf="!isLoading" [totalItems]="filteredList.length" [(page)]="currentPage" [pageSize]="10"></app-table-pagination>
   </div>
 </div>
 

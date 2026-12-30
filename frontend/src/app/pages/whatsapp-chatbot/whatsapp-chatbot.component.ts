@@ -12,8 +12,10 @@ import { AuthService } from '../../services/auth.service';
 import {
   HoldConfirmButtonComponent,
   MagneticDirective,
+  PaginatePipe,
   SkeletonLoaderComponent,
-  TabGlideDirective
+  TabGlideDirective,
+  TablePaginationComponent
 } from '../../shared/motion';
 
 @Component({
@@ -25,8 +27,10 @@ import {
     RouterModule,
     HoldConfirmButtonComponent,
     MagneticDirective,
+    PaginatePipe,
     SkeletonLoaderComponent,
-    TabGlideDirective
+    TabGlideDirective,
+    TablePaginationComponent
   ],
   templateUrl: './whatsapp-chatbot.component.html'
 })
@@ -77,6 +81,8 @@ export class WhatsappChatbotComponent implements OnInit {
 
   // Outreach Logs Tab
   logs: any[] = [];
+  membersPage: number = 1;
+  logsPage: number = 1;
 
   constructor(
     public waService: WhatsappOutreachService,
@@ -131,6 +137,7 @@ export class WhatsappChatbotComponent implements OnInit {
 
   selectCommunity(comm: WhatsappCommunity): void {
     this.selectedCommunity = comm;
+    this.membersPage = 1;
     this.isLoadingMembers = true;
     this.waService.getCommunityMembers(comm.id).subscribe(res => {
       this.isLoadingMembers = false;
