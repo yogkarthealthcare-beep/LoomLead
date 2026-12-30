@@ -9,11 +9,25 @@ import {
   ChatbotMenuOption
 } from '../../services/whatsapp-outreach.service';
 import { AuthService } from '../../services/auth.service';
+import {
+  HoldConfirmButtonComponent,
+  MagneticDirective,
+  SkeletonLoaderComponent,
+  TabGlideDirective
+} from '../../shared/motion';
 
 @Component({
   selector: 'app-whatsapp-chatbot',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterModule,
+    HoldConfirmButtonComponent,
+    MagneticDirective,
+    SkeletonLoaderComponent,
+    TabGlideDirective
+  ],
   templateUrl: './whatsapp-chatbot.component.html'
 })
 export class WhatsappChatbotComponent implements OnInit {
@@ -124,13 +138,12 @@ export class WhatsappChatbotComponent implements OnInit {
     });
   }
 
-  deleteCommunity(comm: WhatsappCommunity, event: Event): void {
-    event.stopPropagation();
+  deleteCommunity(comm: WhatsappCommunity, event?: Event): void {
+    if (event) event.stopPropagation();
     if (this.authService.isDemo()) {
       this.authService.triggerDemoLock('Delete Community');
       return;
     }
-    if (!confirm(`Delete community "${comm.name}" and its member list?`)) return;
 
     this.waService.deleteCommunity(comm.id).subscribe(ok => {
       if (ok) {

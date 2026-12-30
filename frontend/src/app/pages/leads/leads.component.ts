@@ -1,18 +1,45 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { RouterModule, ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CrmService, Lead } from '../../services/crm.service';
 import { AuthService } from '../../services/auth.service';
 import { WhatsappOutreachService, WhatsappOutreachContact } from '../../services/whatsapp-outreach.service';
 import { ExcelImportService } from '../../services/excel-import.service';
 import { ExtensionGuideService } from '../../services/extension-guide.service';
+import {
+  HoldConfirmButtonComponent,
+  LiquidHeartComponent,
+  MagneticDirective,
+  OriginMenuComponent,
+  ProgressButtonComponent,
+  ProgressButtonState,
+  SearchExpandComponent,
+  SkeletonLoaderComponent,
+  TabGlideDirective,
+  ToggleSquashDirective,
+  VelocityTiltDirective
+} from '../../shared/motion';
 
 @Component({
   selector: 'app-leads',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterModule,
+    HoldConfirmButtonComponent,
+    LiquidHeartComponent,
+    MagneticDirective,
+    OriginMenuComponent,
+    ProgressButtonComponent,
+    SearchExpandComponent,
+    SkeletonLoaderComponent,
+    TabGlideDirective,
+    ToggleSquashDirective,
+    VelocityTiltDirective
+  ],
   templateUrl: './leads.component.html'
 })
 export class LeadsComponent implements OnInit, OnDestroy {
@@ -21,9 +48,18 @@ export class LeadsComponent implements OnInit, OnDestroy {
   availableCategories: string[] = [];
   availableCities: string[] = [];
 
+  // Loading & Error States
+  isLoadingLeads: boolean = true;
+  leadsError: string = '';
+
   // Tabs & Filters
   activeTab: 'all' | 'pending' | 'contacted' | 'qualified' = 'all';
   searchTerm: string = '';
+  searchMatchMode: 'broad' | 'exact' = 'broad';
+  onlyFavorites: boolean = false;
+  recentLeadSearches: string[] = [];
+  favoriteLeadIds: Set<string> = new Set();
+
   selectedSource: string = 'All';
   selectedCity: string = 'All';
   selectedDateRange: 'all' | 'today' | '7d' | '30d' = 'all';
@@ -34,6 +70,19 @@ export class LeadsComponent implements OnInit, OnDestroy {
   viewMode: 'table' | 'kanban' = 'table';
   sortBy: string = 'newest';
   kanbanStages: string[] = ['New', 'Contacted', 'Qualified', 'Won', 'Lost'];
+
+  // Column visibility settings (Origin-Aware Menu)
+  columns = {
+    email: true,
+    company: true,
+    source: true,
+    score: true,
+    status: true
+  };
+
+  // Async Button-to-Progress states
+  exportCsvState: ProgressButtonState = 'idle';
+  recalculateState: ProgressButtonState = 'idle';
 
   // Notes Modal state
   showNotesModal: boolean = false;
@@ -82,7 +131,8 @@ export class LeadsComponent implements OnInit, OnDestroy {
     public authService: AuthService,
     private waOutreach: WhatsappOutreachService,
     private excelImport: ExcelImportService,
-    private extensionGuide: ExtensionGuideService
+    private extensionGuide: ExtensionGuideService,
+    private route: ActivatedRoute
   ) {}
 
   downloadExtension(): void {
@@ -90,6 +140,18 @@ export class LeadsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.restoreSavedPreferences();
+    this.route.queryParams.subscribe(params => {
+      if (params['source']) {
+        this.selectedSource = params['source'];
+      }
+      if (params['q']) {
+        this.searchTerm = params['q'];
+      }
+      if (this.leads.length > 0) {
+        this.applyFilters();
+      }
+    });
     this.loadLeads();
     this.importSub = this.excelImport.importCompleted$.subscribe(res => {
       this.activeTab = 'pending';
@@ -98,6 +160,15 @@ export class LeadsComponent implements OnInit, OnDestroy {
       setTimeout(() => (this.callSuccessToast = ''), 6000);
       this.loadLeads();
     });
+  }
+
+  private restoreSavedPreferences(): void {
+    try {
+      const favRaw = localStorage.getItem('loomlead_favorite_leads');
+      if (favRaw) this.favoriteLeadIds = new Set(JSON.parse(favRaw));
+      const recRaw = localStorage.getItem('loomlead_lead_searches');
+      if (recRaw) this.recentLeadSearches = JSON.parse(recRaw);
+    } catch {}
   }
 
   ngOnDestroy(): void {
@@ -109,10 +180,19 @@ export class LeadsComponent implements OnInit, OnDestroy {
   }
 
   loadLeads(): void {
-    this.crmService.getLeads().subscribe(data => {
-      this.leads = data;
-      this.extractCategoriesAndCities();
-      this.applyFilters();
+    this.isLoadingLeads = true;
+    this.leadsError = '';
+    this.crmService.getLeads().subscribe({
+      next: (data) => {
+        this.leads = data;
+        this.extractCategoriesAndCities();
+        this.applyFilters();
+        this.isLoadingLeads = false;
+      },
+      error: () => {
+        this.isLoadingLeads = false;
+        this.leadsError = 'Could not load leads from the CRM server. Please retry.';
+      }
     });
   }
 
@@ -140,9 +220,131 @@ export class LeadsComponent implements OnInit, OnDestroy {
     return this.leads.filter(l => l.status === 'Contacted').length;
   }
 
+  get googleMapsCount(): number {
+    return this.leads.filter(l => this.isGoogleMapsSource(l.source)).length;
+  }
+
+  get excelImportCount(): number {
+    return this.leads.filter(l => this.isExcelSource(l.source)).length;
+  }
+
   isExcelSource(source?: string): boolean {
     const s = (source || '').toLowerCase();
-    return s.includes('excel');
+    return s.includes('excel') || s.includes('csv');
+  }
+
+  isGoogleMapsSource(source?: string): boolean {
+    const s = (source || '').toLowerCase();
+    return s.includes('google');
+  }
+
+  getSourceDisplayLabel(source?: string): string {
+    if (this.isGoogleMapsSource(source)) return 'Google Maps';
+    if (this.isExcelSource(source)) return 'Excel / CSV';
+    return source || 'Manual Entry';
+  }
+
+  filterBySourceChip(source: string): void {
+    this.selectedSource = source;
+    this.applyFilters();
+  }
+
+  get favoriteCount(): number {
+    return this.leads.filter(l => this.favoriteLeadIds.has(l.id)).length;
+  }
+
+  isLeadFavorite(id: string): boolean {
+    return this.favoriteLeadIds.has(id);
+  }
+
+  toggleLeadFavorite(lead: Lead): void {
+    if (this.favoriteLeadIds.has(lead.id)) {
+      this.favoriteLeadIds.delete(lead.id);
+    } else {
+      this.favoriteLeadIds.add(lead.id);
+    }
+    try {
+      localStorage.setItem('loomlead_favorite_leads', JSON.stringify(Array.from(this.favoriteLeadIds)));
+    } catch {}
+    if (this.onlyFavorites) {
+      this.applyFilters();
+    }
+  }
+
+  onSearchSubmitted(term: string): void {
+    const clean = (term || '').trim();
+    if (clean) {
+      this.recentLeadSearches = [clean, ...this.recentLeadSearches.filter(x => x !== clean)].slice(0, 5);
+      try {
+        localStorage.setItem('loomlead_lead_searches', JSON.stringify(this.recentLeadSearches));
+      } catch {}
+    }
+    this.applyFilters();
+  }
+
+  clearRecentLeadSearches(): void {
+    this.recentLeadSearches = [];
+    try {
+      localStorage.removeItem('loomlead_lead_searches');
+    } catch {}
+  }
+
+  setSortBy(sort: string): void {
+    this.sortBy = sort;
+    this.applyFilters();
+  }
+
+  exportFilteredCsv(): void {
+    const list = this.selectedLeadIds.size > 0
+      ? this.filteredLeads.filter(l => this.selectedLeadIds.has(l.id))
+      : this.filteredLeads;
+
+    if (list.length === 0) {
+      this.exportCsvState = 'error';
+      setTimeout(() => (this.exportCsvState = 'idle'), 1600);
+      return;
+    }
+
+    this.exportCsvState = 'loading';
+    setTimeout(() => {
+      try {
+        const escapeCsv = (val: any) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+        const headers = ['Name', 'Phone', 'Email', 'Company', 'Category', 'City', 'Source', 'Score', 'Status', 'Notes'];
+        const rows = list.map(l => [
+          escapeCsv(l.name),
+          escapeCsv(l.phone),
+          escapeCsv(l.email),
+          escapeCsv(l.company_name),
+          escapeCsv(l.category),
+          escapeCsv(l.city),
+          escapeCsv(this.getSourceDisplayLabel(l.source)),
+          escapeCsv(`${l.score} (${l.score_value ?? 50})`),
+          escapeCsv(l.status),
+          escapeCsv(l.notes)
+        ].join(','));
+
+        const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `loomlead_leads_${new Date().toISOString().split('T')[0]}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+
+        this.exportCsvState = 'success';
+        this.callSuccessToast = `Exported ${list.length} lead(s) to CSV.`;
+        setTimeout(() => {
+          this.exportCsvState = 'idle';
+          this.callSuccessToast = '';
+        }, 2200);
+      } catch {
+        this.exportCsvState = 'error';
+        setTimeout(() => (this.exportCsvState = 'idle'), 1800);
+      }
+    }, 280);
   }
 
   applyFilters(): void {
@@ -156,14 +358,16 @@ export class LeadsComponent implements OnInit, OnDestroy {
         (this.activeTab === 'contacted' && l.status === 'Contacted') ||
         (this.activeTab === 'qualified' && ['Qualified', 'Proposal', 'Negotiation', 'Won'].includes(l.status));
 
-      const term = this.searchTerm.toLowerCase();
-      const matchSearch = !term ||
-        l.name.toLowerCase().includes(term) ||
-        (l.phone && l.phone.includes(this.searchTerm)) ||
-        (l.email && l.email.toLowerCase().includes(term)) ||
-        (l.company_name && l.company_name.toLowerCase().includes(term)) ||
-        (l.category && l.category.toLowerCase().includes(term)) ||
-        (l.city && l.city.toLowerCase().includes(term));
+      const term = this.searchTerm.trim().toLowerCase();
+      let matchSearch = true;
+      if (term) {
+        const fields = [l.name, l.phone, l.email, l.company_name, l.category, l.city].map(v => (v || '').toLowerCase());
+        matchSearch = this.searchMatchMode === 'exact'
+          ? fields.some(f => f === term)
+          : fields.some(f => f.includes(term));
+      }
+
+      const matchFav = !this.onlyFavorites || this.favoriteLeadIds.has(l.id);
 
       const matchSource =
         this.selectedSource === 'All' ||
@@ -187,7 +391,7 @@ export class LeadsComponent implements OnInit, OnDestroy {
         }
       }
 
-      return matchTab && matchSearch && matchSource && matchCity && matchCategory && matchScore && matchStatus && matchDate;
+      return matchTab && matchSearch && matchFav && matchSource && matchCity && matchCategory && matchScore && matchStatus && matchDate;
     });
 
     // Apply sorting
@@ -223,28 +427,31 @@ export class LeadsComponent implements OnInit, OnDestroy {
   }
 
   resetScoringConfig(): void {
-    if (confirm('Reset scoring configuration back to system defaults?')) {
-      this.crmService.resetScoringConfig().subscribe(cfg => {
-        this.scoringConfig = cfg;
-        this.scoringToast = 'Scoring configuration reset to default rules.';
-        setTimeout(() => this.scoringToast = '', 4000);
-      });
-    }
+    this.crmService.resetScoringConfig().subscribe(cfg => {
+      this.scoringConfig = cfg;
+      this.scoringToast = 'Scoring configuration reset to default rules.';
+      setTimeout(() => this.scoringToast = '', 4000);
+    });
   }
 
   triggerRecalculateScores(): void {
     this.isRecalculatingScores = true;
+    this.recalculateState = 'loading';
     this.crmService.recalculateLeadScores().subscribe({
       next: (res) => {
         this.isRecalculatingScores = false;
+        this.recalculateState = 'success';
         this.scoringToast = `Enqueued ${res.total_queued || 0} leads for score recalculation. Updating...`;
         setTimeout(() => {
           this.loadLeads();
+          this.recalculateState = 'idle';
           this.scoringToast = '';
-        }, 1500);
+        }, 1600);
       },
       error: () => {
         this.isRecalculatingScores = false;
+        this.recalculateState = 'error';
+        setTimeout(() => (this.recalculateState = 'idle'), 1800);
       }
     });
   }
@@ -258,6 +465,8 @@ export class LeadsComponent implements OnInit, OnDestroy {
 
   resetFilters(): void {
     this.searchTerm = '';
+    this.onlyFavorites = false;
+    this.searchMatchMode = 'broad';
     this.selectedSource = 'All';
     this.selectedCity = 'All';
     this.selectedDateRange = 'all';
@@ -381,12 +590,27 @@ export class LeadsComponent implements OnInit, OnDestroy {
   }
 
   deleteLead(id: string): void {
-    if (confirm('Are you sure you want to delete this lead?')) {
-      this.crmService.deleteLead(id).subscribe(() => {
-        this.leads = this.leads.filter(l => l.id !== id);
-        this.applyFilters();
-      });
-    }
+    this.crmService.deleteLead(id).subscribe(() => {
+      this.leads = this.leads.filter(l => l.id !== id);
+      this.selectedLeadIds.delete(id);
+      this.favoriteLeadIds.delete(id);
+      this.applyFilters();
+      this.callSuccessToast = 'Lead removed from CRM.';
+      setTimeout(() => (this.callSuccessToast = ''), 3000);
+    });
+  }
+
+  deleteSelectedLeads(): void {
+    const ids = Array.from(this.selectedLeadIds);
+    if (ids.length === 0) return;
+    ids.forEach(id => {
+      this.crmService.deleteLead(id).subscribe();
+    });
+    this.leads = this.leads.filter(l => !this.selectedLeadIds.has(l.id));
+    this.selectedLeadIds.clear();
+    this.applyFilters();
+    this.callSuccessToast = `Deleted ${ids.length} selected lead(s).`;
+    setTimeout(() => (this.callSuccessToast = ''), 3500);
   }
 
   private mapLeadsToOutreach(items: Lead[]): WhatsappOutreachContact[] {

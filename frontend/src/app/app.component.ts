@@ -7,6 +7,11 @@ import { AuthService, UserSession } from './services/auth.service';
 import { WhatsappChatbotModalComponent } from './components/whatsapp-chatbot-modal/whatsapp-chatbot-modal.component';
 import { ExcelImportModalComponent } from './components/excel-import-modal/excel-import-modal.component';
 import { ExtensionDownloadModalComponent } from './components/extension-download-modal/extension-download-modal.component';
+import {
+  SearchExpandComponent,
+  MagneticDirective,
+  VelocityTiltDirective
+} from './shared/motion';
 
 interface ChatMessage {
   sender: 'user' | 'agent';
@@ -18,7 +23,17 @@ interface ChatMessage {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, WhatsappChatbotModalComponent, ExcelImportModalComponent, ExtensionDownloadModalComponent],
+  imports: [
+    CommonModule,
+    RouterModule,
+    FormsModule,
+    WhatsappChatbotModalComponent,
+    ExcelImportModalComponent,
+    ExtensionDownloadModalComponent,
+    SearchExpandComponent,
+    MagneticDirective,
+    VelocityTiltDirective
+  ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
@@ -32,6 +47,9 @@ export class AppComponent {
   public isAiChatOpen: boolean = false;
   public aiPromptInput: string = '';
   public globalSearchText: string = '';
+  public globalMatchType: 'broad' | 'exact' = 'broad';
+  public globalQuickCity: string = '';
+  public recentGlobalSearches: string[] = [];
 
   public chatMessages: ChatMessage[] = [
     {
@@ -51,6 +69,10 @@ export class AppComponent {
     this.router.events.subscribe(() => {
       this.closeSidebar();
     });
+    try {
+      const saved = localStorage.getItem('loomlead_recent_searches');
+      if (saved) this.recentGlobalSearches = JSON.parse(saved);
+    } catch {}
   }
 
   /**
@@ -103,14 +125,33 @@ export class AppComponent {
     }
   }
 
-  public onGlobalSearch(): void {
-    if (!this.globalSearchText.trim()) return;
+  public onGlobalSearch(overrideQuery?: string): void {
+    const q = (overrideQuery !== undefined ? overrideQuery : this.globalSearchText).trim();
+    if (!q) return;
     if (this.authService.isDemo()) {
       this.authService.triggerDemoLock('Global Google Maps Search');
       return;
     }
-    this.router.navigate(['/google-maps-leads'], { queryParams: { q: this.globalSearchText.trim() } });
+    this.recentGlobalSearches = [q, ...this.recentGlobalSearches.filter(x => x !== q)].slice(0, 5);
+    try {
+      localStorage.setItem('loomlead_recent_searches', JSON.stringify(this.recentGlobalSearches));
+    } catch {}
+
+    this.router.navigate(['/google-maps-leads'], {
+      queryParams: {
+        q,
+        ...(this.globalQuickCity ? { city: this.globalQuickCity } : {}),
+        match: this.globalMatchType
+      }
+    });
     this.globalSearchText = '';
+  }
+
+  public clearRecentGlobalSearches(): void {
+    this.recentGlobalSearches = [];
+    try {
+      localStorage.removeItem('loomlead_recent_searches');
+    } catch {}
   }
 
   public toggleAiChat(): void {

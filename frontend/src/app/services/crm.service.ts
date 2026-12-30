@@ -353,46 +353,44 @@ export class CrmService {
   /**
    * 1-Click Import Selected Google Maps Places into CRM Database
    */
-  importGoogleMapsPlaces(places: GooglePlaceResult[]): Observable<{ count: number }> {
-    return this.http.post<any>(`${this.apiUrl}/google-maps/import`, { places }).pipe(
-      tap(() => {
-        places.forEach(p => {
-          this.currentLeads.unshift({
-            id: 'g_' + Math.random().toString(36).substring(7),
-            name: p.name,
-            phone: p.phone,
-            email: p.website ? `contact@${p.website.replace(/^https?:\/\//, '').split('/')[0]}` : '',
-            company_name: p.name,
-            category: p.category || 'Business & Commercial',
-            source: 'Google Maps',
-            score: 'Warm',
-            status: 'New',
-            budget_value: 500000,
-            next_followup_at: 'Tomorrow, 11:00 AM',
-            created_at: new Date().toISOString().split('T')[0]
+  importGoogleMapsPlaces(places: GooglePlaceResult[], searchKeyword: string = ''): Observable<{ count: number; leads?: any[]; message?: string }> {
+    const payloadPlaces = places.map(p => ({
+      ...p,
+      search_keyword: searchKeyword || p.category || 'Google Maps'
+    }));
+    return this.http.post<any>(`${this.apiUrl}/google-maps/import`, { places: payloadPlaces }).pipe(
+      tap((res) => {
+        const savedLeads = Array.isArray(res?.leads) ? res.leads : [];
+        if (savedLeads.length > 0) {
+          savedLeads.forEach((l: any) => {
+            this.currentLeads.unshift({
+              id: l.id,
+              name: l.name,
+              phone: l.phone || '',
+              email: l.email || '',
+              company_name: l.company_name || l.name,
+              category: l.category || 'Business & Commercial',
+              city: l.city || '',
+              source: l.source || 'Google Maps',
+              sources: Array.isArray(l.sources) ? l.sources : ['Google Maps'],
+              score: l.score || 'Warm',
+              score_value: l.score_value !== undefined ? parseInt(l.score_value, 10) : 55,
+              status: l.status || 'New',
+              website: l.website || '',
+              google_rating: parseFloat(l.google_rating) || 0,
+              review_count: parseInt(l.review_count, 10) || 0,
+              budget_value: parseFloat(l.budget_value) || 0,
+              next_followup_at: 'Not scheduled',
+              created_at: new Date().toISOString().split('T')[0]
+            });
           });
-        });
+        }
       }),
-      map(res => ({ count: res.imported_count || places.length })),
-      catchError(() => {
-        places.forEach(p => {
-          this.currentLeads.unshift({
-            id: 'g_' + Math.random().toString(36).substring(7),
-            name: p.name,
-            phone: p.phone,
-            email: '',
-            company_name: p.name,
-            category: p.category || 'Business & Commercial',
-            source: 'Google Maps',
-            score: 'Warm',
-            status: 'New',
-            budget_value: 500000,
-            next_followup_at: 'Tomorrow, 11:00 AM',
-            created_at: new Date().toISOString().split('T')[0]
-          });
-        });
-        return of({ count: places.length });
-      })
+      map(res => ({
+        count: res?.imported_count ?? places.length,
+        leads: res?.leads || [],
+        message: res?.message
+      }))
     );
   }
 

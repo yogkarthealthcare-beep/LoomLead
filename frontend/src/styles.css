@@ -18,27 +18,27 @@
 }
 
 html {
-  font-size: 13px; /* Compact base scale so everything fits comfortably */
+  font-size: 15px; /* ~15% larger base typography scale for comfortable readability */
 }
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: #1e293b;
   background-color: #f8fafc;
-  font-size: 0.8125rem;
-  line-height: 1.4;
+  font-size: 0.875rem;
+  line-height: 1.5;
   overflow-x: hidden;
 }
 
-/* Slim & Compact Sidebar */
+/* Slim & Readable Sidebar */
 .crm-sidebar {
-  width: 220px;
-  min-width: 220px;
-  max-width: 220px;
+  width: 238px;
+  min-width: 238px;
+  max-width: 238px;
   min-height: 100vh;
   background: var(--sidebar-bg);
   color: #94a3b8;
-  padding: 10px 8px !important;
+  padding: 12px 10px !important;
   transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   z-index: 1050;
 }
@@ -187,38 +187,57 @@ thead .sticky-action-col {
   font-weight: 700;
 }
 
-/* Slim Top Navbar */
+/* Slim Top Navbar - Sticky & Glassy */
 .crm-navbar {
-  height: 48px;
-  background: #ffffff;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  min-height: 54px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid #e2e8f0;
-  padding: 0 16px !important;
+  padding: 6px 16px !important;
+}
+
+/* Visible Keyboard Focus Rings (Accessibility) */
+:focus-visible {
+  outline: 2px solid #2563eb !important;
+  outline-offset: 2px;
+}
+
+.ll-sticky-toolbar {
+  position: sticky;
+  top: 54px;
+  z-index: 1010;
+  background: rgba(248, 250, 252, 0.92);
+  backdrop-filter: blur(8px);
 }
 
 /* Compact Card & Tables */
 .card {
-  border-radius: 8px !important;
+  border-radius: 10px !important;
   border: 1px solid #e2e8f0 !important;
   box-shadow: var(--card-shadow) !important;
 }
 
 .table {
-  font-size: 0.78rem;
+  font-size: 0.82rem;
 }
 
 .table th {
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  padding: 7px 10px !important;
+  padding: 9px 11px !important;
   background-color: #f8fafc;
-  color: #64748b;
+  color: #475569;
   border-bottom: 1px solid #e2e8f0;
   white-space: nowrap;
 }
 
 .table td {
-  padding: 6px 10px !important;
+  padding: 8px 11px !important;
   vertical-align: middle;
   border-bottom: 1px solid #f1f5f9;
 }
@@ -227,12 +246,12 @@ thead .sticky-action-col {
   background-color: #f8fafc;
 }
 
-/* Compact Forms & Inputs */
+/* Readable Forms & Inputs */
 .form-control, .form-select {
-  font-size: 0.78rem;
-  padding: 4px 8px;
-  height: 31px;
-  border-radius: 6px;
+  font-size: 0.82rem;
+  padding: 6px 10px;
+  min-height: 36px;
+  border-radius: 7px;
   border-color: #cbd5e1;
 }
 
@@ -242,32 +261,34 @@ thead .sticky-action-col {
 }
 
 .input-group-text {
-  padding: 4px 8px;
-  font-size: 0.75rem;
+  padding: 5px 10px;
+  font-size: 0.8rem;
 }
 
-/* Compact Buttons */
+/* Accessible & Well-Proportioned Buttons */
 .btn-sm {
-  font-size: 0.75rem;
-  padding: 3px 9px;
-  height: 29px;
-  border-radius: 5px;
+  font-size: 0.78rem;
+  padding: 5px 12px;
+  min-height: 32px;
+  height: auto;
+  border-radius: 6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  font-weight: 500;
+  gap: 5px;
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 .btn-action-icon {
-  width: 25px;
-  height: 25px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.72rem;
-  border-radius: 4px;
+  font-size: 0.8rem;
+  border-radius: 6px;
 }
 
 /* Compact KPI Card */
@@ -511,45 +532,158 @@ thead .sticky-action-col {
   font-size: 0.82rem;
 }
 
-/* Vibrant Button Glows */
+/* Vibrant Button Color System — Guarantees White Text on Solid/Green/Gradient Buttons (even when disabled) */
+.btn-primary {
+  --bs-btn-color: #ffffff;
+  --bs-btn-bg: #2563eb;
+  --bs-btn-border-color: #2563eb;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: #1d4ed8;
+  --bs-btn-hover-border-color: #1d4ed8;
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: #1e40af;
+  --bs-btn-disabled-color: #ffffff;
+  --bs-btn-disabled-bg: #60a5fa;
+  --bs-btn-disabled-border-color: #60a5fa;
+}
+
+.btn-success {
+  --bs-btn-color: #ffffff;
+  --bs-btn-bg: #059669;
+  --bs-btn-border-color: #059669;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: #047857;
+  --bs-btn-hover-border-color: #047857;
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: #065f46;
+  --bs-btn-disabled-color: #ffffff;
+  --bs-btn-disabled-bg: #34d399;
+  --bs-btn-disabled-border-color: #34d399;
+  color: #ffffff !important;
+}
+
+.btn-outline-success {
+  --bs-btn-color: #047857;
+  --bs-btn-border-color: #10b981;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: #059669;
+  --bs-btn-hover-border-color: #059669;
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: #047857;
+  --bs-btn-active-border-color: #047857;
+  --bs-btn-disabled-color: #6ee7b7;
+  --bs-btn-disabled-border-color: #6ee7b7;
+}
+
+.btn-info {
+  --bs-btn-color: #ffffff;
+  --bs-btn-bg: #0284c7;
+  --bs-btn-border-color: #0284c7;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: #0369a1;
+  --bs-btn-hover-border-color: #0369a1;
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: #075985;
+  --bs-btn-disabled-color: #ffffff;
+  color: #ffffff !important;
+}
+
 .btn-gradient-primary {
+  --bs-btn-color: #ffffff;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-disabled-color: #ffffff;
   background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
-  color: white;
+  color: #ffffff !important;
   border: none;
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
   transition: all 0.2s ease;
 }
 
-.btn-gradient-primary:hover {
+.btn-gradient-primary:hover:not(:disabled) {
   background: linear-gradient(135deg, #1d4ed8 0%, #4338ca 100%);
-  color: white;
+  color: #ffffff !important;
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
 }
 
-.btn-gradient-emerald {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  color: white;
+.btn-gradient-primary:disabled,
+.btn-gradient-primary.disabled {
+  color: #ffffff !important;
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+.btn-gradient-indigo {
+  --bs-btn-color: #ffffff;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-disabled-color: #ffffff;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  color: #ffffff !important;
   border: none;
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
   transition: all 0.2s ease;
 }
 
-.btn-gradient-emerald:hover {
-  background: linear-gradient(135deg, #059669 0%, #047857 100%);
-  color: white;
+.btn-gradient-indigo:hover:not(:disabled) {
+  background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
+  color: #ffffff !important;
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+}
+
+.btn-gradient-indigo:disabled,
+.btn-gradient-indigo.disabled {
+  color: #ffffff !important;
+  opacity: 0.62;
+}
+
+.btn-gradient-emerald {
+  --bs-btn-color: #ffffff;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-disabled-color: #ffffff;
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  color: #ffffff !important;
+  border: none;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+  transition: all 0.2s ease;
+}
+
+.btn-gradient-emerald:hover:not(:disabled) {
+  background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+  color: #ffffff !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.38);
+}
+
+.btn-gradient-emerald:disabled,
+.btn-gradient-emerald.disabled {
+  color: #ffffff !important;
+  opacity: 0.58;
+  cursor: not-allowed;
 }
 
 .btn-whatsapp-color {
-  background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
-  color: white;
+  --bs-btn-color: #ffffff;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-disabled-color: #ffffff;
+  background: linear-gradient(135deg, #16a34a 0%, #0d9488 100%);
+  color: #ffffff !important;
   border: none;
+  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.25);
 }
-.btn-whatsapp-color:hover {
-  background: linear-gradient(135deg, #1ebe5d 0%, #0e7368 100%);
-  color: white;
+
+.btn-whatsapp-color:hover:not(:disabled) {
+  background: linear-gradient(135deg, #15803d 0%, #0f766e 100%);
+  color: #ffffff !important;
+}
+
+.btn-whatsapp-color:disabled,
+.btn-whatsapp-color.disabled {
+  color: #ffffff !important;
+  opacity: 0.6;
 }
 
 /* Mobile Lead Card View */
@@ -587,4 +721,376 @@ thead .sticky-action-col {
   border-radius: 50%;
   background-color: #10b981;
   animation: pulse-subtle 1.8s infinite;
+}
+
+/* ======================================================================== */
+/* 10 GPU-COMPOSITED MOTION & MICRO-INTERACTION PATTERNS (60fps)            */
+/* ======================================================================== */
+
+/* 1. Search Expand */
+.ll-search-expand {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1030;
+}
+
+.ll-search-input-shell {
+  transition: box-shadow 200ms ease, border-color 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ll-search-expand.expanded .ll-search-input-shell {
+  border-color: #4f46e5 !important;
+  box-shadow: 0 8px 24px -6px rgba(79, 70, 229, 0.22);
+  transform: translate3d(0, -1px, 0);
+}
+
+@keyframes llDrawerOpen {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.ll-search-drawer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 1045;
+  transform-origin: top center;
+  animation: llDrawerOpen 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* 2. Skeleton Handoff */
+.ll-skel-bar,
+.ll-skel-circle {
+  position: relative;
+  overflow: hidden;
+  background-color: #e2e8f0;
+  border-radius: 6px;
+}
+
+.ll-skel-circle {
+  border-radius: 50%;
+}
+
+.ll-skel-bar::after,
+.ll-skel-circle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translate3d(-100%, 0, 0);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  animation: llShimmer 1.3s infinite;
+  will-change: transform;
+}
+
+@keyframes llShimmer {
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes llContentHandoff {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ll-handoff-enter {
+  animation: llContentHandoff 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* 3. Tab Pill Glide */
+.ll-tab-glide-container {
+  position: relative;
+  isolation: isolate;
+}
+
+.ll-tab-glide-container .nav-link,
+.ll-tab-glide-container > button {
+  position: relative;
+  z-index: 1;
+  transition: color 180ms ease;
+}
+
+.ll-tab-glide-container .nav-link.active {
+  background-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.ll-tab-glide-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+  pointer-events: none;
+  will-change: transform, width, opacity;
+}
+
+/* 4. Toggle Squash */
+@keyframes llSquashSpring {
+  0% { transform: scale3d(1, 1, 1); }
+  30% { transform: scale3d(1.16, 0.84, 1); }
+  62% { transform: scale3d(0.93, 1.08, 1); }
+  85% { transform: scale3d(1.03, 0.98, 1); }
+  100% { transform: scale3d(1, 1, 1); }
+}
+
+.ll-squash-anim {
+  animation: llSquashSpring 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+}
+
+/* 5. Origin-Aware Menu */
+@keyframes llOriginMenuIn {
+  from {
+    opacity: 0;
+    transform: scale3d(0.9, 0.9, 1);
+  }
+  to {
+    opacity: 1;
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+.ll-origin-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: 1060;
+  animation: llOriginMenuIn 170ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.ll-origin-right {
+  right: 0;
+  transform-origin: top right;
+}
+
+.ll-origin-left {
+  left: 0;
+  transform-origin: top left;
+}
+
+.ll-caret {
+  display: inline-block;
+  transition: transform 180ms ease;
+}
+
+.ll-caret.rotated {
+  transform: rotate(180deg);
+}
+
+.ll-origin-dropdown .dropdown-item {
+  border-radius: 6px;
+  font-size: 0.8rem;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.ll-origin-dropdown .dropdown-item:hover,
+.ll-origin-dropdown .dropdown-item:focus-visible {
+  background-color: #f1f5f9;
+}
+
+/* 7. Button to Progress */
+.ll-progress-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 180ms ease, background-color 200ms ease, opacity 160ms ease;
+}
+
+.ll-pb-content {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.ll-pb-shimmer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  transform: translate3d(-100%, 0, 0);
+  animation: llShimmer 1s infinite;
+  will-change: transform;
+}
+
+.ll-pb-success {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+  color: #ffffff !important;
+  border-color: #059669 !important;
+}
+
+.ll-pb-error {
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+  color: #ffffff !important;
+  border-color: #dc2626 !important;
+}
+
+@keyframes llPopIn {
+  0% { opacity: 0; transform: scale3d(0.6, 0.6, 1); }
+  70% { opacity: 1; transform: scale3d(1.12, 1.12, 1); }
+  100% { opacity: 1; transform: scale3d(1, 1, 1); }
+}
+
+.ll-pb-pop {
+  animation: llPopIn 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 9. Hold to Confirm */
+.ll-hold-btn {
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 140ms ease;
+}
+
+.ll-hold-btn.holding {
+  transform: scale3d(0.97, 0.97, 1);
+}
+
+.ll-hold-fill {
+  position: absolute;
+  inset: 0;
+  background: rgba(220, 38, 38, 0.22);
+  transform-origin: left center;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.btn-danger .ll-hold-fill,
+.btn-outline-danger.holding .ll-hold-fill {
+  background: rgba(220, 38, 38, 0.28);
+}
+
+/* 10. Liquid Heart */
+.ll-heart-btn {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+
+.ll-heart-btn:hover {
+  border-color: #fda4af;
+  color: #e11d48;
+  background: #fff1f2;
+}
+
+.ll-heart-btn.active {
+  border-color: #f43f5e;
+  color: #e11d48;
+  background: #fff1f2;
+}
+
+.ll-heart-icon {
+  position: relative;
+  z-index: 2;
+  font-size: 0.85rem;
+  will-change: transform;
+}
+
+.ll-heart-btn.bursting .ll-heart-icon {
+  animation: llHeartSpring 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes llHeartSpring {
+  0% { transform: scale3d(0.7, 0.7, 1); }
+  45% { transform: scale3d(1.38, 1.38, 1); }
+  75% { transform: scale3d(0.92, 0.92, 1); }
+  100% { transform: scale3d(1, 1, 1); }
+}
+
+.ll-heart-ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid #fb7185;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ll-heart-btn.bursting .ll-heart-ring {
+  animation: llRingBurst 460ms ease-out forwards;
+}
+
+@keyframes llRingBurst {
+  0% { opacity: 0.9; transform: scale3d(0.4, 0.4, 1); }
+  100% { opacity: 0; transform: scale3d(1.45, 1.45, 1); }
+}
+
+.ll-heart-drops {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ll-heart-drops i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: #f43f5e;
+  opacity: 0;
+}
+
+.ll-heart-btn.bursting .ll-heart-drops i:nth-child(1) { animation: llDrop1 480ms ease-out forwards; }
+.ll-heart-btn.bursting .ll-heart-drops i:nth-child(2) { animation: llDrop2 480ms ease-out forwards; background: #fb923c; }
+.ll-heart-btn.bursting .ll-heart-drops i:nth-child(3) { animation: llDrop3 480ms ease-out forwards; }
+.ll-heart-btn.bursting .ll-heart-drops i:nth-child(4) { animation: llDrop4 480ms ease-out forwards; background: #fb923c; }
+.ll-heart-btn.bursting .ll-heart-drops i:nth-child(5) { animation: llDrop5 480ms ease-out forwards; }
+.ll-heart-btn.bursting .ll-heart-drops i:nth-child(6) { animation: llDrop6 480ms ease-out forwards; background: #fb923c; }
+
+@keyframes llDrop1 { 0% { opacity: 1; transform: translate3d(0,0,0) scale(1); } 100% { opacity: 0; transform: translate3d(0, -18px, 0) scale(0.3); } }
+@keyframes llDrop2 { 0% { opacity: 1; transform: translate3d(0,0,0) scale(1); } 100% { opacity: 0; transform: translate3d(16px, -9px, 0) scale(0.3); } }
+@keyframes llDrop3 { 0% { opacity: 1; transform: translate3d(0,0,0) scale(1); } 100% { opacity: 0; transform: translate3d(16px, 9px, 0) scale(0.3); } }
+@keyframes llDrop4 { 0% { opacity: 1; transform: translate3d(0,0,0) scale(1); } 100% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.3); } }
+@keyframes llDrop5 { 0% { opacity: 1; transform: translate3d(0,0,0) scale(1); } 100% { opacity: 0; transform: translate3d(-16px, 9px, 0) scale(0.3); } }
+@keyframes llDrop6 { 0% { opacity: 1; transform: translate3d(0,0,0) scale(1); } 100% { opacity: 0; transform: translate3d(-16px, -9px, 0) scale(0.3); } }
+
+/* Accessibility: Reduced Motion Fallbacks */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .ll-skel-bar::after,
+  .ll-skel-circle::after,
+  .ll-pb-shimmer {
+    display: none !important;
+  }
 }

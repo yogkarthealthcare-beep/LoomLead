@@ -3,16 +3,33 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { CrmService, TaskItem, Lead } from '../../services/crm.service';
 import { ExtensionGuideService } from '../../services/extension-guide.service';
+import {
+  MagneticDirective,
+  SkeletonLoaderComponent,
+  TabGlideDirective,
+  ToggleSquashDirective,
+  VelocityTiltDirective
+} from '../../shared/motion';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [
+    CommonModule,
+    RouterModule,
+    MagneticDirective,
+    SkeletonLoaderComponent,
+    TabGlideDirective,
+    ToggleSquashDirective,
+    VelocityTiltDirective
+  ],
   templateUrl: './dashboard.component.html'
 })
 export class DashboardComponent implements OnInit, AfterViewInit {
   tasksToday: TaskItem[] = [];
   selectedPeriod: string = 'Last 30 Days';
+  isLoadingDashboard: boolean = true;
+  dashboardError: string = '';
 
   totalLeads: number = 0;
   callsToday: number = 0;
@@ -37,15 +54,29 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    this.crmService.getLeads().subscribe(leads => {
-      this.leadsList = leads;
-      this.totalLeads = leads.length;
-      const won = leads.filter(l => l.status === 'Won');
-      this.wonDeals = won.length;
-      this.wonRevenue = won.reduce((sum, l) => sum + (l.budget_value || 0), 0);
-      this.pipelineRevenue = leads.filter(l => l.status !== 'Won' && l.status !== 'Lost').reduce((sum, l) => sum + (l.budget_value || 0), 0);
-      this.conversionRate = this.totalLeads > 0 ? Math.round((this.wonDeals / this.totalLeads) * 100) : 0;
-      this.initCharts();
+    this.loadDashboardData();
+  }
+
+  loadDashboardData(): void {
+    this.isLoadingDashboard = true;
+    this.dashboardError = '';
+
+    this.crmService.getLeads().subscribe({
+      next: (leads) => {
+        this.leadsList = leads;
+        this.totalLeads = leads.length;
+        const won = leads.filter(l => l.status === 'Won');
+        this.wonDeals = won.length;
+        this.wonRevenue = won.reduce((sum, l) => sum + (l.budget_value || 0), 0);
+        this.pipelineRevenue = leads.filter(l => l.status !== 'Won' && l.status !== 'Lost').reduce((sum, l) => sum + (l.budget_value || 0), 0);
+        this.conversionRate = this.totalLeads > 0 ? Math.round((this.wonDeals / this.totalLeads) * 100) : 0;
+        this.isLoadingDashboard = false;
+        setTimeout(() => this.initCharts(), 40);
+      },
+      error: () => {
+        this.isLoadingDashboard = false;
+        this.dashboardError = 'Unable to load dashboard metrics. Please try refreshing.';
+      }
     });
 
     this.crmService.getTasks().subscribe(tasks => {

@@ -16,10 +16,10 @@
     </div>
 
     <div class="d-flex align-items-center gap-2 flex-wrap">
-      <a routerLink="/google-maps-leads" class="btn btn-gradient-primary btn-sm rounded-pill px-3 shadow-sm" style="font-size: 0.76rem;">
+      <a routerLink="/google-maps-leads" [llMagnetic]="5" class="btn btn-gradient-primary btn-sm rounded-pill px-3 shadow-sm">
         <i class="bi bi-geo-alt-fill me-1"></i> Pick Numbers from Google Maps
       </a>
-      <a routerLink="/leads" class="btn btn-outline-primary btn-sm rounded-pill px-3" style="font-size: 0.76rem;">
+      <a routerLink="/leads" class="btn btn-outline-primary btn-sm rounded-pill px-3">
         <i class="bi bi-people-fill me-1"></i> Pick from CRM Leads
       </a>
     </div>
@@ -31,20 +31,20 @@
     <button type="button" class="btn-close py-2" (click)="toastMessage = ''"></button>
   </div>
 
-  <!-- Navigation Tabs -->
-  <ul class="nav nav-pills mb-3 gap-2">
+  <!-- Navigation Tabs with Tab Pill Glide -->
+  <ul class="nav nav-pills mb-3 gap-1 bg-white p-1 rounded-pill border d-inline-flex shadow-xs" llTabGlide role="tablist">
     <li class="nav-item">
-      <button class="nav-link py-1 px-3 rounded-pill fw-semibold" [class.active]="activeTab === 'communities'" (click)="activeTab = 'communities'" style="font-size: 0.78rem;">
+      <button type="button" role="tab" [attr.aria-selected]="activeTab === 'communities'" class="nav-link py-1 px-3 rounded-pill fw-semibold" [class.active]="activeTab === 'communities'" (click)="activeTab = 'communities'">
         <i class="bi bi-collection-fill me-1"></i> WhatsApp Communities ({{ communities.length }})
       </button>
     </li>
     <li class="nav-item">
-      <button class="nav-link py-1 px-3 rounded-pill fw-semibold" [class.active]="activeTab === 'builder'" (click)="activeTab = 'builder'" style="font-size: 0.78rem;">
+      <button type="button" role="tab" [attr.aria-selected]="activeTab === 'builder'" class="nav-link py-1 px-3 rounded-pill fw-semibold" [class.active]="activeTab === 'builder'" (click)="activeTab = 'builder'">
         <i class="bi bi-robot me-1"></i> Chatbot & Website Flow Designer ({{ templates.length }})
       </button>
     </li>
     <li class="nav-item">
-      <button class="nav-link py-1 px-3 rounded-pill fw-semibold" [class.active]="activeTab === 'logs'" (click)="activeTab = 'logs'; loadAll()" style="font-size: 0.78rem;">
+      <button type="button" role="tab" [attr.aria-selected]="activeTab === 'logs'" class="nav-link py-1 px-3 rounded-pill fw-semibold" [class.active]="activeTab === 'logs'" (click)="activeTab = 'logs'; loadAll()">
         <i class="bi bi-clock-history me-1"></i> Outreach Logs ({{ logs.length }})
       </button>
     </li>
@@ -105,9 +105,15 @@
                 {{ comm.member_count || 0 }} members
               </div>
             </div>
-            <button type="button" class="btn btn-sm btn-link text-danger p-1" (click)="deleteCommunity(comm, $event)" title="Delete Community">
-              <i class="bi bi-trash"></i>
-            </button>
+            <app-hold-confirm-button
+              idleLabel=""
+              holdLabel=""
+              iconClass="bi bi-trash"
+              btnClass="btn btn-sm btn-link text-danger p-1"
+              ariaLabel="Hold to delete community"
+              title="Hold to Delete Community"
+              (confirmed)="deleteCommunity(comm)">
+            </app-hold-confirm-button>
           </button>
         </div>
       </div>
@@ -130,7 +136,8 @@
           <button
             *ngIf="selectedCommunity"
             type="button"
-            class="btn btn-success btn-sm rounded-pill px-3 fw-bold shadow-sm"
+            [llMagnetic]="5"
+            class="btn btn-gradient-emerald btn-sm rounded-pill px-3 fw-bold shadow-sm"
             [disabled]="communityMembers.length === 0"
             (click)="launchCommunityCampaign()">
             <i class="bi bi-whatsapp me-1"></i> Send Community Message ({{ communityMembers.length }})
@@ -138,10 +145,7 @@
         </div>
 
         <div class="card-body p-0">
-          <div *ngIf="isLoadingMembers" class="text-center py-5">
-            <div class="spinner-border spinner-border-sm text-primary"></div>
-            <div class="small text-muted mt-2">Loading community contacts...</div>
-          </div>
+          <app-skeleton-loader *ngIf="isLoadingMembers" variant="table" [count]="4" ariaLabel="Loading community contacts..."></app-skeleton-loader>
 
           <div *ngIf="!isLoadingMembers && (!selectedCommunity || communityMembers.length === 0)" class="text-center py-5 px-3">
             <div class="rounded-circle bg-success-subtle text-success d-inline-flex align-items-center justify-content-center mb-2" style="width: 48px; height: 48px;">

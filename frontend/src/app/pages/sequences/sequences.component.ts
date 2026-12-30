@@ -11,17 +11,35 @@ import {
   SequenceLogItem,
   Lead
 } from '../../services/crm.service';
+import {
+  HoldConfirmButtonComponent,
+  MagneticDirective,
+  ProgressButtonComponent,
+  ProgressButtonState,
+  SkeletonLoaderComponent,
+  TabGlideDirective
+} from '../../shared/motion';
 
 @Component({
   selector: 'app-sequences',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterModule,
+    HoldConfirmButtonComponent,
+    MagneticDirective,
+    ProgressButtonComponent,
+    SkeletonLoaderComponent,
+    TabGlideDirective
+  ],
   templateUrl: './sequences.component.html'
 })
 export class SequencesComponent implements OnInit {
   sequences: Sequence[] = [];
   selectedSequence: Sequence | null = null;
   isLoading: boolean = false;
+  workerBtnState: ProgressButtonState = 'idle';
   activeTab: 'builder' | 'enrollments' | 'logs' = 'builder';
 
   // Enrollments & Logs for selected sequence
@@ -196,15 +214,13 @@ export class SequencesComponent implements OnInit {
 
   deleteCurrentSequence(): void {
     if (!this.selectedSequence) return;
-    if (confirm(`Are you sure you want to delete sequence "${this.selectedSequence.name}"? All steps and enrollments will be removed.`)) {
-      this.crmService.deleteSequence(this.selectedSequence.id).subscribe({
-        next: () => {
-          this.showToast('Sequence deleted.', 'success');
-          this.selectedSequence = null;
-          this.loadSequences();
-        }
-      });
-    }
+    this.crmService.deleteSequence(this.selectedSequence.id).subscribe({
+      next: () => {
+        this.showToast('Sequence deleted.', 'success');
+        this.selectedSequence = null;
+        this.loadSequences();
+      }
+    });
   }
 
   // Step Management
@@ -350,16 +366,21 @@ export class SequencesComponent implements OnInit {
   // Trigger Worker Run Now
   triggerWorkerNow(): void {
     this.isLoading = true;
+    this.workerBtnState = 'loading';
     this.crmService.triggerSequenceWorker().subscribe({
       next: (res) => {
         this.isLoading = false;
+        this.workerBtnState = 'success';
         const summary = res.summary || {};
         this.showToast(`Worker processed: ${summary.processed || 0} enrollments, ${summary.sent || 0} sent, ${summary.completed || 0} completed.`, 'success');
         if (this.selectedSequence) this.selectSequence(this.selectedSequence);
+        setTimeout(() => (this.workerBtnState = 'idle'), 1800);
       },
       error: () => {
         this.isLoading = false;
+        this.workerBtnState = 'error';
         this.showToast('Worker execution failed.', 'danger');
+        setTimeout(() => (this.workerBtnState = 'idle'), 1800);
       }
     });
   }

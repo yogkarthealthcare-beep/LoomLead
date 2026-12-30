@@ -291,23 +291,29 @@ class GoogleMapsService {
 
     // Check which places are already imported as leads in the tenant's database
     let existingPhones = new Set();
+    let existingNormPhones = new Set();
     let existingCompanies = new Set();
 
     if (tenantId) {
       try {
         const existingLeads = await db.query(
-          `SELECT phone, company_name FROM leads WHERE tenant_id = $1`,
+          `SELECT phone, normalized_phone, company_name FROM leads WHERE tenant_id = $1 AND is_deleted = FALSE`,
           [tenantId]
         );
-        existingPhones = new Set(existingLeads.rows.map((r) => r.phone));
-        existingCompanies = new Set(existingLeads.rows.map((r) => r.company_name?.toLowerCase()));
+        existingPhones = new Set(existingLeads.rows.map((r) => r.phone).filter(Boolean));
+        existingNormPhones = new Set(existingLeads.rows.map((r) => r.normalized_phone).filter(Boolean));
+        existingCompanies = new Set(existingLeads.rows.map((r) => r.company_name?.toLowerCase()).filter(Boolean));
       } catch (dbErr) {
         console.warn('Could not query duplicate leads:', dbErr.message);
       }
     }
 
     const enrichedResults = results.map((place) => {
-      const isDuplicate = existingPhones.has(place.phone) || existingCompanies.has(place.name.toLowerCase());
+      const normPlacePhone = hygieneService.normalizePhone(place.phone || '');
+      const isDuplicate =
+        existingPhones.has(place.phone) ||
+        (normPlacePhone && existingNormPhones.has(normPlacePhone)) ||
+        existingCompanies.has((place.name || '').toLowerCase());
       return {
         ...place,
         is_already_lead: isDuplicate,

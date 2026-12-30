@@ -5,17 +5,17 @@
       <h5 class="fw-bold mb-0" style="font-size: 1.15rem;">Executive Sales Dashboard</h5>
       <span class="text-muted" style="font-size: 0.72rem;">Live Sales CRM Performance • Apex Realty Group</span>
     </div>
-    <div class="d-flex align-items-center gap-1">
-      <!-- Date Range Selector -->
-      <div class="btn-group btn-group-sm shadow-sm">
-        <button class="btn btn-outline-secondary btn-sm" [class.active]="selectedPeriod === 'Today'" (click)="selectedPeriod = 'Today'">Today</button>
-        <button class="btn btn-outline-secondary btn-sm" [class.active]="selectedPeriod === '7 Days'" (click)="selectedPeriod = '7 Days'">7 Days</button>
-        <button class="btn btn-outline-secondary btn-sm" [class.active]="selectedPeriod === 'Last 30 Days'" (click)="selectedPeriod = 'Last 30 Days'">30 Days</button>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <!-- Date Range Selector with Tab Pill Glide -->
+      <div class="nav nav-pills bg-white border rounded-pill p-1 shadow-xs gap-1" llTabGlide role="tablist" aria-label="Dashboard reporting period">
+        <button type="button" role="tab" [attr.aria-selected]="selectedPeriod === 'Today'" class="nav-link py-1 px-3 rounded-pill btn-sm" [class.active]="selectedPeriod === 'Today'" (click)="selectedPeriod = 'Today'">Today</button>
+        <button type="button" role="tab" [attr.aria-selected]="selectedPeriod === '7 Days'" class="nav-link py-1 px-3 rounded-pill btn-sm" [class.active]="selectedPeriod === '7 Days'" (click)="selectedPeriod = '7 Days'">7 Days</button>
+        <button type="button" role="tab" [attr.aria-selected]="selectedPeriod === 'Last 30 Days'" class="nav-link py-1 px-3 rounded-pill btn-sm" [class.active]="selectedPeriod === 'Last 30 Days'" (click)="selectedPeriod = 'Last 30 Days'">30 Days</button>
       </div>
-      <a routerLink="/leads" class="btn btn-primary btn-sm shadow-sm">
+      <a routerLink="/leads" [llMagnetic]="5" class="btn btn-gradient-primary btn-sm rounded-pill px-3 shadow-sm">
         <i class="bi bi-person-plus-fill me-1"></i> + New Lead
       </a>
-      <a routerLink="/google-maps-leads" class="btn btn-dark btn-sm shadow-sm">
+      <a routerLink="/google-maps-leads" [llMagnetic]="5" class="btn btn-dark btn-sm rounded-pill px-3 shadow-sm">
         <i class="bi bi-geo-alt-fill text-danger me-1"></i> Google Maps
       </a>
     </div>
@@ -57,21 +57,30 @@
         </div>
       </div>
       <div class="d-flex align-items-center gap-2 flex-wrap">
-        <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3" style="font-size: 0.74rem;" (click)="openInstallGuideOnly()">
+        <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3" (click)="openInstallGuideOnly()">
           <i class="bi bi-book me-1"></i> 4-Step Guide
         </button>
-        <button type="button" class="btn btn-success btn-sm rounded-pill px-3 fw-bold shadow-sm" style="font-size: 0.76rem;" (click)="downloadWhatsappExtension()">
+        <button type="button" [llMagnetic]="5" class="btn btn-gradient-emerald btn-sm rounded-pill px-3 fw-bold shadow-sm" (click)="downloadWhatsappExtension()">
           <i class="bi bi-download me-1"></i> Download WhatsApp Chrome Extension
         </button>
       </div>
     </div>
   </div>
 
+  <!-- Error State Banner -->
+  <div *ngIf="dashboardError" class="alert alert-danger d-flex align-items-center justify-content-between gap-2 py-2 px-3 mb-3 border-0 shadow-sm" role="alert">
+    <div><i class="bi bi-exclamation-triangle-fill me-2"></i>{{ dashboardError }}</div>
+    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" (click)="loadDashboardData()">Retry</button>
+  </div>
+
+  <!-- Skeleton Handoff for KPI Cards -->
+  <app-skeleton-loader *ngIf="isLoadingDashboard" variant="kpis" [count]="4" ariaLabel="Loading dashboard metrics..." class="d-block mb-3"></app-skeleton-loader>
+
   <!-- 4 Core KPI Cards -->
-  <div class="row g-2 mb-3">
+  <div *ngIf="!isLoadingDashboard" class="row g-2 mb-3 ll-handoff-enter">
     <!-- 1. Total Leads -->
     <div class="col-xl-3 col-md-6">
-      <div class="kpi-card d-flex align-items-center justify-content-between">
+      <div class="kpi-card d-flex align-items-center justify-content-between" llVelocityTilt>
         <div>
           <div class="text-muted fw-semibold text-uppercase" style="font-size: 0.65rem;">Total Leads</div>
           <h4 class="fw-bold my-1 text-dark" style="font-size: 1.35rem;">{{ totalLeads }}</h4>
@@ -85,7 +94,7 @@
 
     <!-- 2. Calls Made Today -->
     <div class="col-xl-3 col-md-6">
-      <div class="kpi-card d-flex align-items-center justify-content-between">
+      <div class="kpi-card d-flex align-items-center justify-content-between" llVelocityTilt>
         <div>
           <div class="text-muted fw-semibold text-uppercase" style="font-size: 0.65rem;">Calls Logged</div>
           <h4 class="fw-bold my-1 text-dark" style="font-size: 1.35rem;">{{ callsToday }}</h4>
@@ -99,7 +108,7 @@
 
     <!-- 3. Won Deals & Conversion Rate -->
     <div class="col-xl-3 col-md-6">
-      <div class="kpi-card d-flex align-items-center justify-content-between">
+      <div class="kpi-card d-flex align-items-center justify-content-between" llVelocityTilt>
         <div>
           <div class="text-muted fw-semibold text-uppercase" style="font-size: 0.65rem;">Won Deals (Conv. {{ conversionRate }}%)</div>
           <h4 class="fw-bold my-1 text-dark" style="font-size: 1.35rem;">{{ wonDeals }}</h4>
@@ -113,7 +122,7 @@
 
     <!-- 4. Pipeline Projected Value -->
     <div class="col-xl-3 col-md-6">
-      <div class="kpi-card d-flex align-items-center justify-content-between">
+      <div class="kpi-card d-flex align-items-center justify-content-between" llVelocityTilt>
         <div>
           <div class="text-muted fw-semibold text-uppercase" style="font-size: 0.65rem;">Pipeline Revenue</div>
           <h4 class="fw-bold my-1 text-dark" style="font-size: 1.35rem;">₹{{ pipelineRevenue | number }}</h4>
@@ -190,7 +199,7 @@
           <div *ngIf="tasksToday.length > 0" class="list-group list-group-flush" style="font-size: 0.78rem;">
             <div *ngFor="let t of tasksToday" class="list-group-item d-flex align-items-center justify-content-between py-2 px-2">
               <div class="d-flex align-items-center gap-2">
-                <input class="form-check-input mt-0" type="checkbox" style="width: 13px; height: 13px;" [checked]="t.status === 'Completed'" (change)="toggleTask(t)">
+                <input class="form-check-input mt-0" llToggleSquash type="checkbox" style="width: 15px; height: 15px;" [checked]="t.status === 'Completed'" (change)="toggleTask(t)" [attr.aria-label]="'Mark ' + t.title + ' complete'">
                 <div>
                   <div class="fw-semibold text-dark" style="font-size: 0.78rem;" [class.text-decoration-line-through]="t.status === 'Completed'">{{ t.title }}</div>
                   <small class="text-muted" style="font-size: 0.68rem;">Due: {{ t.due_date }} • Contact: <span class="fw-medium text-dark">{{ t.lead_name }}</span></small>

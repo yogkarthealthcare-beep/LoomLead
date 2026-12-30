@@ -6,16 +6,42 @@ import { CrmService, GooglePlaceResult } from '../../services/crm.service';
 import { AuthService } from '../../services/auth.service';
 import { WhatsappOutreachService, WhatsappOutreachContact } from '../../services/whatsapp-outreach.service';
 import { ExcelImportService } from '../../services/excel-import.service';
+import {
+  LiquidHeartComponent,
+  ProgressButtonComponent,
+  ProgressButtonState,
+  SearchExpandComponent,
+  SkeletonLoaderComponent,
+  TabGlideDirective,
+  ToggleSquashDirective,
+  VelocityTiltDirective
+} from '../../shared/motion';
 
 @Component({
   selector: 'app-google-maps-leads',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterModule,
+    LiquidHeartComponent,
+    ProgressButtonComponent,
+    SearchExpandComponent,
+    SkeletonLoaderComponent,
+    TabGlideDirective,
+    ToggleSquashDirective,
+    VelocityTiltDirective
+  ],
   templateUrl: './google-maps-leads.component.html'
 })
 export class GoogleMapsLeadsComponent implements OnInit {
   searchQuery: string = '';
   selectedCity: string = '';
+  matchType: 'broad' | 'exact' = 'broad';
+  websiteFilter: 'all' | 'no_website' | 'has_website' | 'starred' = 'all';
+  recentKeywords: string[] = [];
+  starredPlaceIds: Set<string> = new Set();
+
   isLoading: boolean = false;
   results: GooglePlaceResult[] = [];
   filteredResults: GooglePlaceResult[] = [];
@@ -23,6 +49,12 @@ export class GoogleMapsLeadsComponent implements OnInit {
   selectedCategory: string = 'All';
   selectedPlaces: Set<string> = new Set();
   importSuccessMessage: string = '';
+  importErrorMessage: string = '';
+  isImporting: boolean = false;
+  importingPlaceId: string = '';
+
+  searchBtnState: ProgressButtonState = 'idle';
+  saveAllBtnState: ProgressButtonState = 'idle';
 
   trendingKeywords = [
     { label: 'Coaching Institutes', city: 'Kanpur', icon: 'bi-mortarboard-fill', emoji: '🎓', color: '#6366f1' },
@@ -41,10 +73,20 @@ export class GoogleMapsLeadsComponent implements OnInit {
     private waOutreach: WhatsappOutreachService,
     private excelImport: ExcelImportService,
     private route: ActivatedRoute
-  ) {}
+  ) { }
 
   ngOnInit(): void {
+    try {
+      const rec = localStorage.getItem('loomlead_kw_recent');
+      if (rec) this.recentKeywords = JSON.parse(rec);
+      const stars = localStorage.getItem('loomlead_starred_places');
+      if (stars) this.starredPlaceIds = new Set(JSON.parse(stars));
+    } catch { }
+
     this.route.queryParams.subscribe(params => {
+      if (params['match'] === 'exact' || params['match'] === 'broad') {
+        this.matchType = params['match'];
+      }
       if (params['q']) {
         this.searchQuery = params['q'];
         if (params['city']) {
@@ -53,6 +95,36 @@ export class GoogleMapsLeadsComponent implements OnInit {
         this.executeSearch();
       }
     });
+  }
+
+  clearRecentKeywords(): void {
+    this.recentKeywords = [];
+    try {
+      localStorage.removeItem('loomlead_kw_recent');
+    } catch { }
+  }
+
+  isStarred(placeId: string): boolean {
+    return this.starredPlaceIds.has(placeId);
+  }
+
+  toggleStar(place: GooglePlaceResult): void {
+    if (this.starredPlaceIds.has(place.place_id)) {
+      this.starredPlaceIds.delete(place.place_id);
+    } else {
+      this.starredPlaceIds.add(place.place_id);
+    }
+    try {
+      localStorage.setItem('loomlead_starred_places', JSON.stringify(Array.from(this.starredPlaceIds)));
+    } catch { }
+    if (this.websiteFilter === 'starred') {
+      this.applyCategoryFilter();
+    }
+  }
+
+  setWebsiteFilter(filter: 'all' | 'no_website' | 'has_website' | 'starred'): void {
+    this.websiteFilter = filter;
+    this.applyCategoryFilter();
   }
 
   applyTrending(keyword: { label: string; city: string }): void {
@@ -71,23 +143,35 @@ export class GoogleMapsLeadsComponent implements OnInit {
       return;
     }
 
+    this.recentKeywords = [q, ...this.recentKeywords.filter(x => x !== q)].slice(0, 6);
+    try {
+      localStorage.setItem('loomlead_kw_recent', JSON.stringify(this.recentKeywords));
+    } catch { }
+
     this.isLoading = true;
+    this.searchBtnState = 'loading';
     this.importSuccessMessage = '';
+    this.importErrorMessage = '';
     this.selectedPlaces.clear();
     this.selectedCategory = 'All';
 
-    this.crmService.searchGoogleMaps(q, this.selectedCity.trim()).subscribe({
+    const effectiveQuery = this.matchType === 'exact' ? `"${q}"` : q;
+    this.crmService.searchGoogleMaps(effectiveQuery, this.selectedCity.trim()).subscribe({
       next: (data) => {
         this.results = data || [];
         this.extractCategories();
         this.applyCategoryFilter();
         this.isLoading = false;
+        this.searchBtnState = 'success';
+        setTimeout(() => (this.searchBtnState = 'idle'), 1500);
       },
       error: () => {
         this.results = [];
         this.filteredResults = [];
         this.availableCategories = [];
         this.isLoading = false;
+        this.searchBtnState = 'error';
+        setTimeout(() => (this.searchBtnState = 'idle'), 1800);
       }
     });
   }
@@ -103,11 +187,15 @@ export class GoogleMapsLeadsComponent implements OnInit {
   }
 
   applyCategoryFilter(): void {
-    if (this.selectedCategory === 'All') {
-      this.filteredResults = this.results;
-    } else {
-      this.filteredResults = this.results.filter(r => r.category === this.selectedCategory);
-    }
+    this.filteredResults = this.results.filter(r => {
+      const catOk = this.selectedCategory === 'All' || r.category === this.selectedCategory;
+      const webOk =
+        this.websiteFilter === 'all' ||
+        (this.websiteFilter === 'no_website' && !r.website) ||
+        (this.websiteFilter === 'has_website' && !!r.website) ||
+        (this.websiteFilter === 'starred' && this.starredPlaceIds.has(r.place_id));
+      return catOk && webOk;
+    });
   }
 
   toggleSelectAll(event: any): void {
@@ -126,20 +214,66 @@ export class GoogleMapsLeadsComponent implements OnInit {
     }
   }
 
-  importSelected(): void {
+  get freshPlacesCount(): number {
+    return this.filteredResults.filter(r => !r.is_already_lead).length;
+  }
+
+  get selectedFreshCount(): number {
+    return this.filteredResults.filter(r => this.selectedPlaces.has(r.place_id) && !r.is_already_lead).length;
+  }
+
+  private savePlacesToDatabase(toImport: GooglePlaceResult[], singlePlaceId: string = '', isBulkAll: boolean = false): void {
     if (this.authService.isDemo()) {
       this.authService.triggerDemoLock('Lead Ingestion to CRM Pipeline');
       return;
     }
+    if (toImport.length === 0 || this.isImporting) return;
 
-    const toImport = this.filteredResults.filter(r => this.selectedPlaces.has(r.place_id) && !r.is_already_lead);
-    if (toImport.length === 0) return;
+    this.isImporting = true;
+    this.importingPlaceId = singlePlaceId;
+    if (isBulkAll) this.saveAllBtnState = 'loading';
+    this.importErrorMessage = '';
+    this.importSuccessMessage = '';
 
-    this.crmService.importGoogleMapsPlaces(toImport).subscribe(res => {
-      this.importSuccessMessage = `Successfully imported ${res.count} fresh business leads into your CRM pipeline!`;
-      toImport.forEach(r => r.is_already_lead = true);
-      this.selectedPlaces.clear();
+    this.crmService.importGoogleMapsPlaces(toImport, this.searchQuery.trim()).subscribe({
+      next: (res) => {
+        this.isImporting = false;
+        this.importingPlaceId = '';
+        if (isBulkAll) {
+          this.saveAllBtnState = 'success';
+          setTimeout(() => (this.saveAllBtnState = 'idle'), 1800);
+        }
+        toImport.forEach(r => {
+          r.is_already_lead = true;
+          this.selectedPlaces.delete(r.place_id);
+        });
+        this.importSuccessMessage = `Saved ${res.count} Google Maps lead(s) into your PostgreSQL CRM Database (tagged as Source: Google Maps).`;
+      },
+      error: (err) => {
+        this.isImporting = false;
+        this.importingPlaceId = '';
+        if (isBulkAll) {
+          this.saveAllBtnState = 'error';
+          setTimeout(() => (this.saveAllBtnState = 'idle'), 1800);
+        }
+        this.importErrorMessage = err?.error?.message || 'Failed to save Google Maps leads to database. Please check your connection or sign in again.';
+      }
     });
+  }
+
+  importSelected(): void {
+    const toImport = this.filteredResults.filter(r => this.selectedPlaces.has(r.place_id) && !r.is_already_lead);
+    this.savePlacesToDatabase(toImport);
+  }
+
+  importAllFresh(): void {
+    const toImport = this.filteredResults.filter(r => !r.is_already_lead);
+    this.savePlacesToDatabase(toImport, '', true);
+  }
+
+  importSingle(place: GooglePlaceResult): void {
+    if (place.is_already_lead) return;
+    this.savePlacesToDatabase([place], place.place_id);
   }
 
   private mapPlacesToOutreachContacts(places: GooglePlaceResult[]): WhatsappOutreachContact[] {

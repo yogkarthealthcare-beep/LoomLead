@@ -134,10 +134,10 @@
           <span>Aap LoomLead Interactive Demo dekh rahe hain (Read-Only). Lead extraction, saving aur sequences locked hain.</span>
         </div>
         <div class="d-flex align-items-center gap-2">
-          <a routerLink="/pricing" class="btn btn-warning btn-sm text-dark fw-bold rounded-pill shadow-xs" style="height: 25px; font-size: 0.72rem; padding: 2px 10px;">
+          <a routerLink="/pricing" class="btn btn-warning btn-sm text-dark fw-bold rounded-pill shadow-xs">
             <i class="bi bi-rocket-takeoff-fill me-1"></i> Buy LoomLead Pro
           </a>
-          <button class="btn btn-light btn-sm rounded-pill shadow-xs" (click)="logout()" style="height: 25px; font-size: 0.72rem; padding: 2px 10px;">
+          <button class="btn btn-light btn-sm rounded-pill shadow-xs" (click)="logout()">
             Sign In / Register
           </button>
         </div>
@@ -159,17 +159,50 @@
                 style="color: #f97316;">Lead</span></span>
           </a>
 
-          <!-- Global Search Bar with direct Google Maps Leads Finder -->
-          <div class="input-group d-none d-sm-flex" style="max-width: 320px;">
-            <span class="input-group-text bg-light border-0 py-1"><i class="bi bi-search text-muted"
-                style="font-size: 0.75rem;"></i></span>
-            <input type="text" class="form-control bg-light border-0" style="height: 29px; font-size: 0.75rem;"
-              placeholder="Search Google Maps leads, niche, city..." [(ngModel)]="globalSearchText"
-              (keyup.enter)="onGlobalSearch()">
-            <button class="btn btn-primary btn-sm py-0 px-2" type="button" (click)="onGlobalSearch()"
-              title="Find Leads on Google Maps">
-              <i class="bi bi-radar" style="font-size: 0.72rem;"></i>
-            </button>
+          <!-- Global Expandable Search Bar with direct Google Maps Leads Finder -->
+          <div class="d-none d-sm-block flex-grow-1 me-2" style="max-width: 390px;">
+            <app-search-expand
+              [(query)]="globalSearchText"
+              placeholder="Search niche, keyword, or city..."
+              ariaLabel="Global Keyword Finder search"
+              hintBadge="Maps"
+              [recentQueries]="recentGlobalSearches"
+              (submitted)="onGlobalSearch($event)"
+              (recentSelected)="onGlobalSearch($event)"
+              (clearRecents)="clearRecentGlobalSearches()">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <span class="fw-bold text-muted text-uppercase" style="font-size: 0.68rem;">Match Mode</span>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Search match type">
+                  <button type="button" class="btn py-0 px-2" style="min-height: 25px;"
+                    [class.btn-primary]="globalMatchType === 'broad'"
+                    [class.btn-outline-secondary]="globalMatchType !== 'broad'"
+                    (click)="globalMatchType = 'broad'">Broad</button>
+                  <button type="button" class="btn py-0 px-2" style="min-height: 25px;"
+                    [class.btn-primary]="globalMatchType === 'exact'"
+                    [class.btn-outline-secondary]="globalMatchType !== 'exact'"
+                    (click)="globalMatchType = 'exact'">Exact</button>
+                </div>
+              </div>
+              <div>
+                <div class="fw-bold text-muted text-uppercase mb-1" style="font-size: 0.68rem;">Quick Target City</div>
+                <div class="d-flex flex-wrap gap-1">
+                  <button *ngFor="let c of ['', 'Mumbai', 'Delhi', 'Bangalore', 'Kanpur', 'Pune']"
+                    type="button"
+                    class="btn btn-sm rounded-pill py-0 px-2"
+                    style="min-height: 25px; font-size: 0.72rem;"
+                    [class.btn-primary]="globalQuickCity === c"
+                    [class.btn-outline-secondary]="globalQuickCity !== c"
+                    (click)="globalQuickCity = c">
+                    {{ c || 'Any City' }}
+                  </button>
+                </div>
+              </div>
+              <div class="mt-2 pt-2 border-top d-flex justify-content-end">
+                <button type="button" class="btn btn-gradient-primary btn-sm rounded-pill px-3" (click)="onGlobalSearch()">
+                  <i class="bi bi-radar me-1"></i> Find Keywords
+                </button>
+              </div>
+            </app-search-expand>
           </div>
 
           <!-- Right Side Nav Utilities -->
@@ -190,8 +223,8 @@
             </button>
 
             <!-- Quick AI Assistant Button in Navbar -->
-            <button class="btn btn-gradient-primary btn-sm rounded-pill shadow-sm d-inline-flex align-items-center gap-1"
-              (click)="toggleAiChat()" style="font-size: 0.72rem; padding: 2px 8px; height: 26px;" title="AI Copilot Assistant">
+            <button [llMagnetic]="4" class="btn btn-gradient-primary btn-sm rounded-pill shadow-sm d-inline-flex align-items-center gap-1"
+              (click)="toggleAiChat()" title="AI Copilot Assistant" aria-label="Toggle AI Copilot Assistant">
               <img src="assets/logo-icon.png" alt="AI" style="width: 14px; height: 14px; object-fit: contain; background: white; border-radius: 3px; padding: 1px;">
               <span class="d-none d-sm-inline">AI Copilot</span>
             </button>
@@ -214,7 +247,7 @@
   <!-- ======================================================== -->
   <!-- SLEEK FLOATING AI AGENT COPILOT CHAT DRAWER             -->
   <!-- ======================================================== -->
-  <div class="ai-copilot-pill" *ngIf="!isAiChatOpen" (click)="toggleAiChat()">
+  <div class="ai-copilot-pill" llVelocityTilt *ngIf="!isAiChatOpen" (click)="toggleAiChat()" role="button" tabindex="0" (keydown.enter)="toggleAiChat()" aria-label="Open AI Copilot">
     <img src="assets/logo-icon.png" alt="AI"
       style="width: 16px; height: 16px; object-fit: contain; background: white; border-radius: 4px; padding: 1px;">
     <span>AI Copilot</span>

@@ -30,7 +30,7 @@
   <!-- KPI Metrics Cards -->
   <div class="row g-2 mb-3">
     <div class="col-md-3 col-6">
-      <div class="card border-0 shadow-sm p-3">
+      <div class="card border-0 shadow-sm p-3" llVelocityTilt>
         <div class="d-flex align-items-center justify-content-between">
           <div>
             <div class="text-muted small fw-semibold" style="font-size: 0.72rem;">TOTAL SUPPRESSED</div>
@@ -150,11 +150,10 @@
             </td>
           </tr>
 
-          <!-- Loading State -->
+          <!-- Loading Skeleton Handoff -->
           <tr *ngIf="isLoading">
-            <td colspan="6" class="text-center py-4 text-muted">
-              <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
-              <span>Loading suppression records...</span>
+            <td colspan="6" class="p-0">
+              <app-skeleton-loader variant="table" [count]="4" ariaLabel="Loading suppression records..."></app-skeleton-loader>
             </td>
           </tr>
 
@@ -183,9 +182,15 @@
               </small>
             </td>
             <td class="text-end">
-              <button class="btn btn-outline-danger btn-sm py-0 px-2" (click)="deleteEntry(item)" title="Unblock / Remove from DND">
-                <i class="bi bi-trash-fill" style="font-size: 0.75rem;"></i> Remove
-              </button>
+              <app-hold-confirm-button
+                idleLabel="Remove"
+                holdLabel="Hold..."
+                confirmedLabel="Removed!"
+                iconClass="bi bi-trash-fill"
+                btnClass="btn btn-outline-danger btn-sm rounded-pill px-2"
+                title="Hold to unblock / remove from DND"
+                (confirmed)="deleteEntry(item)">
+              </app-hold-confirm-button>
             </td>
           </tr>
         </tbody>

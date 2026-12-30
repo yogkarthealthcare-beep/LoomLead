@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { CrmService, SuppressionEntry } from '../../services/crm.service';
+import { HoldConfirmButtonComponent, SkeletonLoaderComponent, VelocityTiltDirective } from '../../shared/motion';
 
 @Component({
   selector: 'app-suppression',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, HoldConfirmButtonComponent, SkeletonLoaderComponent, VelocityTiltDirective],
   templateUrl: './suppression.component.html'
 })
 export class SuppressionComponent implements OnInit {
@@ -100,21 +101,19 @@ export class SuppressionComponent implements OnInit {
   }
 
   deleteEntry(item: SuppressionEntry): void {
-    if (confirm(`Are you sure you want to remove '${item.value}' from DND? Outbound communications will be re-enabled.`)) {
-      this.crmService.removeSuppression(item.id).subscribe({
-        next: (success) => {
-          if (success) {
-            this.showToast(`'${item.value}' removed from DND suppression list.`, 'success');
-            this.loadSuppressionList();
-          } else {
-            this.showToast('Failed to remove entry from suppression list.', 'danger');
-          }
-        },
-        error: () => {
+    this.crmService.removeSuppression(item.id).subscribe({
+      next: (success) => {
+        if (success) {
+          this.showToast(`'${item.value}' removed from DND suppression list.`, 'success');
+          this.loadSuppressionList();
+        } else {
           this.showToast('Failed to remove entry from suppression list.', 'danger');
         }
-      });
-    }
+      },
+      error: () => {
+        this.showToast('Failed to remove entry from suppression list.', 'danger');
+      }
+    });
   }
 
   showToast(message: string, type: 'success' | 'danger' = 'success'): void {

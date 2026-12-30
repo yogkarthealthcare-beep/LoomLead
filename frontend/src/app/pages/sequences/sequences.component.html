@@ -10,17 +10,25 @@
         Orchestrate multi-step personalized email & WhatsApp drip campaigns with smart reply detection, sender rotation, and suppression compliance.
       </span>
     </div>
-    <div class="d-flex align-items-center gap-2">
-      <!-- Trigger Worker -->
-      <button class="btn btn-outline-primary btn-sm shadow-sm" (click)="triggerWorkerNow()" [disabled]="isLoading" style="font-size: 0.75rem;">
-        <i class="bi bi-play-circle-fill me-1"></i> Trigger Worker (Run Now)
-      </button>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <!-- Trigger Worker Button-to-Progress -->
+      <app-progress-button
+        [state]="workerBtnState"
+        idleLabel="Run Worker"
+        loadingLabel="Running..."
+        successLabel="Processed!"
+        errorLabel="Failed"
+        idleIcon="bi bi-play-circle-fill"
+        btnClass="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm"
+        [disabled]="isLoading"
+        (action)="triggerWorkerNow()">
+      </app-progress-button>
       <!-- Sender Accounts -->
-      <button class="btn btn-outline-secondary btn-sm shadow-sm" (click)="showSendersModal = true" style="font-size: 0.75rem;">
+      <button class="btn btn-outline-secondary btn-sm rounded-pill px-3 shadow-sm" (click)="showSendersModal = true">
         <i class="bi bi-envelope-at-fill me-1"></i> Senders ({{ senders.length }})
       </button>
       <!-- New Sequence -->
-      <button class="btn btn-primary btn-sm shadow-sm" (click)="openCreateSequenceModal()" style="font-size: 0.75rem;">
+      <button [llMagnetic]="5" class="btn btn-gradient-primary btn-sm rounded-pill px-3 shadow-sm" (click)="openCreateSequenceModal()">
         <i class="bi bi-plus-circle-fill me-1"></i> + New Sequence
       </button>
     </div>
@@ -44,7 +52,8 @@
             <i class="bi bi-arrow-clockwise"></i>
           </button>
         </div>
-        <div class="list-group list-group-flush" style="max-height: 600px; overflow-y: auto;">
+        <app-skeleton-loader *ngIf="isLoading && sequences.length === 0" variant="list" [count]="5" ariaLabel="Loading sequences..."></app-skeleton-loader>
+        <div *ngIf="!isLoading || sequences.length > 0" class="list-group list-group-flush ll-handoff-enter" style="max-height: 600px; overflow-y: auto;">
           <div *ngIf="sequences.length === 0 && !isLoading" class="p-4 text-center text-muted small">
             <i class="bi bi-diagram-3 display-6 text-secondary opacity-50 d-block mb-2"></i>
             No sequences yet. Click <strong>+ New Sequence</strong> to create your first outreach flow.
@@ -99,19 +108,25 @@
               <i class="bi bi-speedometer2 me-1"></i> Daily Limit: <strong>{{ selectedSequence.daily_limit }} msgs/day</strong>
             </div>
           </div>
-          <div class="d-flex align-items-center gap-2">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
             <!-- Enroll Leads -->
-            <button class="btn btn-success btn-sm shadow-sm" (click)="openEnrollLeadsModal()" style="font-size: 0.75rem;">
+            <button [llMagnetic]="4" class="btn btn-gradient-emerald btn-sm rounded-pill px-3 shadow-sm" (click)="openEnrollLeadsModal()">
               <i class="bi bi-person-plus-fill me-1"></i> Enroll Leads
             </button>
             <!-- Edit Sequence -->
-            <button class="btn btn-outline-secondary btn-sm" (click)="openEditSequenceModal()" style="font-size: 0.75rem;">
+            <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" (click)="openEditSequenceModal()">
               <i class="bi bi-gear-fill me-1"></i> Settings
             </button>
-            <!-- Delete -->
-            <button class="btn btn-outline-danger btn-sm" (click)="deleteCurrentSequence()" title="Delete Sequence">
-              <i class="bi bi-trash"></i>
-            </button>
+            <!-- Hold to Confirm Delete -->
+            <app-hold-confirm-button
+              idleLabel="Delete"
+              holdLabel="Hold..."
+              confirmedLabel="Deleted!"
+              iconClass="bi bi-trash"
+              btnClass="btn btn-outline-danger btn-sm rounded-pill px-3"
+              title="Hold to delete sequence"
+              (confirmed)="deleteCurrentSequence()">
+            </app-hold-confirm-button>
           </div>
         </div>
 
@@ -150,20 +165,20 @@
         </div>
       </div>
 
-      <!-- Navigation Tabs: Builder / Enrollments / Message Logs -->
-      <ul class="nav nav-pills mb-3 border-bottom pb-2">
+      <!-- Navigation Tabs with Tab Pill Glide: Builder / Enrollments / Message Logs -->
+      <ul class="nav nav-pills mb-3 gap-1 bg-white p-1 rounded-pill border d-inline-flex shadow-xs" llTabGlide role="tablist">
         <li class="nav-item">
-          <button class="nav-link py-1 px-3 me-2" [class.active]="activeTab === 'builder'" (click)="setTab('builder')" style="font-size: 0.8rem;">
+          <button type="button" role="tab" [attr.aria-selected]="activeTab === 'builder'" class="nav-link py-1 px-3 rounded-pill" [class.active]="activeTab === 'builder'" (click)="setTab('builder')">
             <i class="bi bi-diagram-3 me-1"></i> Sequence Builder & Steps ({{ selectedSequence.steps?.length || 0 }})
           </button>
         </li>
         <li class="nav-item">
-          <button class="nav-link py-1 px-3 me-2" [class.active]="activeTab === 'enrollments'" (click)="setTab('enrollments')" style="font-size: 0.8rem;">
+          <button type="button" role="tab" [attr.aria-selected]="activeTab === 'enrollments'" class="nav-link py-1 px-3 rounded-pill" [class.active]="activeTab === 'enrollments'" (click)="setTab('enrollments')">
             <i class="bi bi-people me-1"></i> Active Enrollments ({{ enrollments.length }})
           </button>
         </li>
         <li class="nav-item">
-          <button class="nav-link py-1 px-3" [class.active]="activeTab === 'logs'" (click)="setTab('logs')" style="font-size: 0.8rem;">
+          <button type="button" role="tab" [attr.aria-selected]="activeTab === 'logs'" class="nav-link py-1 px-3 rounded-pill" [class.active]="activeTab === 'logs'" (click)="setTab('logs')">
             <i class="bi bi-journal-text me-1"></i> Message Audit Logs
           </button>
         </li>

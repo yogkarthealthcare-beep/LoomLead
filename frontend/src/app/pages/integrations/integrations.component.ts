@@ -2,11 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CrmService, ApiKeyItem, WebhookSubscriptionItem, WebhookDeliveryItem } from '../../services/crm.service';
+import { MagneticDirective, TabGlideDirective } from '../../shared/motion';
 
 @Component({
   selector: 'app-integrations',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MagneticDirective, TabGlideDirective],
   templateUrl: './integrations.component.html',
   styleUrls: []
 })
