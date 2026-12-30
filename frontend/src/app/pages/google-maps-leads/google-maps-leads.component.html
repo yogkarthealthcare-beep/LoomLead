@@ -131,6 +131,9 @@
           </app-progress-button>
         </div>
       </div>
+      <div *ngIf="searchValidationError" class="text-danger mt-2 fw-semibold" role="alert" style="font-size: 0.78rem;">
+        <i class="bi bi-info-circle-fill me-1"></i>{{ searchValidationError }}
+      </div>
     </div>
   </div>
 
@@ -291,81 +294,88 @@
         <p class="text-muted small mb-0 px-2">Tap any trending topic above or search by niche and city to extract verified business phone numbers & addresses directly from Google Maps.</p>
       </div>
 
-      <!-- Mobile Lead Cards List -->
+      <!-- Mobile Lead Cards List (Progressive Disclosure) -->
       <div *ngFor="let place of filteredResults | paginate:resultsPage:resultsPageSize" 
            llVelocityTilt
            class="mobile-lead-card ll-handoff-enter" 
            [class.selected]="selectedPlaces.has(place.place_id)">
         <div class="d-flex align-items-start gap-2 mb-2">
           <input 
-            class="form-check-input mt-1" 
+            class="form-check-input mt-1 flex-shrink-0" 
             llToggleSquash
             type="checkbox" 
             [checked]="selectedPlaces.has(place.place_id)"
             (change)="togglePlace(place.place_id)"
             [attr.aria-label]="'Select ' + place.name">
-          <div class="flex-grow-1">
-            <div class="d-flex align-items-center justify-content-between gap-1">
-              <h6 class="fw-bold text-dark mb-0" style="font-size: 0.9rem; line-height: 1.25;">
+          <div style="min-width: 0; flex: 1;">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <h6 class="fw-bold text-dark mb-0 text-truncate" style="font-size: 0.94rem; line-height: 1.25;">
                 {{ place.name }}
               </h6>
-              <div class="d-flex align-items-center gap-1">
+              <div class="d-flex align-items-center gap-1 flex-shrink-0">
                 <app-liquid-heart icon="star" [active]="isStarred(place.place_id)" ariaLabel="Bookmark keyword business" (toggled)="toggleStar(place)"></app-liquid-heart>
-                <!-- Rating Pill -->
-                <span class="badge bg-warning-subtle text-dark border border-warning-subtle flex-shrink-0" style="font-size: 0.7rem;">
-                  <i class="bi bi-star-fill text-warning me-1"></i>{{ place.rating }} ({{ place.user_ratings_total }})
+                <span class="badge bg-warning-subtle text-dark border border-warning-subtle" style="font-size: 0.72rem;">
+                  <i class="bi bi-star-fill text-warning me-1"></i>{{ place.rating }}
                 </span>
               </div>
             </div>
-            <div class="d-flex align-items-center gap-2 mt-1">
+            <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
               <span class="badge bg-primary-subtle text-primary border border-primary-subtle badge-tag">
-                <i class="bi bi-tag-fill me-1"></i>{{ place.category || 'Business' }}
+                {{ place.category || 'Business' }}
               </span>
               <span *ngIf="place.is_already_lead" class="badge bg-success-subtle text-success badge-tag">
-                <i class="bi bi-check2 me-1"></i> In CRM
+                <i class="bi bi-check2 me-1"></i> Saved in CRM
               </span>
-              <span *ngIf="!place.is_already_lead" class="badge bg-light text-muted border badge-tag">
-                New Prospect
-              </span>
+              <span *ngIf="!place.website" class="badge bg-danger-subtle text-danger badge-tag">No Website</span>
             </div>
           </div>
         </div>
 
-        <!-- Phone & Address details -->
-        <div class="bg-light p-2 rounded-2 mb-2" style="font-size: 0.75rem;">
-          <div class="d-flex align-items-center gap-1 mb-1">
+        <!-- Compact Primary Phone Strip -->
+        <div class="bg-light px-3 py-2 rounded-3 mb-2 d-flex align-items-center justify-content-between gap-2">
+          <div class="d-flex align-items-center gap-2 text-truncate">
             <i class="bi bi-telephone-fill text-primary"></i>
             <span class="fw-bold text-primary font-monospace">{{ place.phone }}</span>
           </div>
-          <div class="text-secondary text-truncate">
-            <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ place.address }}
-          </div>
-          <div *ngIf="place.website" class="mt-1 text-truncate">
-            <i class="bi bi-globe2 text-info me-1"></i>
-            <a [href]="place.website" target="_blank" class="text-primary text-decoration-none" style="font-size: 0.72rem;">{{ place.website }}</a>
-          </div>
+          <span class="text-muted small text-truncate">{{ place.city }}</span>
         </div>
 
-        <!-- Mobile Action Buttons -->
-        <div class="d-flex align-items-center gap-2 flex-wrap">
+        <!-- Primary Thumb Actions + Expand Details Toggle -->
+        <div class="d-flex align-items-center gap-2">
           <button
             *ngIf="!place.is_already_lead"
             type="button"
             (click)="importSingle(place)"
             [disabled]="isImporting"
-            class="btn btn-gradient-emerald btn-sm rounded-pill fw-semibold">
+            class="btn btn-gradient-emerald btn-sm rounded-pill px-3 fw-semibold">
             <span *ngIf="importingPlaceId === place.place_id" class="spinner-border spinner-border-sm me-1"></span>
-            <i *ngIf="importingPlaceId !== place.place_id" class="bi bi-database-add me-1"></i> Save to DB
+            <i *ngIf="importingPlaceId !== place.place_id" class="bi bi-database-add me-1"></i> Save
           </button>
-          <span *ngIf="place.is_already_lead" class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
-            <i class="bi bi-check2-all me-1"></i> Saved in DB
-          </span>
-          <a [href]="'tel:' + place.phone" class="btn btn-outline-primary btn-sm flex-grow-1 rounded-pill fw-semibold">
-            <i class="bi bi-telephone-fill me-1"></i> Call
-          </a>
           <button type="button" (click)="launchWhatsappChatbotSingle(place)" class="btn btn-whatsapp-color btn-sm flex-grow-1 rounded-pill fw-semibold">
             <i class="bi bi-whatsapp me-1"></i> WhatsApp Bot
           </button>
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm rounded-pill px-3"
+            [attr.aria-expanded]="isPlaceExpanded(place.place_id)"
+            (click)="togglePlaceDetails(place.place_id)">
+            <i class="bi" [class.bi-chevron-up]="isPlaceExpanded(place.place_id)" [class.bi-chevron-down]="!isPlaceExpanded(place.place_id)"></i>
+          </button>
+        </div>
+
+        <!-- Expandable Secondary Address, Website & Call -->
+        <div *ngIf="isPlaceExpanded(place.place_id)" class="mt-2 pt-2 border-top ll-handoff-enter">
+          <div class="small text-secondary mb-2">
+            <div><i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ place.address }}</div>
+            <div *ngIf="place.website" class="mt-1 text-truncate">
+              <i class="bi bi-globe2 text-info me-1"></i>
+              <a [href]="place.website" target="_blank" class="text-primary text-decoration-none">{{ place.website }}</a>
+            </div>
+            <div class="mt-1 text-muted">Reviews: {{ place.user_ratings_total }}</div>
+          </div>
+          <a [href]="'tel:' + place.phone" class="btn btn-outline-primary btn-sm w-100 rounded-pill fw-semibold">
+            <i class="bi bi-telephone-fill me-1"></i> Call {{ place.phone }}
+          </a>
         </div>
       </div>
     </div>

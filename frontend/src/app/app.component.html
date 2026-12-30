@@ -244,6 +244,30 @@
     </main>
   </div>
 
+  <!-- MOBILE BOTTOM THUMB NAVIGATION BAR (< 992px) -->
+  <nav class="ll-mobile-bottom-nav d-lg-none" aria-label="Mobile primary navigation">
+    <a routerLink="/dashboard" routerLinkActive="active" class="ll-bottom-nav-item" aria-label="Dashboard">
+      <i class="bi bi-speedometer2"></i>
+      <span>Home</span>
+    </a>
+    <a routerLink="/leads" routerLinkActive="active" class="ll-bottom-nav-item" aria-label="Leads and Contacts">
+      <i class="bi bi-people-fill"></i>
+      <span>Leads</span>
+    </a>
+    <a routerLink="/google-maps-leads" routerLinkActive="active" class="ll-bottom-nav-item" aria-label="Keyword Finder">
+      <i class="bi bi-geo-alt-fill"></i>
+      <span>Finder</span>
+    </a>
+    <a routerLink="/whatsapp-chatbot" routerLinkActive="active" class="ll-bottom-nav-item" aria-label="WhatsApp Bot">
+      <i class="bi bi-whatsapp"></i>
+      <span>Bot</span>
+    </a>
+    <button type="button" class="ll-bottom-nav-item" (click)="toggleSidebar()" [attr.aria-expanded]="isSidebarOpen" aria-label="Open full menu">
+      <i class="bi bi-grid-fill"></i>
+      <span>More</span>
+    </button>
+  </nav>
+
   <!-- ======================================================== -->
   <!-- SLEEK FLOATING AI AGENT COPILOT CHAT DRAWER             -->
   <!-- ======================================================== -->
@@ -267,7 +291,7 @@
           <div style="font-size: 0.65rem; opacity: 0.9;">Ready for commands & navigation</div>
         </div>
       </div>
-      <button type="button" class="btn btn-sm btn-link text-white p-0" (click)="toggleAiChat()">
+      <button type="button" class="btn btn-sm btn-link text-white p-0" (click)="toggleAiChat()" aria-label="Close AI Copilot">
         <i class="bi bi-x-lg" style="font-size: 0.85rem;"></i>
       </button>
     </div>

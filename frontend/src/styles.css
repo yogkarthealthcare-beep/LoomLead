@@ -79,6 +79,101 @@ body {
     width: 100% !important;
     min-width: 0 !important;
     overflow-x: hidden;
+    padding-bottom: 76px; /* Space for mobile bottom thumb navigation */
+  }
+}
+
+/* Mobile-First Thumb Bottom Navigation Bar (< 992px) */
+.ll-mobile-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1035;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid #e2e8f0;
+  box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+}
+
+.ll-bottom-nav-item {
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: #64748b;
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 4px 2px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.ll-bottom-nav-item i {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.ll-bottom-nav-item.active,
+.ll-bottom-nav-item:hover {
+  color: #2563eb;
+  background-color: #eff6ff;
+}
+
+/* Touch & Small Screen Ergonomics (Minimum 44x44px Tap Targets & Zero Cutoff) */
+@media (max-width: 767.98px) {
+  .btn-sm,
+  .nav-pills .nav-link,
+  .form-control,
+  .form-select {
+    min-height: 44px !important;
+  }
+
+  .btn-action-icon,
+  .ll-heart-btn {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    font-size: 0.95rem !important;
+  }
+
+  .form-check-input {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .ll-origin-dropdown,
+  .ll-search-drawer {
+    max-width: calc(100vw - 24px) !important;
+  }
+
+  .modal-dialog {
+    margin: 10px auto !important;
+    max-width: calc(100vw - 20px) !important;
+  }
+
+  .ai-copilot-pill {
+    bottom: 74px !important;
+    right: 12px !important;
+    min-height: 44px;
+    padding: 8px 14px !important;
+  }
+
+  .ai-chat-window {
+    width: calc(100vw - 24px) !important;
+    right: 12px !important;
+    bottom: 74px !important;
+    max-height: 68vh !important;
   }
 }
 

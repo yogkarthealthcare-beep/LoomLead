@@ -56,6 +56,8 @@ export class GoogleMapsLeadsComponent implements OnInit {
   resultsPageSize: number = 10;
   importSuccessMessage: string = '';
   importErrorMessage: string = '';
+  searchValidationError: string = '';
+  expandedPlaceIds: Set<string> = new Set();
   isImporting: boolean = false;
   importingPlaceId: string = '';
 
@@ -139,9 +141,25 @@ export class GoogleMapsLeadsComponent implements OnInit {
     this.executeSearch();
   }
 
+  isPlaceExpanded(placeId: string): boolean {
+    return this.expandedPlaceIds.has(placeId);
+  }
+
+  togglePlaceDetails(placeId: string): void {
+    if (this.expandedPlaceIds.has(placeId)) {
+      this.expandedPlaceIds.delete(placeId);
+    } else {
+      this.expandedPlaceIds.add(placeId);
+    }
+  }
+
   executeSearch(): void {
     const q = this.searchQuery.trim();
-    if (!q) return;
+    if (!q) {
+      this.searchValidationError = 'Enter a business niche (e.g. "Dental Clinics" or "Real Estate") or tap a trending chip above.';
+      return;
+    }
+    this.searchValidationError = '';
 
     // Demo Mode Gating - Prompt to Buy / Upgrade on search
     if (this.authService.isDemo()) {

@@ -110,8 +110,11 @@ export class LeadsComponent implements OnInit, OnDestroy {
   isRecalculatingScores: boolean = false;
   scoringToast: string = '';
 
-  // New Lead Modal state
+  // New Lead Modal state & mobile progressive disclosure
   showAddModal: boolean = false;
+  leadFormError: string = '';
+  isSavingLead: boolean = false;
+  expandedLeadIds: Set<string> = new Set();
   newLead: Partial<Lead> = {
     name: '',
     phone: '',
@@ -593,11 +596,25 @@ export class LeadsComponent implements OnInit, OnDestroy {
     }
   }
 
+  isLeadExpanded(id: string): boolean {
+    return this.expandedLeadIds.has(id);
+  }
+
+  toggleLeadDetails(id: string): void {
+    if (this.expandedLeadIds.has(id)) {
+      this.expandedLeadIds.delete(id);
+    } else {
+      this.expandedLeadIds.add(id);
+    }
+  }
+
   openAddLeadModal(): void {
     if (this.authService.isDemo()) {
       this.authService.triggerDemoLock('Manual Lead Creation');
       return;
     }
+    this.leadFormError = '';
+    this.isSavingLead = false;
     this.newLead = {
       name: '',
       phone: '',
@@ -616,10 +633,30 @@ export class LeadsComponent implements OnInit, OnDestroy {
       this.authService.triggerDemoLock('Lead Saving');
       return;
     }
-    if (!this.newLead.name || !this.newLead.phone) return;
-    this.crmService.addLead(this.newLead).subscribe(() => {
-      this.showAddModal = false;
-      this.loadLeads();
+    const name = (this.newLead.name || '').trim();
+    const phoneDigits = (this.newLead.phone || '').replace(/\D/g, '');
+    if (!name) {
+      this.leadFormError = 'Please enter the client or business name.';
+      return;
+    }
+    if (phoneDigits.length < 7) {
+      this.leadFormError = 'Please enter a valid phone / WhatsApp number (at least 7 digits).';
+      return;
+    }
+    this.leadFormError = '';
+    this.isSavingLead = true;
+    this.crmService.addLead(this.newLead).subscribe({
+      next: () => {
+        this.isSavingLead = false;
+        this.showAddModal = false;
+        this.callSuccessToast = `Added "${name}" to your CRM leads.`;
+        setTimeout(() => (this.callSuccessToast = ''), 3500);
+        this.loadLeads();
+      },
+      error: () => {
+        this.isSavingLead = false;
+        this.leadFormError = 'Could not save lead right now. Please try again.';
+      }
     });
   }
 

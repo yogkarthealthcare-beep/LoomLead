@@ -73,51 +73,53 @@
   <!-- Unified Tabs, Source Pills & Filter Bar (Clean & Compact) -->
   <div class="card border-0 shadow-sm mb-3 card-accent-indigo">
     <div class="card-body p-2 px-3">
-      <!-- Row 1: Stage Tabs + Source Filter Pills -->
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-2 mb-2 border-bottom">
-        <ul class="nav nav-pills gap-1 bg-light p-1 rounded-pill mb-0" llTabGlide role="tablist" aria-label="Lead status stage tabs">
-          <li class="nav-item">
-            <button type="button" role="tab" [attr.aria-selected]="activeTab === 'all'" class="nav-link py-1 px-3 rounded-pill fw-semibold" [class.active]="activeTab === 'all'" (click)="setActiveTab('all')">
-              All ({{ leads.length }})
-            </button>
-          </li>
-          <li class="nav-item">
-            <button type="button" role="tab" [attr.aria-selected]="activeTab === 'pending'" class="nav-link py-1 px-3 rounded-pill fw-semibold" [class.active]="activeTab === 'pending'" (click)="setActiveTab('pending')">
-              Pending ({{ pendingCount }})
-            </button>
-          </li>
-          <li class="nav-item">
-            <button type="button" role="tab" [attr.aria-selected]="activeTab === 'contacted'" class="nav-link py-1 px-3 rounded-pill fw-semibold" [class.active]="activeTab === 'contacted'" (click)="setActiveTab('contacted')">
-              Contacted ({{ contactedCount }})
-            </button>
-          </li>
-          <li class="nav-item">
-            <button type="button" role="tab" [attr.aria-selected]="activeTab === 'qualified'" class="nav-link py-1 px-3 rounded-pill fw-semibold" [class.active]="activeTab === 'qualified'" (click)="setActiveTab('qualified')">
-              Qualified / Won
-            </button>
-          </li>
-        </ul>
+      <!-- Row 1: Stage Tabs + Source Filter Pills (Scrollable cleanly on 375px mobile) -->
+      <div class="d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-2 pb-2 mb-2 border-bottom">
+        <div class="scroll-actions-bar">
+          <ul class="nav nav-pills gap-1 bg-light p-1 rounded-pill mb-0 flex-nowrap" llTabGlide role="tablist" aria-label="Lead status stage tabs">
+            <li class="nav-item">
+              <button type="button" role="tab" [attr.aria-selected]="activeTab === 'all'" class="nav-link py-1 px-3 rounded-pill fw-semibold text-nowrap" [class.active]="activeTab === 'all'" (click)="setActiveTab('all')">
+                All ({{ leads.length }})
+              </button>
+            </li>
+            <li class="nav-item">
+              <button type="button" role="tab" [attr.aria-selected]="activeTab === 'pending'" class="nav-link py-1 px-3 rounded-pill fw-semibold text-nowrap" [class.active]="activeTab === 'pending'" (click)="setActiveTab('pending')">
+                Pending ({{ pendingCount }})
+              </button>
+            </li>
+            <li class="nav-item">
+              <button type="button" role="tab" [attr.aria-selected]="activeTab === 'contacted'" class="nav-link py-1 px-3 rounded-pill fw-semibold text-nowrap" [class.active]="activeTab === 'contacted'" (click)="setActiveTab('contacted')">
+                Contacted ({{ contactedCount }})
+              </button>
+            </li>
+            <li class="nav-item">
+              <button type="button" role="tab" [attr.aria-selected]="activeTab === 'qualified'" class="nav-link py-1 px-3 rounded-pill fw-semibold text-nowrap" [class.active]="activeTab === 'qualified'" (click)="setActiveTab('qualified')">
+                Qualified / Won
+              </button>
+            </li>
+          </ul>
+        </div>
 
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <div class="nav nav-pills gap-1 bg-light p-1 rounded-pill" llTabGlide role="tablist" aria-label="Filter leads by source">
-            <button type="button" role="tab" [attr.aria-selected]="selectedSource === 'All'" class="nav-link btn-sm rounded-pill px-3 py-1"
+        <div class="scroll-actions-bar">
+          <div class="nav nav-pills gap-1 bg-light p-1 rounded-pill flex-nowrap" llTabGlide role="tablist" aria-label="Filter leads by source">
+            <button type="button" role="tab" [attr.aria-selected]="selectedSource === 'All'" class="nav-link btn-sm rounded-pill px-3 py-1 text-nowrap"
               [class.active]="selectedSource === 'All'"
               (click)="filterBySourceChip('All')">
               All Sources
             </button>
-            <button type="button" role="tab" [attr.aria-selected]="selectedSource === 'Google Maps'" class="nav-link btn-sm rounded-pill px-3 py-1"
+            <button type="button" role="tab" [attr.aria-selected]="selectedSource === 'Google Maps'" class="nav-link btn-sm rounded-pill px-3 py-1 text-nowrap"
               [class.active]="selectedSource === 'Google Maps'"
               (click)="filterBySourceChip('Google Maps')">
               <i class="bi bi-geo-alt-fill me-1"></i> Google Maps ({{ googleMapsCount }})
             </button>
-            <button type="button" role="tab" [attr.aria-selected]="selectedSource === 'Excel Import'" class="nav-link btn-sm rounded-pill px-3 py-1"
+            <button type="button" role="tab" [attr.aria-selected]="selectedSource === 'Excel Import'" class="nav-link btn-sm rounded-pill px-3 py-1 text-nowrap"
               [class.active]="selectedSource === 'Excel Import'"
               (click)="filterBySourceChip('Excel Import')">
               <i class="bi bi-file-earmark-spreadsheet-fill me-1"></i> Excel / CSV ({{ excelImportCount }})
             </button>
           </div>
           <button type="button" llToggleSquash
-            class="btn btn-sm rounded-pill px-3"
+            class="btn btn-sm rounded-pill px-3 text-nowrap"
             [class.btn-danger]="onlyFavorites"
             [class.btn-outline-danger]="!onlyFavorites"
             (click)="onlyFavorites = !onlyFavorites; applyFilters()">
@@ -319,30 +321,28 @@
         </div>
       </div>
 
-      <!-- Mobile Lead Cards (Paginated) -->
+      <!-- Mobile Lead Cards (Progressive Disclosure & Scannable) -->
       <div *ngFor="let lead of paginatedLeads" llVelocityTilt class="mobile-lead-card" [class.selected]="selectedLeadIds.has(lead.id)">
+        <!-- Upfront Key Info: Name, Score, Source, Status -->
         <div class="d-flex align-items-start gap-2 mb-2">
-          <input class="form-check-input mt-1" llToggleSquash type="checkbox" [checked]="selectedLeadIds.has(lead.id)" (change)="toggleLeadSelect(lead.id)" [attr.aria-label]="'Select ' + lead.name">
-          <div class="flex-grow-1">
-            <div class="d-flex align-items-center justify-content-between gap-1">
-              <h6 class="fw-bold text-dark mb-0" style="font-size: 0.9rem;">{{ lead.name }}</h6>
-              <div class="d-flex align-items-center gap-1">
+          <input class="form-check-input mt-1 flex-shrink-0" llToggleSquash type="checkbox" [checked]="selectedLeadIds.has(lead.id)" (change)="toggleLeadSelect(lead.id)" [attr.aria-label]="'Select ' + lead.name">
+          <div style="min-width: 0; flex: 1;">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <h6 class="fw-bold text-dark mb-0 text-truncate" style="font-size: 0.94rem;">{{ lead.name }}</h6>
+              <div class="d-flex align-items-center gap-1 flex-shrink-0">
                 <app-liquid-heart [active]="isLeadFavorite(lead.id)" ariaLabel="Bookmark priority lead" (toggled)="toggleLeadFavorite(lead)"></app-liquid-heart>
-                <!-- Score Pill -->
-                <button type="button" class="btn btn-sm p-0 border-0" (click)="openScoreBreakdown(lead)">
-                  <span class="badge badge-tag"
+                <button type="button" class="btn btn-sm p-0 border-0" style="min-height: 28px !important;" (click)="openScoreBreakdown(lead)" aria-label="View score breakdown">
+                  <span class="badge badge-tag rounded-pill"
                         [class.bg-danger]="lead.score === 'Hot'" 
                         [class.bg-warning]="lead.score === 'Warm'" 
                         [class.text-dark]="lead.score === 'Warm'" 
                         [class.bg-secondary]="lead.score === 'Cold'">
-                    <i class="bi" [class.bi-fire]="lead.score === 'Hot'" [class.bi-brightness-high-fill]="lead.score === 'Warm'" [class.bi-snow]="lead.score === 'Cold'"></i>
-                    {{ lead.score }} ({{ lead.score_value !== undefined ? lead.score_value : 50 }})
+                    {{ lead.score }} {{ lead.score_value !== undefined ? lead.score_value : 50 }}
                   </span>
                 </button>
               </div>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
-              <span class="badge bg-light text-secondary border badge-tag">{{ lead.company_name }}</span>
               <span *ngIf="isExcelSource(lead.source)" class="badge bg-success-subtle text-success border border-success-subtle badge-tag">
                 <i class="bi bi-file-earmark-spreadsheet-fill me-1"></i>Excel / CSV
               </span>
@@ -351,9 +351,6 @@
               </span>
               <span *ngIf="!isExcelSource(lead.source) && !isGoogleMapsSource(lead.source)" class="badge bg-light text-dark border badge-tag">
                 {{ getSourceDisplayLabel(lead.source) }}
-              </span>
-              <span *ngIf="lead.category" class="badge bg-primary-subtle text-primary border border-primary-subtle badge-tag">
-                <i class="bi bi-tag-fill me-1"></i> {{ lead.category }}
               </span>
               <span class="badge badge-tag"
                     [class.bg-primary-subtle]="lead.status === 'New'"
@@ -364,54 +361,69 @@
                     [class.text-success]="lead.status === 'Won'">
                 {{ lead.status === 'New' ? 'Pending' : lead.status }}
               </span>
+              <span *ngIf="lead.is_dnd" class="badge bg-danger text-white badge-tag">DND</span>
             </div>
           </div>
         </div>
 
-        <div class="bg-light p-2 rounded-2 mb-2" style="font-size: 0.75rem;">
-          <div class="d-flex align-items-center justify-content-between mb-1">
-            <div class="d-flex align-items-center gap-1">
-              <i class="bi bi-telephone-fill text-primary"></i>
-              <span class="fw-bold font-monospace text-dark">{{ lead.phone }}</span>
-              <span *ngIf="lead.is_dnd" class="badge bg-danger text-white px-1 py-0" style="font-size: 0.6rem;">DND</span>
-            </div>
-            <span class="fw-bold text-dark">₹{{ lead.budget_value | number }}</span>
+        <!-- Primary Contact Summary -->
+        <div class="bg-light px-3 py-2 rounded-3 mb-2 d-flex align-items-center justify-content-between gap-2">
+          <div class="d-flex align-items-center gap-2 text-truncate">
+            <i class="bi bi-telephone-fill text-primary"></i>
+            <span class="fw-bold font-monospace text-dark">{{ lead.phone || 'No Phone' }}</span>
           </div>
-          <div *ngIf="lead.email" class="text-muted text-truncate">
-            <i class="bi bi-envelope me-1"></i>{{ lead.email }}
-          </div>
+          <span *ngIf="lead.budget_value" class="fw-bold text-dark flex-shrink-0">₹{{ lead.budget_value | number }}</span>
         </div>
 
-        <!-- Action Buttons -->
-        <div class="d-flex align-items-center gap-1 flex-wrap">
-          <a *ngIf="lead.phone" [href]="'tel:' + lead.phone" class="btn btn-outline-primary btn-sm rounded-pill" title="Call Dialer">
-            <i class="bi bi-telephone-fill"></i>
+        <!-- Primary Thumb Actions + Progressive Details Toggle -->
+        <div class="d-flex align-items-center gap-2">
+          <a *ngIf="lead.phone" [href]="'tel:' + lead.phone" class="btn btn-outline-primary btn-sm rounded-pill px-3" aria-label="Call lead">
+            <i class="bi bi-telephone-fill me-1"></i> Call
           </a>
-          <button class="btn btn-outline-secondary btn-sm rounded-pill" (click)="openNotesModal(lead)" title="Notes">
-            <i class="bi bi-journal-text"></i>
-          </button>
-          <button *ngIf="lead.status !== 'Contacted'" class="btn btn-outline-info btn-sm rounded-pill" (click)="markAsContacted(lead)" title="Mark as Contacted">
-            <i class="bi bi-check2-circle"></i>
-          </button>
           <ng-container *ngIf="!lead.is_dnd; else dndWaMob">
-            <button type="button" (click)="launchWhatsappChatbotSingle(lead)" class="btn btn-whatsapp-color btn-sm flex-grow-1 rounded-pill">
+            <button type="button" (click)="launchWhatsappChatbotSingle(lead)" class="btn btn-whatsapp-color btn-sm flex-grow-1 rounded-pill fw-semibold">
               <i class="bi bi-whatsapp me-1"></i> WhatsApp
             </button>
           </ng-container>
           <ng-template #dndWaMob>
             <button class="btn btn-outline-secondary btn-sm flex-grow-1 rounded-pill opacity-50" (click)="alertDnd(lead)">
-              <i class="bi bi-slash-circle text-danger me-1"></i> WhatsApp
+              <i class="bi bi-slash-circle text-danger me-1"></i> Blocked (DND)
             </button>
           </ng-template>
-          <app-hold-confirm-button
-            idleLabel=""
-            holdLabel=""
-            iconClass="bi bi-trash"
-            btnClass="btn btn-outline-danger btn-sm rounded-circle p-1"
-            ariaLabel="Hold to delete lead"
-            title="Hold to delete lead"
-            (confirmed)="deleteLead(lead.id)">
-          </app-hold-confirm-button>
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm rounded-pill px-3"
+            [attr.aria-expanded]="isLeadExpanded(lead.id)"
+            (click)="toggleLeadDetails(lead.id)">
+            <i class="bi" [class.bi-chevron-up]="isLeadExpanded(lead.id)" [class.bi-chevron-down]="!isLeadExpanded(lead.id)"></i>
+          </button>
+        </div>
+
+        <!-- Expandable Secondary Details & Actions -->
+        <div *ngIf="isLeadExpanded(lead.id)" class="mt-2 pt-2 border-top ll-handoff-enter">
+          <div class="small text-muted mb-2">
+            <div *ngIf="lead.company_name && lead.company_name !== lead.name"><i class="bi bi-building me-1"></i> <strong>Company:</strong> {{ lead.company_name }}</div>
+            <div *ngIf="lead.email"><i class="bi bi-envelope me-1"></i> <strong>Email:</strong> {{ lead.email }}</div>
+            <div *ngIf="lead.city"><i class="bi bi-geo-alt me-1"></i> <strong>City:</strong> {{ lead.city }}</div>
+            <div *ngIf="lead.category"><i class="bi bi-tag me-1"></i> <strong>Category:</strong> {{ lead.category }}</div>
+            <div *ngIf="lead.notes" class="mt-1 p-2 bg-light rounded-2 text-dark"><i class="bi bi-journal-text me-1"></i> {{ lead.notes }}</div>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill flex-grow-1" (click)="openNotesModal(lead)">
+              <i class="bi bi-journal-text me-1"></i> Notes
+            </button>
+            <button *ngIf="lead.status !== 'Contacted'" type="button" class="btn btn-outline-info btn-sm rounded-pill flex-grow-1" (click)="markAsContacted(lead)">
+              <i class="bi bi-check2-circle me-1"></i> Mark Contacted
+            </button>
+            <app-hold-confirm-button
+              idleLabel="Hold to Delete"
+              holdLabel="Deleting..."
+              confirmedLabel="Deleted!"
+              iconClass="bi bi-trash"
+              btnClass="btn btn-outline-danger btn-sm rounded-pill px-3"
+              (confirmed)="deleteLead(lead.id)">
+            </app-hold-confirm-button>
+          </div>
         </div>
       </div>
     </div>
@@ -727,14 +739,18 @@
         <button type="button" class="btn-close py-1" (click)="showAddModal = false"></button>
       </div>
       <div class="modal-body p-3">
+        <div *ngIf="leadFormError" class="alert alert-danger py-2 px-3 mb-2 d-flex align-items-center gap-2" role="alert" style="font-size: 0.8rem;">
+          <i class="bi bi-exclamation-circle-fill"></i>
+          <span>{{ leadFormError }}</span>
+        </div>
         <div class="row g-2">
-          <div class="col-6">
-            <label class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">Full Name *</label>
+          <div class="col-12 col-sm-6">
+            <label class="form-label small fw-semibold mb-1" style="font-size: 0.74rem;">Full Name *</label>
             <input type="text" class="form-control form-control-sm" [(ngModel)]="newLead.name" placeholder="Client Name">
           </div>
-          <div class="col-6">
-            <label class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">Phone Number *</label>
-            <input type="text" class="form-control form-control-sm" [(ngModel)]="newLead.phone" placeholder="+91 98765 43210">
+          <div class="col-12 col-sm-6">
+            <label class="form-label small fw-semibold mb-1" style="font-size: 0.74rem;">Phone / WhatsApp *</label>
+            <input type="tel" class="form-control form-control-sm" [(ngModel)]="newLead.phone" placeholder="+91 98765 43210">
           </div>
           <div class="col-6">
             <label class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">Email Address</label>
@@ -764,7 +780,10 @@
       </div>
       <div class="modal-footer py-2 px-3">
         <button type="button" class="btn btn-secondary btn-sm" (click)="showAddModal = false">Cancel</button>
-        <button type="button" class="btn btn-primary btn-sm" (click)="saveLead()">Save Lead</button>
+        <button type="button" class="btn btn-gradient-primary btn-sm px-3" [disabled]="isSavingLead" (click)="saveLead()">
+          <span *ngIf="isSavingLead" class="spinner-border spinner-border-sm me-1"></span>
+          {{ isSavingLead ? 'Saving...' : 'Save Lead' }}
+        </button>
       </div>
     </div>
   </div>
