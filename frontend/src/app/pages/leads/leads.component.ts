@@ -71,6 +71,17 @@ export class LeadsComponent implements OnInit, OnDestroy {
   sortBy: string = 'newest';
   kanbanStages: string[] = ['New', 'Contacted', 'Qualified', 'Won', 'Lost'];
 
+  // Table & Kanban Pagination
+  currentPage: number = 1;
+  pageSize: number = 25;
+  kanbanLimits: Record<string, number> = {
+    New: 25,
+    Contacted: 25,
+    Qualified: 25,
+    Won: 25,
+    Lost: 25
+  };
+
   // Column visibility settings (Origin-Aware Menu)
   columns = {
     email: true,
@@ -402,10 +413,66 @@ export class LeadsComponent implements OnInit, OnDestroy {
       if (this.sortBy === 'name') return a.name.localeCompare(b.name);
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
     });
+
+    this.currentPage = 1;
+  }
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredLeads.length / this.pageSize));
+  }
+
+  get paginatedLeads(): Lead[] {
+    const start = (this.currentPage - 1) * this.pageSize;
+    return this.filteredLeads.slice(start, start + this.pageSize);
+  }
+
+  get pageStartIndex(): number {
+    if (this.filteredLeads.length === 0) return 0;
+    return (this.currentPage - 1) * this.pageSize + 1;
+  }
+
+  get pageEndIndex(): number {
+    return Math.min(this.currentPage * this.pageSize, this.filteredLeads.length);
+  }
+
+  setPage(page: number): void {
+    this.currentPage = Math.max(1, Math.min(this.totalPages, page));
+  }
+
+  onPageSizeChange(): void {
+    this.currentPage = 1;
   }
 
   getLeadsForStage(stage: string): Lead[] {
     return this.filteredLeads.filter(l => l.status === stage);
+  }
+
+  getVisibleLeadsForStage(stage: string): Lead[] {
+    const limit = this.kanbanLimits[stage] || 25;
+    return this.getLeadsForStage(stage).slice(0, limit);
+  }
+
+  showMoreInStage(stage: string): void {
+    this.kanbanLimits[stage] = (this.kanbanLimits[stage] || 25) + 25;
+  }
+
+  moveLeadStage(lead: Lead, newStage: string): void {
+    if (this.authService.isDemo()) {
+      this.authService.triggerDemoLock('Update Pipeline Stage');
+      return;
+    }
+    if (lead.status === newStage) return;
+    const prev = lead.status;
+    lead.status = newStage;
+    this.crmService.updateLead(lead.id, { status: newStage }).subscribe({
+      next: () => {
+        this.callSuccessToast = `Moved "${lead.name}" to ${newStage}.`;
+        setTimeout(() => (this.callSuccessToast = ''), 3000);
+      },
+      error: () => {
+        lead.status = prev;
+      }
+    });
   }
 
   // Scoring Settings Actions
