@@ -27,7 +27,7 @@ import { CommonModule } from '@angular/common';
 
       <div
         *ngIf="isOpen"
-        class="ll-origin-dropdown shadow-lg border rounded-3 bg-white p-1"
+        class="ll-origin-dropdown shadow-sm border bg-white p-1"
         [class.ll-origin-left]="effectiveAlign === 'left'"
         [class.ll-origin-right]="effectiveAlign === 'right'"
         [style.min-width]="minWidth"
@@ -41,7 +41,7 @@ import { CommonModule } from '@angular/common';
 export class OriginMenuComponent {
   @Input() label: string = '';
   @Input() iconClass: string = 'bi bi-three-dots-vertical';
-  @Input() triggerClass: string = 'btn btn-outline-secondary btn-sm';
+  @Input() triggerClass: string = 'btn btn-outline-secondary bg-white';
   @Input() align: 'left' | 'right' = 'right';
   @Input() minWidth: string = '210px';
   @Input() closeOnItemClick: boolean = true;

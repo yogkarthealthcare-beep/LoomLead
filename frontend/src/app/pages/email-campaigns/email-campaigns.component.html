@@ -1,99 +1,83 @@
-<div class="container-fluid py-3 px-3">
-  <!-- Executive Page Header -->
-  <div class="ll-page-header d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3">
-    <div class="d-flex align-items-start align-items-sm-center gap-3">
-      <div class="ll-page-icon bg-gradient-primary text-white">
-        <i class="bi bi-envelope-paper-fill"></i>
-      </div>
-      <div>
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <h5 class="ll-page-title mb-0">Automated Outreach &amp; Email Campaigns</h5>
-          <span class="badge bg-primary-subtle text-primary" style="font-size: 0.68rem; border-radius: 7px;">Smart Website Routing</span>
-        </div>
-        <div class="ll-page-subtitle mt-1">
-          Automatically inspect extracted websites, route Branch A / Branch B pitches, and send via verified multi-sender accounts.
-        </div>
-      </div>
+<div class="ll-dense-crm">
+  <!-- Single 40px Flat Header -->
+  <header class="ll-dense-header">
+    <div class="d-flex align-items-baseline gap-2" style="min-width: 0; flex: 1 1 auto;">
+      <h1 class="ll-dense-title">Email Campaigns</h1>
+      <span class="badge bg-primary-subtle text-primary badge-tag">Website Routing</span>
+      <span class="ll-dense-counts d-none d-md-inline">{{ activeSenders.length }}/{{ senders.length }} Senders &bull; {{ sentLogsCount }} Sent</span>
     </div>
 
-    <div class="d-grid d-sm-flex gap-2 align-items-center flex-shrink-0" style="grid-template-columns: 1fr 1fr;">
+    <div class="ll-dense-header-actions">
       <app-progress-button
         [state]="workerBtnState"
         idleLabel="Process Queue"
         loadingLabel="Sending..."
         successLabel="Done!"
         errorLabel="Failed"
-        idleIcon="bi bi-play-circle-fill"
-        btnClass="btn btn-outline-primary btn-sm bg-white px-3 w-100"
+        idleIcon="bi bi-play-circle"
+        btnClass="btn btn-outline-primary bg-white"
         (action)="triggerWorkerNow()">
       </app-progress-button>
-      <button type="button" [llMagnetic]="4" class="btn btn-gradient-primary btn-sm px-3 shadow-xs" (click)="openAddSenderModal()">
-        <i class="bi bi-plus-lg"></i> <span>Add Sender ID</span>
+      <button type="button" [llMagnetic]="4" class="btn btn-primary text-nowrap" (click)="openAddSenderModal()">
+        <i class="bi bi-plus-lg"></i>
+        <span>Add Sender ID</span>
       </button>
     </div>
-  </div>
+  </header>
 
   <!-- Toast Banner -->
-  <div *ngIf="toastMessage" class="alert alert-{{ toastType }} alert-dismissible fade show shadow-sm border-0 d-flex align-items-center gap-2 py-2 px-3 mb-3" style="font-size: 0.8rem;">
+  <div *ngIf="toastMessage" class="alert alert-{{ toastType }} alert-dismissible fade show border-0 d-flex align-items-center gap-2 py-2 px-3 mb-0">
     <i class="bi" [class.bi-check-circle-fill]="toastType === 'success'" [class.bi-info-circle-fill]="toastType === 'info'" [class.bi-exclamation-triangle-fill]="toastType === 'danger' || toastType === 'warning'"></i>
     <div class="flex-grow-1">{{ toastMessage }}</div>
     <button type="button" class="btn-close py-2" (click)="toastMessage = ''"></button>
   </div>
 
   <!-- KPI Summary Strip -->
-  <div class="row g-3 mb-3">
+  <div class="row g-3">
     <div class="col-6 col-md-3">
       <div class="kpi-card h-100 d-flex flex-column justify-content-between gap-2">
         <div class="d-flex align-items-center justify-content-between gap-2">
-          <span class="text-muted fw-bold text-uppercase text-truncate" style="font-size: 0.64rem; letter-spacing: 0.05em;">Active Senders</span>
-          <div class="kpi-icon bg-primary-subtle text-primary" style="width: 32px; height: 32px; font-size: 0.9rem;">
-            <i class="bi bi-send-check-fill"></i>
-          </div>
+          <span class="text-muted fw-semibold text-uppercase text-truncate" style="font-size: 12px;">Active Senders</span>
+          <i class="bi bi-send-check text-primary" style="font-size: 16px;"></i>
         </div>
-        <div class="fs-4 fw-bold text-dark font-monospace">{{ activeSenders.length }} <small class="text-muted fs-6 fw-normal">/ {{ senders.length }}</small></div>
+        <div class="fw-bold text-dark font-monospace" style="font-size: 20px;">{{ activeSenders.length }} <small class="text-muted fw-normal">/ {{ senders.length }}</small></div>
       </div>
     </div>
 
     <div class="col-6 col-md-3">
       <div class="kpi-card h-100 d-flex flex-column justify-content-between gap-2">
         <div class="d-flex align-items-center justify-content-between gap-2">
-          <span class="text-muted fw-bold text-uppercase text-truncate" style="font-size: 0.64rem; letter-spacing: 0.05em;">Emails Sent</span>
-          <div class="kpi-icon bg-success-subtle text-success" style="width: 32px; height: 32px; font-size: 0.9rem;">
-            <i class="bi bi-check2-all"></i>
-          </div>
+          <span class="text-muted fw-semibold text-uppercase text-truncate" style="font-size: 12px;">Emails Sent</span>
+          <i class="bi bi-check2-all text-success" style="font-size: 16px;"></i>
         </div>
-        <div class="fs-4 fw-bold text-success font-monospace">{{ sentLogsCount }}</div>
+        <div class="fw-bold text-success font-monospace" style="font-size: 20px;">{{ sentLogsCount }}</div>
       </div>
     </div>
 
     <div class="col-6 col-md-3">
       <div class="kpi-card h-100 d-flex flex-column justify-content-between gap-2">
         <div class="d-flex align-items-center justify-content-between gap-2">
-          <span class="text-muted fw-bold text-uppercase text-truncate" style="font-size: 0.64rem; letter-spacing: 0.05em;">Queued</span>
-          <div class="kpi-icon bg-info-subtle text-info" style="width: 32px; height: 32px; font-size: 0.9rem;">
-            <i class="bi bi-hourglass-split"></i>
-          </div>
+          <span class="text-muted fw-semibold text-uppercase text-truncate" style="font-size: 12px;">Queued</span>
+          <i class="bi bi-hourglass-split text-primary" style="font-size: 16px;"></i>
         </div>
-        <div class="fs-4 fw-bold text-primary font-monospace">{{ queuedLogsCount }}</div>
+        <div class="fw-bold text-primary font-monospace" style="font-size: 20px;">{{ queuedLogsCount }}</div>
       </div>
     </div>
 
     <div class="col-6 col-md-3">
       <div class="kpi-card h-100 d-flex flex-column justify-content-between gap-2">
         <div class="d-flex align-items-center justify-content-between gap-2">
-          <span class="text-muted fw-bold text-uppercase text-truncate" style="font-size: 0.64rem; letter-spacing: 0.05em;">Skipped / Failed</span>
-          <div class="kpi-icon bg-warning-subtle text-warning" style="width: 32px; height: 32px; font-size: 0.9rem;">
-            <i class="bi bi-shield-exclamation"></i>
-          </div>
+          <span class="text-muted fw-semibold text-uppercase text-truncate" style="font-size: 12px;">Skipped / Failed</span>
+          <i class="bi bi-shield-exclamation text-warning" style="font-size: 16px;"></i>
         </div>
-        <div class="fs-4 fw-bold text-dark font-monospace">{{ skippedLogsCount + failedLogsCount }}</div>
+        <div class="fw-bold text-dark font-monospace" style="font-size: 20px;">{{ skippedLogsCount + failedLogsCount }}</div>
       </div>
     </div>
   </div>
 
   <!-- Segmented Tab Switcher -->
-  <div class="ll-h-scroll-fade mb-3">
-    <ul class="nav nav-pills ll-segmented" llTabGlide role="tablist" aria-label="Email campaign sections">
+  <div class="ll-h-scroll-fade">
+    <ul class="nav nav-pills ll-dense-tabs" llTabGlide role="tablist" aria-label="Email campaign sections">
       <li class="nav-item">
         <button type="button" role="tab" [attr.aria-selected]="activeTab === 'runner'" class="nav-link" [class.active]="activeTab === 'runner'" (click)="activeTab = 'runner'">
           <i class="bi bi-rocket-takeoff me-1"></i> Campaign &amp; Dry-Run
@@ -101,12 +85,12 @@
       </li>
       <li class="nav-item">
         <button type="button" role="tab" [attr.aria-selected]="activeTab === 'senders'" class="nav-link" [class.active]="activeTab === 'senders'" (click)="activeTab = 'senders'">
-          <i class="bi bi-envelope-at me-1"></i> Sender Accounts ({{ senders.length }})
+          <i class="bi bi-envelope-at me-1"></i> Senders ({{ senders.length }})
         </button>
       </li>
       <li class="nav-item">
         <button type="button" role="tab" [attr.aria-selected]="activeTab === 'templates'" class="nav-link" [class.active]="activeTab === 'templates'" (click)="activeTab = 'templates'">
-          <i class="bi bi-git me-1"></i> Branch A &amp; B Templates
+          <i class="bi bi-git me-1"></i> Templates (A &amp; B)
         </button>
       </li>
       <li class="nav-item">
@@ -124,68 +108,62 @@
     <!-- Left Config Panel -->
     <div class="col-12 col-lg-5">
       <div class="card">
-        <div class="card-header bg-transparent py-3 px-3 d-flex align-items-center justify-content-between">
-          <span class="fw-bold text-dark" style="font-size: 0.92rem;">
-            <i class="bi bi-sliders text-primary me-1"></i> Campaign Builder &amp; Controls
-          </span>
-          <span class="badge bg-light text-secondary border" style="font-size: 0.68rem;">Imported Leads</span>
+        <div class="card-header d-flex align-items-center justify-content-between gap-2">
+          <span class="ll-card-title text-dark"><i class="bi bi-sliders text-primary me-2"></i>Campaign Builder</span>
+          <span class="badge bg-light text-secondary border badge-tag">Imported Leads</span>
         </div>
 
-        <div class="card-body p-3">
-          <div class="mb-3">
-            <label class="form-label fw-semibold mb-1" style="font-size: 0.76rem;">Campaign Name *</label>
-            <input type="text" class="form-control form-control-sm" [(ngModel)]="campaignForm.name" placeholder="e.g. April Website Audit Outreach">
+        <div class="card-body">
+          <div>
+            <label class="form-label">Campaign Name *</label>
+            <input type="text" class="form-control" [(ngModel)]="campaignForm.name" placeholder="e.g. April Website Audit Outreach">
           </div>
 
           <!-- Mandatory Send From Selector -->
-          <div class="p-3 rounded-3 border bg-light mb-3">
-            <div class="d-flex align-items-center justify-content-between mb-2">
-              <label class="form-label fw-bold text-dark mb-0" style="font-size: 0.78rem;">
-                <i class="bi bi-person-badge-fill text-primary me-1"></i> Send From (Mandatory) *
-              </label>
-              <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold" style="font-size: 0.74rem;" (click)="openAddSenderModal()">
-                + New Sender
-              </button>
+          <div class="ll-subpanel d-flex flex-column gap-2">
+            <div class="d-flex align-items-center justify-content-between">
+              <label class="form-label mb-0 text-dark"><i class="bi bi-person-badge text-primary me-1"></i>Send From (Mandatory) *</label>
+              <button type="button" class="btn btn-outline-primary bg-white" (click)="openAddSenderModal()">+ New Sender</button>
             </div>
 
-            <div class="btn-group btn-group-sm w-100 mb-2" role="group" aria-label="Sender selection mode">
+            <div class="btn-group w-100" role="group" aria-label="Sender selection mode">
               <button type="button" class="btn" [class.btn-primary]="campaignForm.sender_mode === 'explicit'" [class.btn-outline-secondary]="campaignForm.sender_mode !== 'explicit'" (click)="campaignForm.sender_mode = 'explicit'">
-                Explicit Sender ID
+                Explicit Sender
               </button>
               <button type="button" class="btn" [class.btn-primary]="campaignForm.sender_mode === 'round_robin'" [class.btn-outline-secondary]="campaignForm.sender_mode !== 'round_robin'" (click)="campaignForm.sender_mode = 'round_robin'">
-                Round-Robin Pool
+                Round-Robin
               </button>
             </div>
 
             <div *ngIf="campaignForm.sender_mode === 'explicit'">
-              <select class="form-select form-select-sm" [(ngModel)]="campaignForm.sender_id" aria-label="Select sender email account">
+              <select class="form-select" [(ngModel)]="campaignForm.sender_id" aria-label="Select sender email account">
                 <option value="">-- Select Sender Email Account --</option>
                 <option *ngFor="let s of activeSenders" [value]="s.id">
                   {{ s.sender_name }} &lt;{{ s.email }}&gt; ({{ s.sent_today }}/{{ s.daily_limit }})
                 </option>
               </select>
-              <div *ngIf="activeSenders.length === 0" class="text-danger mt-2" style="font-size: 0.74rem;">
-                <i class="bi bi-exclamation-circle me-1"></i> No active sender IDs yet. Click "+ New Sender" above to configure SMTP or API credentials.
+              <div *ngIf="activeSenders.length === 0" class="text-danger mt-1" style="font-size: 12px;">
+                <i class="bi bi-exclamation-circle me-1"></i>No active sender IDs yet. Add a sender account first.
               </div>
             </div>
 
-            <div *ngIf="campaignForm.sender_mode === 'round_robin'" class="text-muted" style="font-size: 0.74rem;">
-              Distributes emails evenly across your <strong>{{ activeSenders.length }} active sender(s)</strong> while respecting daily limits.
+            <div *ngIf="campaignForm.sender_mode === 'round_robin'" class="text-muted" style="font-size: 12.5px;">
+              Rotates across <strong>{{ activeSenders.length }} active sender(s)</strong> respecting daily caps.
             </div>
 
-            <div class="form-check form-switch mt-2">
+            <div class="form-check form-switch mb-0">
               <input class="form-check-input" llToggleSquash type="checkbox" id="fallbackToggle" [(ngModel)]="campaignForm.fallback_enabled">
-              <label class="form-check-label small text-secondary" for="fallbackToggle">
-                Allow automatic fallback to another active sender if daily cap is reached
+              <label class="form-check-label text-secondary" style="font-size: 12.5px;" for="fallbackToggle">
+                Auto-fallback to another active sender if daily cap is reached
               </label>
             </div>
           </div>
 
           <!-- Audience Filters & Rate Controls -->
-          <div class="row g-2 mb-3">
+          <div class="row g-2">
             <div class="col-6">
-              <label class="form-label fw-semibold mb-1" style="font-size: 0.74rem;">Lead Source Filter</label>
-              <select class="form-select form-select-sm" [(ngModel)]="campaignForm.source_filter">
+              <label class="form-label">Lead Source</label>
+              <select class="form-select" [(ngModel)]="campaignForm.source_filter">
                 <option value="All">All Imported Leads</option>
                 <option value="Google Maps">Google Maps</option>
                 <option value="Excel Import">Excel / CSV Import</option>
@@ -193,8 +171,8 @@
               </select>
             </div>
             <div class="col-6">
-              <label class="form-label fw-semibold mb-1" style="font-size: 0.74rem;">Lead Stage Filter</label>
-              <select class="form-select form-select-sm" [(ngModel)]="campaignForm.status_filter">
+              <label class="form-label">Lead Stage</label>
+              <select class="form-select" [(ngModel)]="campaignForm.status_filter">
                 <option value="All">All Stages</option>
                 <option value="New">Pending (New)</option>
                 <option value="Contacted">Contacted</option>
@@ -202,50 +180,50 @@
               </select>
             </div>
             <div class="col-6">
-              <label class="form-label fw-semibold mb-1" style="font-size: 0.74rem;">Max Batch Limit</label>
-              <input type="number" min="1" max="500" class="form-control form-control-sm" [(ngModel)]="campaignForm.batch_limit">
+              <label class="form-label">Max Batch Limit</label>
+              <input type="number" min="1" max="500" class="form-control" [(ngModel)]="campaignForm.batch_limit">
             </div>
             <div class="col-6">
-              <label class="form-label fw-semibold mb-1" style="font-size: 0.74rem;">Delay Between Emails (sec)</label>
-              <input type="number" min="0" max="300" class="form-control form-control-sm" [(ngModel)]="campaignForm.delay_seconds">
+              <label class="form-label">Delay (sec)</label>
+              <input type="number" min="0" max="300" class="form-control" [(ngModel)]="campaignForm.delay_seconds">
             </div>
           </div>
 
-          <!-- Routing & Safety Toggles -->
-          <div class="d-flex flex-column gap-2 p-2 px-3 rounded-3 border mb-3" style="background: #f8faff;">
+          <!-- Safety Toggles -->
+          <div class="ll-subpanel d-flex flex-column gap-2">
             <div class="form-check form-switch mb-0">
               <input class="form-check-input" llToggleSquash type="checkbox" id="liveWebsiteCheck" [(ngModel)]="campaignForm.website_check_live">
-              <label class="form-check-label small fw-medium text-dark" for="liveWebsiteCheck">
-                Verify live website reachability (HTTP probe; unreachable URLs route to Branch B)
+              <label class="form-check-label text-dark" style="font-size: 12.5px;" for="liveWebsiteCheck">
+                Probe live website reachability (unreachable routes to Branch B)
               </label>
             </div>
             <div class="form-check form-switch mb-0">
               <input class="form-check-input" llToggleSquash type="checkbox" id="allowResendCheck" [(ngModel)]="campaignForm.allow_resend">
-              <label class="form-check-label small text-secondary" for="allowResendCheck">
-                Allow re-sending to previously pitched emails (uncheck for duplicate protection)
+              <label class="form-check-label text-secondary" style="font-size: 12.5px;" for="allowResendCheck">
+                Allow re-sending to previously pitched emails
               </label>
             </div>
             <div class="form-check form-switch mb-0">
               <input class="form-check-input" llToggleSquash type="checkbox" id="scheduleCheck" [(ngModel)]="campaignForm.schedule_enabled">
-              <label class="form-check-label small text-secondary" for="scheduleCheck">
+              <label class="form-check-label text-secondary" style="font-size: 12.5px;" for="scheduleCheck">
                 Schedule for later date/time
               </label>
             </div>
-            <div *ngIf="campaignForm.schedule_enabled" class="mt-1">
-              <input type="datetime-local" class="form-control form-control-sm" [(ngModel)]="campaignForm.scheduled_at">
+            <div *ngIf="campaignForm.schedule_enabled">
+              <input type="datetime-local" class="form-control" [(ngModel)]="campaignForm.scheduled_at">
             </div>
           </div>
 
-          <!-- Dry Run & Launch CTAs -->
+          <!-- CTAs -->
           <div class="d-grid d-sm-flex gap-2" style="grid-template-columns: 1fr 1fr;">
             <app-progress-button
               [state]="dryRunBtnState"
               idleLabel="Dry-Run Preview"
               loadingLabel="Inspecting..."
-              successLabel="Preview Ready!"
+              successLabel="Ready!"
               errorLabel="Error"
-              idleIcon="bi bi-eye-fill"
-              btnClass="btn btn-outline-primary btn-sm bg-white w-100 fw-semibold"
+              idleIcon="bi bi-eye"
+              btnClass="btn btn-outline-primary bg-white w-100"
               (action)="runDryRun()">
             </app-progress-button>
 
@@ -255,8 +233,8 @@
               loadingLabel="Queueing..."
               successLabel="Launched!"
               errorLabel="Failed"
-              idleIcon="bi bi-send-fill"
-              btnClass="btn btn-gradient-emerald btn-sm w-100 fw-bold shadow-xs"
+              idleIcon="bi bi-send"
+              btnClass="btn btn-success w-100"
               [magnetic]="true"
               (action)="launchCampaign()">
             </app-progress-button>
@@ -268,115 +246,103 @@
     <!-- Right: Dry-Run Preview & Recent Campaigns -->
     <div class="col-12 col-lg-7 d-flex flex-column gap-3">
       <!-- Dry-Run Output Card -->
-      <div class="card">
-        <div class="card-header bg-transparent py-3 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div class="ll-dense-table-card">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div>
-            <h6 class="fw-bold mb-0 text-dark" style="font-size: 0.92rem;">
-              <i class="bi bi-diagram-2-fill text-primary me-1"></i> Website Routing Dry-Run Preview
-            </h6>
-            <div class="text-muted" style="font-size: 0.72rem;">
-              Inspects extracted lead emails without sending anything live.
-            </div>
+            <h6 class="ll-card-title text-dark mb-0"><i class="bi bi-diagram-2 text-primary me-2"></i>Website Routing Dry-Run</h6>
+            <div class="text-muted" style="font-size: 12px;">Inspects extracted lead emails without sending live mail.</div>
           </div>
-          <span *ngIf="dryRunResult" class="badge bg-primary-subtle text-primary" style="font-size: 0.7rem;">
+          <span *ngIf="dryRunResult" class="badge bg-primary-subtle text-primary badge-tag">
             {{ dryRunResult.summary.eligibleCount }} Ready / {{ dryRunResult.summary.totalLeadsScanned }} Scanned
           </span>
         </div>
 
-        <div class="card-body p-3" *ngIf="!dryRunResult">
+        <div class="p-3" *ngIf="!dryRunResult">
           <div class="ll-empty-studio py-4">
-            <div class="ll-page-icon bg-primary-subtle text-primary mx-auto mb-3" style="box-shadow: none;">
-              <i class="bi bi-eye fs-4"></i>
+            <div class="ll-page-icon bg-primary-subtle text-primary mx-auto mb-2">
+              <i class="bi bi-eye"></i>
             </div>
-            <h6 class="fw-bold text-dark mb-1">Run a Dry-Run Preview Before Sending</h6>
-            <p class="text-muted small mx-auto mb-3" style="max-width: 420px;">
-              Verify which leads route to <strong>Branch A (Growth, UI &amp; Marketing)</strong> vs <strong>Branch B (Web Development &amp; Launch)</strong>, check DND/duplicate skips, and preview exact rendered emails.
+            <div class="fw-bold text-dark mb-1" style="font-size: 14px;">Run a Dry-Run Preview Before Sending</div>
+            <p class="text-muted mb-3" style="font-size: 13px;">
+              Verify which leads route to Branch A (Growth &amp; UI) vs Branch B (Web Dev &amp; Launch), plus DND/duplicate skips.
             </p>
-            <button type="button" class="btn btn-outline-primary btn-sm bg-white px-4" (click)="runDryRun()">
-              <i class="bi bi-eye-fill me-1"></i> Generate Dry-Run Preview
+            <button type="button" class="btn btn-outline-primary bg-white" (click)="runDryRun()">
+              <i class="bi bi-eye"></i> Generate Dry-Run Preview
             </button>
           </div>
         </div>
 
         <div *ngIf="dryRunResult">
-          <!-- Branch Breakdown Summary -->
-          <div class="px-3 pt-2 pb-3 border-bottom d-flex flex-wrap gap-2">
-            <span class="badge bg-info-subtle text-info px-2 py-1" style="font-size: 0.72rem;">
-              <i class="bi bi-globe2 me-1"></i> Branch A (Has Website): {{ dryRunResult.summary.branchACount }}
-            </span>
-            <span class="badge bg-warning-subtle text-dark px-2 py-1" style="font-size: 0.72rem;">
-              <i class="bi bi-code-square me-1"></i> Branch B (No Website): {{ dryRunResult.summary.branchBCount }}
-            </span>
-            <span class="badge bg-secondary-subtle text-secondary px-2 py-1" style="font-size: 0.72rem;">
-              <i class="bi bi-skip-forward me-1"></i> Skipped: {{ dryRunResult.summary.skippedCount }}
-              (DND: {{ dryRunResult.summary.dndSkippedCount }}, Dup: {{ dryRunResult.summary.duplicateSkippedCount }})
+          <div class="px-3 py-2 border-bottom d-flex flex-wrap gap-2">
+            <span class="badge bg-info-subtle text-info badge-tag">Branch A (Has Website): {{ dryRunResult.summary.branchACount }}</span>
+            <span class="badge bg-warning-subtle text-dark badge-tag">Branch B (No Website): {{ dryRunResult.summary.branchBCount }}</span>
+            <span class="badge bg-light text-secondary border badge-tag">
+              Skipped: {{ dryRunResult.summary.skippedCount }} (DND: {{ dryRunResult.summary.dndSkippedCount }}, Dup: {{ dryRunResult.summary.duplicateSkippedCount }})
             </span>
           </div>
 
-          <!-- Mobile Dry-Run Cards -->
+          <!-- Mobile Cards -->
           <div class="d-block d-md-none p-3">
             <div *ngFor="let item of dryRunResult.items | paginate:dryRunPage:10" class="ll-lead-card">
               <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
-                <div class="min-w-0">
-                  <div class="fw-bold text-dark text-truncate" style="font-size: 0.88rem;">{{ item.company_name || item.recipient_name }}</div>
-                  <div class="font-monospace text-primary small text-truncate">{{ item.recipient_email }}</div>
+                <div style="min-width: 0;">
+                  <div class="fw-bold text-dark text-truncate" style="font-size: 14px;">{{ item.company_name || item.recipient_name }}</div>
+                  <div class="font-monospace text-primary text-truncate" style="font-size: 12.5px;">{{ item.recipient_email }}</div>
                 </div>
-                <span class="badge flex-shrink-0" [class.bg-success-subtle]="item.status === 'Queued'" [class.text-success]="item.status === 'Queued'" [class.bg-secondary-subtle]="item.status === 'Skipped'" [class.text-secondary]="item.status === 'Skipped'">
+                <span class="badge badge-tag flex-shrink-0" [class.bg-success-subtle]="item.status === 'Queued'" [class.text-success]="item.status === 'Queued'" [class.bg-light]="item.status === 'Skipped'" [class.text-secondary]="item.status === 'Skipped'">
                   {{ item.status === 'Queued' ? 'Ready' : 'Skipped' }}
                 </span>
               </div>
               <div class="d-flex flex-wrap gap-1 my-2">
-                <span class="badge" [class.bg-info-subtle]="item.routing_branch === 'has_website'" [class.text-info]="item.routing_branch === 'has_website'" [class.bg-warning-subtle]="item.routing_branch === 'no_website'" [class.text-dark]="item.routing_branch === 'no_website'" style="font-size: 0.68rem;">
-                  {{ item.routing_branch === 'has_website' ? 'Branch A: Growth/UI/SMM' : 'Branch B: Web Dev/Launch' }}
+                <span class="badge badge-tag" [class.bg-info-subtle]="item.routing_branch === 'has_website'" [class.text-info]="item.routing_branch === 'has_website'" [class.bg-warning-subtle]="item.routing_branch === 'no_website'" [class.text-dark]="item.routing_branch === 'no_website'">
+                  {{ item.routing_branch === 'has_website' ? 'Branch A: Growth/UI' : 'Branch B: Web Dev' }}
                 </span>
-                <span *ngIf="item.detected_website" class="badge bg-light text-dark border text-truncate" style="max-width: 180px; font-size: 0.66rem;">{{ item.detected_website }}</span>
+                <span *ngIf="item.detected_website" class="badge bg-light text-dark border text-truncate" style="max-width: 180px;">{{ item.detected_website }}</span>
               </div>
-              <div *ngIf="item.error_reason" class="text-danger small mb-2">{{ item.error_reason }}</div>
+              <div *ngIf="item.error_reason" class="text-danger mb-2" style="font-size: 12px;">{{ item.error_reason }}</div>
               <div class="d-flex justify-content-between align-items-center pt-2 border-top border-light">
                 <small class="text-muted text-truncate">From: {{ item.sender_email }}</small>
-                <button type="button" class="btn btn-outline-primary btn-sm px-2" (click)="openPreviewModal(item)">Preview Email</button>
+                <button type="button" class="btn btn-outline-primary bg-white" (click)="openPreviewModal(item)">Preview</button>
               </div>
             </div>
           </div>
 
-          <!-- Desktop Dry-Run Table -->
-          <div class="table-responsive d-none d-md-block">
-            <table class="table table-hover align-middle mb-0 table-sm">
-              <thead class="table-light">
+          <!-- Desktop Dense Table -->
+          <div class="ll-dense-table-wrap d-none d-md-block">
+            <table class="ll-dense-table">
+              <thead>
                 <tr>
                   <th>RECIPIENT</th>
-                  <th>WEBSITE STATUS</th>
-                  <th>ROUTED TEMPLATE</th>
-                  <th>SEND FROM</th>
+                  <th>WEBSITE</th>
+                  <th>TEMPLATE</th>
+                  <th>SENDER</th>
                   <th>STATUS</th>
-                  <th class="text-end">PREVIEW</th>
+                  <th style="width: 72px;" class="text-end">VIEW</th>
                 </tr>
               </thead>
               <tbody>
                 <tr *ngFor="let item of dryRunResult.items | paginate:dryRunPage:10">
-                  <td>
-                    <div class="fw-semibold text-dark" style="font-size: 0.8rem;">{{ item.company_name || item.recipient_name }}</div>
-                    <small class="font-monospace text-primary">{{ item.recipient_email }}</small>
+                  <td style="max-width: 190px;">
+                    <div class="fw-semibold text-dark text-truncate">{{ item.company_name || item.recipient_name }}</div>
+                    <small class="font-monospace text-primary text-truncate d-block">{{ item.recipient_email }}</small>
                   </td>
-                  <td>
-                    <span *ngIf="item.website_status === 'valid_website'" class="badge bg-success-subtle text-success mb-1 d-inline-block" style="font-size: 0.65rem;">Valid URL</span>
-                    <span *ngIf="item.website_status === 'unreachable_website'" class="badge bg-warning-subtle text-dark mb-1 d-inline-block" style="font-size: 0.65rem;">Unreachable</span>
-                    <span *ngIf="item.website_status === 'no_website'" class="badge bg-danger-subtle text-danger mb-1 d-inline-block" style="font-size: 0.65rem;">No Website</span>
-                    <div *ngIf="item.detected_website" class="text-muted text-truncate" style="max-width: 150px; font-size: 0.7rem;" [title]="item.detected_website">{{ item.detected_website }}</div>
+                  <td style="max-width: 140px;">
+                    <span *ngIf="item.website_status === 'valid_website'" class="badge bg-success-subtle text-success badge-tag">Valid</span>
+                    <span *ngIf="item.website_status === 'unreachable_website'" class="badge bg-warning-subtle text-dark badge-tag">Unreachable</span>
+                    <span *ngIf="item.website_status === 'no_website'" class="badge bg-danger-subtle text-danger badge-tag">No Site</span>
                   </td>
-                  <td>
-                    <span class="badge" [class.bg-info-subtle]="item.routing_branch === 'has_website'" [class.text-info]="item.routing_branch === 'has_website'" [class.bg-warning-subtle]="item.routing_branch === 'no_website'" [class.text-dark]="item.routing_branch === 'no_website'" style="font-size: 0.68rem;">
+                  <td style="max-width: 145px;">
+                    <span class="badge badge-tag text-truncate d-inline-block" style="max-width: 135px;" [class.bg-info-subtle]="item.routing_branch === 'has_website'" [class.text-info]="item.routing_branch === 'has_website'" [class.bg-warning-subtle]="item.routing_branch === 'no_website'" [class.text-dark]="item.routing_branch === 'no_website'">
                       {{ item.template_name }}
                     </span>
                   </td>
-                  <td><small class="font-monospace text-secondary">{{ item.sender_email }}</small></td>
-                  <td>
-                    <span *ngIf="item.status === 'Queued'" class="badge bg-success-subtle text-success">Ready</span>
-                    <span *ngIf="item.status === 'Skipped'" class="badge bg-secondary-subtle text-secondary" [title]="item.error_reason || ''">Skipped</span>
-                    <div *ngIf="item.error_reason" class="text-danger text-truncate" style="max-width: 140px; font-size: 0.68rem;" [title]="item.error_reason">{{ item.error_reason }}</div>
+                  <td style="max-width: 150px;"><small class="font-monospace text-secondary text-truncate d-block">{{ item.sender_email }}</small></td>
+                  <td style="max-width: 110px;">
+                    <span *ngIf="item.status === 'Queued'" class="badge bg-success-subtle text-success badge-tag">Ready</span>
+                    <span *ngIf="item.status === 'Skipped'" class="badge bg-light text-secondary border badge-tag" [title]="item.error_reason || ''">Skipped</span>
                   </td>
                   <td class="text-end">
-                    <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" (click)="openPreviewModal(item)">
+                    <button type="button" class="btn btn-outline-secondary btn-action-icon bg-white" (click)="openPreviewModal(item)" aria-label="Preview email">
                       <i class="bi bi-envelope-open"></i>
                     </button>
                   </td>
@@ -390,58 +356,57 @@
 
       <!-- Recent Campaign Batches -->
       <div class="card">
-        <div class="card-header bg-transparent py-3 px-3 d-flex align-items-center justify-content-between">
-          <span class="fw-bold text-dark" style="font-size: 0.9rem;">
-            <i class="bi bi-clock-history text-primary me-1"></i> Campaign Runs
-          </span>
-          <span class="badge bg-light text-secondary border" style="font-size: 0.7rem;">{{ campaigns.length }} Runs</span>
+        <div class="card-header d-flex align-items-center justify-content-between gap-2">
+          <span class="ll-card-title text-dark"><i class="bi bi-clock-history text-primary me-2"></i>Campaign Runs</span>
+          <span class="badge bg-light text-secondary border badge-tag">{{ campaigns.length }} Runs</span>
         </div>
 
-        <div *ngIf="campaigns.length === 0" class="p-4 text-center text-muted small">
-          No email campaigns launched yet. Run a Dry-Run preview and launch your first outreach batch!
-        </div>
+        <div class="card-body">
+          <div *ngIf="campaigns.length === 0" class="text-center text-muted py-3" style="font-size: 13px;">
+            No email campaigns launched yet. Run a Dry-Run preview and launch your first outreach batch.
+          </div>
 
-        <div *ngIf="campaigns.length > 0" class="p-3">
-          <div *ngFor="let c of campaigns | paginate:campaignsPage:10" class="ll-lead-card">
-            <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
-              <div>
-                <div class="fw-bold text-dark" style="font-size: 0.9rem;">{{ c.name }}</div>
-                <div class="text-muted small">
-                  Sender: <span class="font-monospace text-dark">{{ c.sender_mode === 'round_robin' ? 'Round-Robin Pool' : (c.sender_email || 'Selected Sender') }}</span>
-                  &bull; Delay: {{ c.delay_seconds }}s
+          <div *ngIf="campaigns.length > 0" class="d-flex flex-column gap-2">
+            <div *ngFor="let c of campaigns | paginate:campaignsPage:10" class="ll-lead-card mb-0">
+              <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
+                <div>
+                  <div class="fw-bold text-dark" style="font-size: 14px;">{{ c.name }}</div>
+                  <div class="text-muted" style="font-size: 12px;">
+                    Sender: <span class="font-monospace text-dark">{{ c.sender_mode === 'round_robin' ? 'Round-Robin Pool' : (c.sender_email || 'Selected Sender') }}</span>
+                    &bull; Delay: {{ c.delay_seconds }}s
+                  </div>
                 </div>
+                <span class="badge text-uppercase badge-tag"
+                  [class.bg-success-subtle]="c.status === 'completed'" [class.text-success]="c.status === 'completed'"
+                  [class.bg-primary-subtle]="c.status === 'running' || c.status === 'queued'" [class.text-primary]="c.status === 'running' || c.status === 'queued'"
+                  [class.bg-warning-subtle]="c.status === 'paused' || c.status === 'scheduled'" [class.text-dark]="c.status === 'paused' || c.status === 'scheduled'">
+                  {{ c.status }}
+                </span>
               </div>
-              <span class="badge text-uppercase"
-                [class.bg-success-subtle]="c.status === 'completed'" [class.text-success]="c.status === 'completed'"
-                [class.bg-primary-subtle]="c.status === 'running' || c.status === 'queued'" [class.text-primary]="c.status === 'running' || c.status === 'queued'"
-                [class.bg-warning-subtle]="c.status === 'paused' || c.status === 'scheduled'" [class.text-dark]="c.status === 'paused' || c.status === 'scheduled'"
-                style="font-size: 0.68rem;">
-                {{ c.status }}
-              </span>
-            </div>
 
-            <div class="d-flex flex-wrap gap-2 mb-2" style="font-size: 0.74rem;">
-              <span class="badge bg-light text-dark border">Total: {{ c.total_targets }}</span>
-              <span class="badge bg-info-subtle text-info">Queued: {{ c.queued_count }}</span>
-              <span class="badge bg-success-subtle text-success">Sent: {{ c.sent_count }}</span>
-              <span class="badge bg-secondary-subtle text-secondary">Skipped: {{ c.skipped_count }}</span>
-              <span *ngIf="c.failed_count > 0" class="badge bg-danger-subtle text-danger">Failed: {{ c.failed_count }}</span>
-            </div>
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <span class="badge bg-light text-dark border badge-tag">Total: {{ c.total_targets }}</span>
+                <span class="badge bg-info-subtle text-info badge-tag">Queued: {{ c.queued_count }}</span>
+                <span class="badge bg-success-subtle text-success badge-tag">Sent: {{ c.sent_count }}</span>
+                <span class="badge bg-light text-secondary border badge-tag">Skipped: {{ c.skipped_count }}</span>
+                <span *ngIf="c.failed_count > 0" class="badge bg-danger-subtle text-danger badge-tag">Failed: {{ c.failed_count }}</span>
+              </div>
 
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top border-light">
-              <small class="text-muted" style="font-size: 0.7rem;">
-                {{ c.scheduled_at && c.status === 'scheduled' ? ('Scheduled: ' + (c.scheduled_at | date:'short')) : (c.created_at | date:'short') }}
-              </small>
-              <div class="d-flex gap-2">
-                <button *ngIf="c.status === 'running' || c.status === 'queued' || c.status === 'scheduled'" type="button" class="btn btn-outline-warning btn-sm px-2" (click)="pauseCampaign(c)">Pause</button>
-                <button *ngIf="c.status === 'paused'" type="button" class="btn btn-outline-success btn-sm px-2" (click)="resumeCampaign(c)">Resume</button>
-                <button *ngIf="c.failed_count > 0" type="button" class="btn btn-outline-danger btn-sm px-2" (click)="retryFailed(c)">Retry Failed ({{ c.failed_count }})</button>
-                <button type="button" class="btn btn-outline-primary btn-sm px-2" (click)="logFilters.campaign_id = c.id; activeTab = 'logs'; loadLogs()">View Logs</button>
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top border-light">
+                <small class="text-muted">
+                  {{ c.scheduled_at && c.status === 'scheduled' ? ('Scheduled: ' + (c.scheduled_at | date:'short')) : (c.created_at | date:'short') }}
+                </small>
+                <div class="d-flex gap-2">
+                  <button *ngIf="c.status === 'running' || c.status === 'queued' || c.status === 'scheduled'" type="button" class="btn btn-outline-warning bg-white" (click)="pauseCampaign(c)">Pause</button>
+                  <button *ngIf="c.status === 'paused'" type="button" class="btn btn-outline-success bg-white" (click)="resumeCampaign(c)">Resume</button>
+                  <button *ngIf="c.failed_count > 0" type="button" class="btn btn-outline-danger bg-white" (click)="retryFailed(c)">Retry ({{ c.failed_count }})</button>
+                  <button type="button" class="btn btn-outline-primary bg-white" (click)="logFilters.campaign_id = c.id; activeTab = 'logs'; loadLogs()">View Logs</button>
+                </div>
               </div>
             </div>
           </div>
-          <app-table-pagination [totalItems]="campaigns.length" [(page)]="campaignsPage" [pageSize]="10"></app-table-pagination>
         </div>
+        <app-table-pagination [totalItems]="campaigns.length" [(page)]="campaignsPage" [pageSize]="10"></app-table-pagination>
       </div>
     </div>
   </div>
@@ -449,25 +414,25 @@
   <!-- ======================================================================= -->
   <!-- TAB 2: MULTI-SENDER ACCOUNTS & ENCRYPTED SECRET VAULT                   -->
   <!-- ======================================================================= -->
-  <div *ngIf="activeTab === 'senders'">
-    <div class="alert alert-info border-0 shadow-xs py-2 px-3 mb-3 d-flex align-items-center gap-2" style="font-size: 0.78rem; border-radius: 12px;">
-      <i class="bi bi-shield-lock-fill fs-5 text-primary flex-shrink-0"></i>
+  <div *ngIf="activeTab === 'senders'" class="d-flex flex-column gap-3">
+    <div class="alert alert-info border-0 d-flex align-items-center gap-2 py-2 px-3 mb-0">
+      <i class="bi bi-shield-lock-fill text-primary flex-shrink-0"></i>
       <div>
-        <strong>Zero-Exposure Secret Protection:</strong> SMTP passwords &amp; Mail API keys are AES-256-GCM encrypted server-side (or resolved via server env variables). The browser only ever receives a masked indicator (e.g. <code>••••abcd</code>).
+        <strong>Zero-Exposure Secrets:</strong> SMTP passwords &amp; API keys are AES-256-GCM encrypted server-side or read from env vars; the browser only receives a masked hint (e.g. <code>••••abcd</code>).
       </div>
     </div>
 
-    <div *ngIf="senders.length === 0" class="card p-4">
+    <div *ngIf="senders.length === 0" class="card p-3">
       <div class="ll-empty-studio">
-        <div class="ll-page-icon bg-primary-subtle text-primary mx-auto mb-3" style="box-shadow: none;">
-          <i class="bi bi-envelope-at-fill fs-4"></i>
+        <div class="ll-page-icon bg-primary-subtle text-primary mx-auto mb-2">
+          <i class="bi bi-envelope-at"></i>
         </div>
-        <h6 class="fw-bold text-dark mb-1">No Sender Accounts Configured Yet</h6>
-        <p class="text-muted small mx-auto mb-3" style="max-width: 400px;">
-          Add one or more sender email IDs (Gmail SMTP, Custom SMTP, Resend, SendGrid, Brevo) so you can choose which identity sends each campaign.
+        <div class="fw-bold text-dark mb-1" style="font-size: 14px;">No Sender Accounts Configured</div>
+        <p class="text-muted mb-3" style="font-size: 13px;">
+          Add one or more sender email IDs (Gmail SMTP, Custom SMTP, Resend, SendGrid, Brevo).
         </p>
-        <button type="button" class="btn btn-gradient-primary btn-sm px-4" (click)="openAddSenderModal()">
-          <i class="bi bi-plus-lg me-1"></i> Add First Sender Account
+        <button type="button" class="btn btn-primary" (click)="openAddSenderModal()">
+          <i class="bi bi-plus-lg"></i> Add First Sender Account
         </button>
       </div>
     </div>
@@ -475,58 +440,51 @@
     <div *ngIf="senders.length > 0" class="row g-3">
       <div *ngFor="let s of senders" class="col-12 col-md-6 col-xl-4">
         <div class="card h-100">
-          <div class="card-body p-3 d-flex flex-column justify-content-between gap-3">
-            <div>
-              <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
-                <div class="d-flex align-items-center gap-2 min-w-0">
-                  <div class="ll-avatar-badge">{{ (s.sender_name || 'EM').trim().slice(0, 2).toUpperCase() }}</div>
-                  <div class="min-w-0">
-                    <div class="fw-bold text-dark text-truncate" style="font-size: 0.92rem;">{{ s.sender_name }}</div>
-                    <div class="font-monospace text-primary small text-truncate">{{ s.email }}</div>
-                  </div>
+          <div class="card-body d-flex flex-column justify-content-between gap-2">
+            <div class="d-flex flex-column gap-2">
+              <div class="d-flex align-items-start justify-content-between gap-2">
+                <div style="min-width: 0;">
+                  <div class="fw-bold text-dark text-truncate" style="font-size: 15px;">{{ s.sender_name }}</div>
+                  <div class="font-monospace text-primary text-truncate" style="font-size: 12.5px;">{{ s.email }}</div>
                 </div>
                 <div class="form-check form-switch m-0 flex-shrink-0">
                   <input class="form-check-input" llToggleSquash type="checkbox" [checked]="s.is_active" (change)="toggleSenderActive(s)" [attr.aria-label]="'Toggle ' + s.email">
                 </div>
               </div>
 
-              <div class="d-flex flex-wrap gap-1 mb-2">
-                <span class="badge bg-primary-subtle text-primary text-uppercase" style="font-size: 0.66rem;">{{ s.provider }}</span>
-                <span class="badge bg-light text-dark border font-monospace" style="font-size: 0.66rem;">
-                  <i class="bi bi-key-fill text-warning me-1"></i>{{ s.secret_hint }}
-                </span>
-                <span *ngIf="s.last_verified_at" class="badge bg-success-subtle text-success" style="font-size: 0.66rem;">
-                  <i class="bi bi-patch-check-fill me-1"></i>Verified
-                </span>
+              <div class="d-flex flex-wrap gap-1">
+                <span class="badge bg-primary-subtle text-primary text-uppercase badge-tag">{{ s.provider }}</span>
+                <span class="badge bg-light text-dark border font-monospace badge-tag">{{ s.secret_hint }}</span>
+                <span *ngIf="s.last_verified_at" class="badge bg-success-subtle text-success badge-tag">Verified</span>
               </div>
 
-              <div class="p-2 rounded-3 bg-light small">
+              <div class="ll-subpanel" style="font-size: 12.5px;">
                 <div class="d-flex justify-content-between mb-1">
-                  <span class="text-muted">Daily Send Quota:</span>
+                  <span class="text-muted">Daily Send Quota</span>
                   <strong class="font-monospace text-dark">{{ s.sent_today }} / {{ s.daily_limit }}</strong>
                 </div>
                 <div *ngIf="s.smtp_host" class="text-muted text-truncate">
                   Host: <span class="font-monospace text-dark">{{ s.smtp_host }}:{{ s.smtp_port }}</span>
                 </div>
-                <div *ngIf="s.last_error" class="text-danger mt-1" style="font-size: 0.72rem;">
+                <div *ngIf="s.last_error" class="text-danger mt-1" style="font-size: 12px;">
                   <i class="bi bi-exclamation-triangle me-1"></i>{{ s.last_error }}
                 </div>
               </div>
             </div>
 
-            <div class="d-flex align-items-center justify-content-between gap-2 pt-2 border-top border-light">
-              <button type="button" class="btn btn-outline-success btn-sm bg-white px-2 flex-grow-1" (click)="openTestSenderModal(s)">
-                <i class="bi bi-plug-fill me-1"></i> Test
+            <div class="d-flex align-items-center gap-2 pt-2 border-top border-light">
+              <button type="button" class="btn btn-outline-success bg-white flex-grow-1" (click)="openTestSenderModal(s)">
+                <i class="bi bi-plug"></i> Test
               </button>
-              <button type="button" class="btn btn-outline-primary btn-sm bg-white px-2 flex-grow-1" (click)="openEditSenderModal(s)">
-                <i class="bi bi-pencil me-1"></i> Edit
+              <button type="button" class="btn btn-outline-primary bg-white flex-grow-1" (click)="openEditSenderModal(s)">
+                <i class="bi bi-pencil"></i> Edit
               </button>
               <app-hold-confirm-button
                 idleLabel="Delete"
                 holdLabel="Hold..."
                 confirmedLabel="Deleted!"
                 iconClass="bi bi-trash"
-                btnClass="btn btn-outline-danger btn-sm bg-white px-2"
+                btnClass="btn btn-outline-danger bg-white"
                 (confirmed)="deleteSender(s)">
               </app-hold-confirm-button>
             </div>
@@ -542,12 +500,12 @@
   <div *ngIf="activeTab === 'templates'" class="row g-3">
     <div class="col-12">
       <div class="ll-h-scroll-fade">
-        <div class="nav nav-pills ll-segmented" llTabGlide role="tablist" aria-label="Choose template branch">
+        <div class="nav nav-pills ll-dense-tabs" llTabGlide role="tablist" aria-label="Choose template branch">
           <button type="button" role="tab" [attr.aria-selected]="activeTemplateBranch === 'has_website'" class="nav-link" [class.active]="activeTemplateBranch === 'has_website'" (click)="activeTemplateBranch = 'has_website'">
-            <i class="bi bi-globe2 me-1"></i> Branch A: Website Exists (Growth, UI &amp; Marketing)
+            <i class="bi bi-globe2 me-1"></i> Branch A: Website Exists
           </button>
           <button type="button" role="tab" [attr.aria-selected]="activeTemplateBranch === 'no_website'" class="nav-link" [class.active]="activeTemplateBranch === 'no_website'" (click)="activeTemplateBranch = 'no_website'">
-            <i class="bi bi-laptop me-1"></i> Branch B: No Website (Web Dev &amp; Digital Launch)
+            <i class="bi bi-laptop me-1"></i> Branch B: No Website
           </button>
         </div>
       </div>
@@ -556,39 +514,39 @@
     <!-- Template Editor -->
     <div class="col-12 col-lg-7">
       <div class="card h-100">
-        <div class="card-header bg-transparent py-3 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <div>
-            <h6 class="fw-bold mb-0 text-dark" style="font-size: 0.92rem;">{{ currentEditingTemplate.name }}</h6>
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div style="min-width: 0;">
+            <h6 class="ll-card-title text-dark mb-0 text-truncate">{{ currentEditingTemplate.name }}</h6>
             <small class="text-muted">
-              Triggered automatically when lead {{ activeTemplateBranch === 'has_website' ? 'has a valid website URL' : 'has NO website or unreachable URL' }}.
+              Triggered when lead {{ activeTemplateBranch === 'has_website' ? 'has a valid website' : 'has NO website or unreachable URL' }}.
             </small>
           </div>
           <div class="d-flex gap-2">
-            <button type="button" class="btn btn-outline-secondary btn-sm bg-white" (click)="resetCurrentTemplate()">Reset Default</button>
-            <button type="button" class="btn btn-gradient-primary btn-sm px-3" [disabled]="isSavingTemplate" (click)="saveCurrentTemplate()">
+            <button type="button" class="btn btn-outline-secondary bg-white" (click)="resetCurrentTemplate()">Reset</button>
+            <button type="button" class="btn btn-primary" [disabled]="isSavingTemplate" (click)="saveCurrentTemplate()">
               {{ isSavingTemplate ? 'Saving...' : 'Save Template' }}
             </button>
           </div>
         </div>
-        <div class="card-body p-3">
-          <div class="mb-3">
-            <label class="form-label fw-semibold mb-1" style="font-size: 0.76rem;">Template Display Name</label>
-            <input type="text" class="form-control form-control-sm" [(ngModel)]="currentEditingTemplate.name">
+        <div class="card-body">
+          <div>
+            <label class="form-label">Template Display Name</label>
+            <input type="text" class="form-control" [(ngModel)]="currentEditingTemplate.name">
           </div>
-          <div class="mb-3">
-            <label class="form-label fw-semibold mb-1" style="font-size: 0.76rem;">Email Subject Line</label>
-            <input type="text" class="form-control form-control-sm" [(ngModel)]="currentEditingTemplate.subject">
+          <div>
+            <label class="form-label">Email Subject Line</label>
+            <input type="text" class="form-control" [(ngModel)]="currentEditingTemplate.subject">
           </div>
-          <div class="mb-2">
+          <div>
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
-              <label class="form-label fw-semibold mb-0" style="font-size: 0.76rem;">Email Body (HTML or Plain Text)</label>
+              <label class="form-label mb-0">Email Body (HTML or Plain Text)</label>
               <div class="d-flex flex-wrap gap-1">
-                <button *ngFor="let tok of templateTokens" type="button" class="btn btn-light btn-sm border py-0 px-2 font-monospace" style="min-height: 24px !important; font-size: 0.68rem;" (click)="insertToken(tok)">
+                <button *ngFor="let tok of templateTokens" type="button" class="btn btn-outline-secondary bg-white font-monospace" (click)="insertToken(tok)">
                   + {{ tok }}
                 </button>
               </div>
             </div>
-            <textarea class="form-control font-monospace" rows="12" style="font-size: 0.78rem;" [(ngModel)]="currentEditingTemplate.body_html"></textarea>
+            <textarea class="form-control font-monospace" rows="12" [(ngModel)]="currentEditingTemplate.body_html"></textarea>
           </div>
         </div>
       </div>
@@ -597,18 +555,16 @@
     <!-- Live Rendered Preview -->
     <div class="col-12 col-lg-5">
       <div class="card h-100">
-        <div class="card-header bg-transparent py-3 px-3">
-          <h6 class="fw-bold mb-0 text-dark" style="font-size: 0.9rem;">
-            <i class="bi bi-eye-fill text-primary me-1"></i> Live Personalized Preview
-          </h6>
+        <div class="card-header">
+          <h6 class="ll-card-title text-dark mb-0"><i class="bi bi-eye text-primary me-2"></i>Live Personalized Preview</h6>
         </div>
-        <div class="card-body p-3">
-          <div class="p-2 px-3 rounded-3 bg-light border mb-3 small">
+        <div class="card-body">
+          <div class="ll-subpanel" style="font-size: 12.5px;">
             <div><strong class="text-muted">To:</strong> rahul&#64;acme-studio.in</div>
             <div><strong class="text-muted">Branch:</strong> {{ activeTemplateBranch === 'has_website' ? 'Website Exists (acme-studio.in)' : 'No Website Detected' }}</div>
             <div class="mt-1"><strong class="text-muted">Subject:</strong> <span class="fw-semibold text-dark">{{ currentEditingTemplate.subject }}</span></div>
           </div>
-          <div class="border rounded-3 p-3 bg-white" [innerHTML]="renderSampleTemplatePreview()"></div>
+          <div class="border rounded-2 p-3 bg-white" style="border-radius: 6px !important;" [innerHTML]="renderSampleTemplatePreview()"></div>
         </div>
       </div>
     </div>
@@ -617,58 +573,45 @@
   <!-- ======================================================================= -->
   <!-- TAB 4: OUTREACH AUDIT & DELIVERY LOGS                                   -->
   <!-- ======================================================================= -->
-  <div *ngIf="activeTab === 'logs'">
-    <!-- Filter Bar -->
-    <div class="card mb-3">
-      <div class="card-body p-3">
-        <div class="row g-2 align-items-center">
-          <div class="col-12 col-md-4">
-            <div class="input-group input-group-sm">
-              <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
-              <input type="text" class="form-control border-start-0" placeholder="Search email, company, website..." [(ngModel)]="logFilters.search" (input)="loadLogs()">
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <select class="form-select form-select-sm" [(ngModel)]="logFilters.campaign_id" (change)="loadLogs()" aria-label="Filter by campaign">
-              <option value="All">All Campaigns</option>
-              <option *ngFor="let c of campaigns" [value]="c.id">{{ c.name }}</option>
-            </select>
-          </div>
-          <div class="col-6 col-md-2">
-            <select class="form-select form-select-sm" [(ngModel)]="logFilters.status" (change)="loadLogs()" aria-label="Filter by delivery status">
-              <option value="All">All Statuses</option>
-              <option value="Queued">Queued</option>
-              <option value="Sent">Sent</option>
-              <option value="Failed">Failed</option>
-              <option value="Skipped">Skipped</option>
-            </select>
-          </div>
-          <div class="col-6 col-md-2">
-            <select class="form-select form-select-sm" [(ngModel)]="logFilters.branch" (change)="loadLogs()" aria-label="Filter by routing branch">
-              <option value="All">All Branches</option>
-              <option value="has_website">Branch A (Website)</option>
-              <option value="no_website">Branch B (No Website)</option>
-            </select>
-          </div>
-          <div class="col-6 col-md-1">
-            <button type="button" class="btn btn-outline-secondary btn-sm bg-white w-100" (click)="loadLogs()" title="Refresh logs" aria-label="Refresh logs">
-              <i class="bi bi-arrow-clockwise"></i>
-            </button>
+  <div *ngIf="activeTab === 'logs'" class="d-flex flex-column gap-3">
+    <section class="ll-dense-filters" aria-label="Filter email outreach logs">
+      <div class="ll-dense-filter-row">
+        <div style="flex: 1 1 220px; min-width: 180px;">
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" class="form-control border-start-0" placeholder="Search email, company, website..." [(ngModel)]="logFilters.search" (input)="loadLogs()">
           </div>
         </div>
+        <select class="form-select" style="width: auto; min-width: 150px;" [(ngModel)]="logFilters.campaign_id" (change)="loadLogs()" aria-label="Filter by campaign">
+          <option value="All">All Campaigns</option>
+          <option *ngFor="let c of campaigns" [value]="c.id">{{ c.name }}</option>
+        </select>
+        <select class="form-select" style="width: auto; min-width: 120px;" [(ngModel)]="logFilters.status" (change)="loadLogs()" aria-label="Filter by delivery status">
+          <option value="All">All Statuses</option>
+          <option value="Queued">Queued</option>
+          <option value="Sent">Sent</option>
+          <option value="Failed">Failed</option>
+          <option value="Skipped">Skipped</option>
+        </select>
+        <select class="form-select" style="width: auto; min-width: 140px;" [(ngModel)]="logFilters.branch" (change)="loadLogs()" aria-label="Filter by routing branch">
+          <option value="All">All Branches</option>
+          <option value="has_website">Branch A (Website)</option>
+          <option value="no_website">Branch B (No Website)</option>
+        </select>
+        <button type="button" class="btn btn-outline-secondary btn-action-icon bg-white" (click)="loadLogs()" title="Refresh logs" aria-label="Refresh logs">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
       </div>
-    </div>
+    </section>
 
-    <div class="card">
-      <div *ngIf="logs.length === 0" class="p-4">
+    <div class="ll-dense-table-card">
+      <div *ngIf="logs.length === 0" class="p-3">
         <div class="ll-empty-studio">
-          <div class="ll-page-icon bg-info-subtle text-primary mx-auto mb-3" style="box-shadow: none;">
-            <i class="bi bi-journal-check fs-4"></i>
+          <div class="ll-page-icon bg-info-subtle text-primary mx-auto mb-2">
+            <i class="bi bi-journal-check"></i>
           </div>
-          <h6 class="fw-bold text-dark mb-1">No Outreach Logs Found</h6>
-          <p class="text-muted small mb-0 mx-auto" style="max-width: 380px;">
-            Launch an Automated Email Campaign to inspect real-time website routing, chosen sender IDs, delivery status, and timestamps here.
-          </p>
+          <div class="fw-bold text-dark mb-1" style="font-size: 14px;">No Outreach Logs Found</div>
+          <p class="text-muted mb-0" style="font-size: 13px;">Launch a campaign to view routing, sender IDs, and delivery status here.</p>
         </div>
       </div>
 
@@ -676,74 +619,70 @@
       <div *ngIf="logs.length > 0" class="d-block d-md-none p-3">
         <div *ngFor="let l of logs | paginate:logsPage:10" class="ll-lead-card">
           <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
-            <div class="min-w-0">
-              <div class="fw-bold text-dark text-truncate" style="font-size: 0.88rem;">{{ l.company_name || l.recipient_name || l.recipient_email }}</div>
-              <div class="font-monospace text-primary small text-truncate">{{ l.recipient_email }}</div>
+            <div style="min-width: 0;">
+              <div class="fw-bold text-dark text-truncate" style="font-size: 14px;">{{ l.company_name || l.recipient_name || l.recipient_email }}</div>
+              <div class="font-monospace text-primary text-truncate" style="font-size: 12.5px;">{{ l.recipient_email }}</div>
             </div>
-            <span class="badge flex-shrink-0"
+            <span class="badge badge-tag flex-shrink-0"
               [class.bg-success-subtle]="l.status === 'Sent'" [class.text-success]="l.status === 'Sent'"
               [class.bg-info-subtle]="l.status === 'Queued'" [class.text-info]="l.status === 'Queued'"
               [class.bg-danger-subtle]="l.status === 'Failed'" [class.text-danger]="l.status === 'Failed'"
-              [class.bg-secondary-subtle]="l.status === 'Skipped'" [class.text-secondary]="l.status === 'Skipped'">
+              [class.bg-light]="l.status === 'Skipped'" [class.text-secondary]="l.status === 'Skipped'">
               {{ l.status }}
             </span>
           </div>
           <div class="d-flex flex-wrap gap-1 my-2">
-            <span class="badge bg-light text-dark border" style="font-size: 0.66rem;">{{ l.template_name }}</span>
-            <span class="badge bg-primary-subtle text-primary" style="font-size: 0.66rem;">From: {{ l.sender_email }}</span>
+            <span class="badge bg-light text-dark border badge-tag">{{ l.template_name }}</span>
+            <span class="badge bg-primary-subtle text-primary badge-tag">From: {{ l.sender_email }}</span>
           </div>
-          <div *ngIf="l.error_reason" class="text-danger small mb-2">{{ l.error_reason }}</div>
+          <div *ngIf="l.error_reason" class="text-danger mb-2" style="font-size: 12px;">{{ l.error_reason }}</div>
           <div class="d-flex align-items-center justify-content-between pt-2 border-top border-light">
-            <small class="text-muted" style="font-size: 0.68rem;">{{ (l.sent_at || l.created_at) | date:'short' }}</small>
-            <button type="button" class="btn btn-outline-primary btn-sm px-2" (click)="openPreviewModal(l)">View Email</button>
+            <small class="text-muted">{{ (l.sent_at || l.created_at) | date:'short' }}</small>
+            <button type="button" class="btn btn-outline-primary bg-white" (click)="openPreviewModal(l)">View Email</button>
           </div>
         </div>
       </div>
 
-      <!-- Desktop Audit Table -->
-      <div *ngIf="logs.length > 0" class="table-responsive d-none d-md-block">
-        <table class="table table-hover align-middle mb-0 table-sm">
-          <thead class="table-light">
+      <!-- Desktop Dense Table -->
+      <div *ngIf="logs.length > 0" class="ll-dense-table-wrap d-none d-md-block">
+        <table class="ll-dense-table">
+          <thead>
             <tr>
-              <th>RECIPIENT EMAIL</th>
-              <th>WEBSITE STATUS</th>
-              <th>TEMPLATE USED</th>
-              <th>SENDER ID</th>
+              <th>RECIPIENT</th>
+              <th>WEBSITE</th>
+              <th>TEMPLATE</th>
+              <th>SENDER</th>
               <th>STATUS</th>
-              <th>ERROR / NOTE</th>
               <th>TIMESTAMP</th>
-              <th class="text-end">VIEW</th>
+              <th style="width: 72px;" class="text-end">VIEW</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let l of logs | paginate:logsPage:10">
-              <td>
-                <div class="fw-semibold text-dark" style="font-size: 0.8rem;">{{ l.company_name || l.recipient_name }}</div>
-                <small class="font-monospace text-primary">{{ l.recipient_email }}</small>
+              <td style="max-width: 190px;">
+                <div class="fw-semibold text-dark text-truncate">{{ l.company_name || l.recipient_name }}</div>
+                <small class="font-monospace text-primary text-truncate d-block">{{ l.recipient_email }}</small>
               </td>
-              <td>
-                <span *ngIf="l.website_status === 'valid_website'" class="badge bg-success-subtle text-success" style="font-size: 0.65rem;">Valid URL</span>
-                <span *ngIf="l.website_status === 'unreachable_website'" class="badge bg-warning-subtle text-dark" style="font-size: 0.65rem;">Unreachable</span>
-                <span *ngIf="l.website_status === 'no_website'" class="badge bg-danger-subtle text-danger" style="font-size: 0.65rem;">No Website</span>
-                <div *ngIf="l.detected_website" class="text-muted text-truncate" style="max-width: 145px; font-size: 0.68rem;" [title]="l.detected_website">{{ l.detected_website }}</div>
+              <td style="max-width: 135px;">
+                <span *ngIf="l.website_status === 'valid_website'" class="badge bg-success-subtle text-success badge-tag">Valid URL</span>
+                <span *ngIf="l.website_status === 'unreachable_website'" class="badge bg-warning-subtle text-dark badge-tag">Unreachable</span>
+                <span *ngIf="l.website_status === 'no_website'" class="badge bg-danger-subtle text-danger badge-tag">No Site</span>
               </td>
-              <td><span class="badge bg-light text-dark border" style="font-size: 0.68rem;">{{ l.template_name }}</span></td>
-              <td><small class="font-monospace text-secondary">{{ l.sender_email || '-' }}</small></td>
-              <td>
-                <span class="badge"
+              <td style="max-width: 155px;"><span class="badge bg-light text-dark border badge-tag text-truncate d-inline-block" style="max-width: 145px;">{{ l.template_name }}</span></td>
+              <td style="max-width: 150px;"><small class="font-monospace text-secondary text-truncate d-block">{{ l.sender_email || '-' }}</small></td>
+              <td style="max-width: 130px;">
+                <span class="badge badge-tag"
                   [class.bg-success-subtle]="l.status === 'Sent'" [class.text-success]="l.status === 'Sent'"
                   [class.bg-info-subtle]="l.status === 'Queued'" [class.text-info]="l.status === 'Queued'"
                   [class.bg-danger-subtle]="l.status === 'Failed'" [class.text-danger]="l.status === 'Failed'"
-                  [class.bg-secondary-subtle]="l.status === 'Skipped'" [class.text-secondary]="l.status === 'Skipped'">
+                  [class.bg-light]="l.status === 'Skipped'" [class.text-secondary]="l.status === 'Skipped'"
+                  [title]="l.error_reason || ''">
                   {{ l.status }}
                 </span>
               </td>
-              <td>
-                <small class="text-danger text-truncate d-inline-block" style="max-width: 185px;" [title]="l.error_reason || ''">{{ l.error_reason || '—' }}</small>
-              </td>
-              <td><small class="text-muted">{{ (l.sent_at || l.created_at) | date:'short' }}</small></td>
+              <td class="text-muted text-nowrap" style="font-size: 12px;">{{ (l.sent_at || l.created_at) | date:'short' }}</td>
               <td class="text-end">
-                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" (click)="openPreviewModal(l)">
+                <button type="button" class="btn btn-outline-secondary btn-action-icon bg-white" (click)="openPreviewModal(l)" aria-label="View email preview">
                   <i class="bi bi-eye"></i>
                 </button>
               </td>
@@ -756,160 +695,149 @@
   </div>
 </div>
 
-<!-- ======================================================================= -->
-<!-- MODAL: ADD / EDIT SENDER ACCOUNT (ENCRYPTED SECRET OR ENV REF)          -->
-<!-- ======================================================================= -->
-<div class="modal fade show d-block" *ngIf="showSenderModal" style="background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(3px); z-index: 1085;">
+<!-- MODAL: ADD / EDIT SENDER ACCOUNT -->
+<div class="modal fade show d-block" *ngIf="showSenderModal" style="background: rgba(15, 23, 42, 0.65); z-index: 1085;">
   <div class="modal-dialog modal-dialog-centered" style="max-width: 520px;">
-    <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-      <div class="modal-header py-3 px-3 bg-white border-bottom">
-        <h6 class="modal-title fw-bold mb-0">
-          <i class="bi bi-envelope-plus text-primary me-1"></i> {{ editingSenderId ? 'Edit Sender Email Account' : 'Add Sender Email Account' }}
-        </h6>
-        <button type="button" class="btn-close" (click)="showSenderModal = false"></button>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title"><i class="bi bi-envelope-plus text-primary me-2"></i>{{ editingSenderId ? 'Edit Sender Account' : 'Add Sender Account' }}</h6>
+        <button type="button" class="btn-close" (click)="showSenderModal = false" aria-label="Close"></button>
       </div>
 
-      <div class="modal-body p-3">
-        <div *ngIf="senderModalError" class="alert alert-danger py-2 px-3 small mb-3">{{ senderModalError }}</div>
+      <div class="modal-body d-flex flex-column gap-3">
+        <div *ngIf="senderModalError" class="alert alert-danger py-2 px-3 mb-0">{{ senderModalError }}</div>
 
-        <div class="row g-2 mb-2">
+        <div class="row g-2">
           <div class="col-12 col-sm-6">
-            <label class="form-label fw-semibold mb-1 small">Sender Display Name *</label>
-            <input type="text" class="form-control form-control-sm" [(ngModel)]="senderForm.sender_name" placeholder="e.g. Akash from YogTeck">
+            <label class="form-label">Sender Display Name *</label>
+            <input type="text" class="form-control" [(ngModel)]="senderForm.sender_name" placeholder="e.g. Akash from YogTeck">
           </div>
           <div class="col-12 col-sm-6">
-            <label class="form-label fw-semibold mb-1 small">Sender Email ID *</label>
-            <input type="email" class="form-control form-control-sm" [(ngModel)]="senderForm.email" placeholder="outreach@yourdomain.com">
+            <label class="form-label">Sender Email ID *</label>
+            <input type="email" class="form-control" [(ngModel)]="senderForm.email" placeholder="outreach@yourdomain.com">
           </div>
         </div>
 
-        <div class="row g-2 mb-2">
+        <div class="row g-2">
           <div class="col-7">
-            <label class="form-label fw-semibold mb-1 small">Mail Provider</label>
-            <select class="form-select form-select-sm" [(ngModel)]="senderForm.provider" (change)="onProviderChange()">
+            <label class="form-label">Mail Provider</label>
+            <select class="form-select" [(ngModel)]="senderForm.provider" (change)="onProviderChange()">
               <option value="smtp">Custom SMTP Server</option>
               <option value="gmail_smtp">Gmail / Google Workspace SMTP</option>
               <option value="resend">Resend API</option>
               <option value="sendgrid">SendGrid API</option>
-              <option value="brevo">Brevo (Sendinblue) API</option>
+              <option value="brevo">Brevo API</option>
               <option value="custom_api">Custom Mail Webhook API</option>
             </select>
           </div>
           <div class="col-5">
-            <label class="form-label fw-semibold mb-1 small">Daily Send Limit</label>
-            <input type="number" min="1" max="5000" class="form-control form-control-sm" [(ngModel)]="senderForm.daily_limit">
+            <label class="form-label">Daily Limit</label>
+            <input type="number" min="1" max="5000" class="form-control" [(ngModel)]="senderForm.daily_limit">
           </div>
         </div>
 
-        <!-- SMTP Host / Port / User -->
-        <div *ngIf="senderForm.provider === 'smtp' || senderForm.provider === 'gmail_smtp'" class="p-2 px-3 rounded-3 bg-light border mb-2">
+        <div *ngIf="senderForm.provider === 'smtp' || senderForm.provider === 'gmail_smtp'" class="ll-subpanel">
           <div class="row g-2">
             <div class="col-8">
-              <label class="form-label fw-semibold mb-1 small">SMTP Host *</label>
-              <input type="text" class="form-control form-control-sm" [(ngModel)]="senderForm.smtp_host" placeholder="smtp.gmail.com">
+              <label class="form-label">SMTP Host *</label>
+              <input type="text" class="form-control" [(ngModel)]="senderForm.smtp_host" placeholder="smtp.gmail.com">
             </div>
             <div class="col-4">
-              <label class="form-label fw-semibold mb-1 small">Port *</label>
-              <input type="number" class="form-control form-control-sm" [(ngModel)]="senderForm.smtp_port" placeholder="587">
+              <label class="form-label">Port *</label>
+              <input type="number" class="form-control" [(ngModel)]="senderForm.smtp_port" placeholder="587">
             </div>
             <div class="col-12">
-              <label class="form-label fw-semibold mb-1 small">SMTP Username</label>
-              <input type="text" class="form-control form-control-sm" [(ngModel)]="senderForm.smtp_user" placeholder="Defaults to sender email">
+              <label class="form-label">SMTP Username</label>
+              <input type="text" class="form-control" [(ngModel)]="senderForm.smtp_user" placeholder="Defaults to sender email">
             </div>
           </div>
         </div>
 
-        <!-- Custom API Endpoint -->
-        <div *ngIf="senderForm.provider === 'custom_api'" class="mb-2">
-          <label class="form-label fw-semibold mb-1 small">Custom Mail API URL *</label>
-          <input type="url" class="form-control form-control-sm font-monospace" [(ngModel)]="senderForm.api_endpoint" placeholder="https://api.example.com/v1/send">
+        <div *ngIf="senderForm.provider === 'custom_api'">
+          <label class="form-label">Custom Mail API URL *</label>
+          <input type="url" class="form-control font-monospace" [(ngModel)]="senderForm.api_endpoint" placeholder="https://api.example.com/v1/send">
         </div>
 
-        <!-- Secret Vault Mode -->
-        <div class="p-2 px-3 rounded-3 border bg-white mb-2">
-          <label class="form-label fw-bold text-dark mb-1 small">Secret Key / App Password Storage</label>
-          <div class="btn-group btn-group-sm w-100 mb-2">
+        <div class="ll-subpanel">
+          <label class="form-label">Secret Key / App Password Storage</label>
+          <div class="btn-group w-100 mb-2">
             <button type="button" class="btn" [class.btn-primary]="senderForm.secret_source === 'encrypted'" [class.btn-outline-secondary]="senderForm.secret_source !== 'encrypted'" (click)="senderForm.secret_source = 'encrypted'">
-              Encrypted Vault (Server AES-256)
+              Encrypted Vault (AES-256)
             </button>
             <button type="button" class="btn" [class.btn-primary]="senderForm.secret_source === 'env_ref'" [class.btn-outline-secondary]="senderForm.secret_source !== 'env_ref'" (click)="senderForm.secret_source = 'env_ref'">
-              Server Env Var Reference
+              Env Var Reference
             </button>
           </div>
 
           <div *ngIf="senderForm.secret_source === 'encrypted'">
-            <input type="password" class="form-control form-control-sm font-monospace" [(ngModel)]="senderForm.secret_key"
-              [placeholder]="editingSenderId ? 'Leave blank to keep existing encrypted key' : 'Enter SMTP App Password or Provider API Key'">
+            <input type="password" class="form-control font-monospace" [(ngModel)]="senderForm.secret_key"
+              [placeholder]="editingSenderId ? 'Leave blank to keep existing key' : 'Enter SMTP App Password or API Key'">
           </div>
           <div *ngIf="senderForm.secret_source === 'env_ref'">
-            <input type="text" class="form-control form-control-sm font-monospace" [(ngModel)]="senderForm.secret_env_key"
+            <input type="text" class="form-control font-monospace" [(ngModel)]="senderForm.secret_env_key"
               placeholder="e.g. SENDER_SMTP_PASSWORD_1">
-            <small class="text-muted">Resolved strictly server-side from <code>backend/.env</code>.</small>
+            <small class="text-muted">Resolved server-side from <code>backend/.env</code>.</small>
           </div>
         </div>
       </div>
 
-      <div class="modal-footer py-2 px-3 bg-light">
-        <button type="button" class="btn btn-outline-secondary btn-sm bg-white" (click)="showSenderModal = false">Cancel</button>
-        <button type="button" class="btn btn-gradient-primary btn-sm px-4" [disabled]="isSavingSender" (click)="saveSender()">
-          {{ isSavingSender ? 'Encrypting & Saving...' : (editingSenderId ? 'Save Changes' : 'Save Sender') }}
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary bg-white" (click)="showSenderModal = false">Cancel</button>
+        <button type="button" class="btn btn-primary" [disabled]="isSavingSender" (click)="saveSender()">
+          {{ isSavingSender ? 'Saving...' : (editingSenderId ? 'Save Changes' : 'Save Sender') }}
         </button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ======================================================================= -->
-<!-- MODAL: TEST SENDER CONNECTION                                           -->
-<!-- ======================================================================= -->
-<div class="modal fade show d-block" *ngIf="showTestSenderModal" style="background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(3px); z-index: 1086;">
+<!-- MODAL: TEST SENDER CONNECTION -->
+<div class="modal fade show d-block" *ngIf="showTestSenderModal" style="background: rgba(15, 23, 42, 0.65); z-index: 1086;">
   <div class="modal-dialog modal-dialog-centered" style="max-width: 430px;">
-    <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-      <div class="modal-header py-3 px-3 bg-white border-bottom">
-        <h6 class="modal-title fw-bold mb-0"><i class="bi bi-plug-fill text-success me-1"></i> Test Sender Connection</h6>
-        <button type="button" class="btn-close" (click)="showTestSenderModal = false"></button>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title"><i class="bi bi-plug text-success me-2"></i>Test Sender Connection</h6>
+        <button type="button" class="btn-close" (click)="showTestSenderModal = false" aria-label="Close"></button>
       </div>
-      <div class="modal-body p-3">
-        <div class="small text-muted mb-2">Testing sender: <strong class="text-dark font-monospace">{{ testingSender?.email }}</strong></div>
-        <div class="mb-3">
-          <label class="form-label small fw-semibold mb-1">Optional Test Recipient Email</label>
-          <input type="email" class="form-control form-control-sm" [(ngModel)]="testRecipientEmail" placeholder="Leave blank for handshake-only check">
+      <div class="modal-body d-flex flex-column gap-2">
+        <div class="text-muted">Testing sender: <strong class="text-dark font-monospace">{{ testingSender?.email }}</strong></div>
+        <div>
+          <label class="form-label">Optional Test Recipient Email</label>
+          <input type="email" class="form-control" [(ngModel)]="testRecipientEmail" placeholder="Leave blank for handshake-only check">
         </div>
-        <div *ngIf="testResultMsg" class="alert py-2 px-3 small mb-0" [class.alert-success]="testResultOk" [class.alert-danger]="!testResultOk">
+        <div *ngIf="testResultMsg" class="alert py-2 px-3 mb-0" [class.alert-success]="testResultOk" [class.alert-danger]="!testResultOk">
           {{ testResultMsg }}
         </div>
       </div>
-      <div class="modal-footer py-2 px-3 bg-light">
-        <button type="button" class="btn btn-outline-secondary btn-sm bg-white" (click)="showTestSenderModal = false">Close</button>
-        <button type="button" class="btn btn-gradient-emerald btn-sm px-3" [disabled]="isTestingSender" (click)="runSenderTest()">
-          {{ isTestingSender ? 'Testing...' : 'Run Connection Test' }}
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary bg-white" (click)="showTestSenderModal = false">Close</button>
+        <button type="button" class="btn btn-success" [disabled]="isTestingSender" (click)="runSenderTest()">
+          {{ isTestingSender ? 'Testing...' : 'Run Test' }}
         </button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ======================================================================= -->
-<!-- MODAL: RENDERED EMAIL PREVIEW / LOG DETAIL                              -->
-<!-- ======================================================================= -->
-<div class="modal fade show d-block" *ngIf="previewEmailItem" style="background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(3px); z-index: 1087;">
+<!-- MODAL: RENDERED EMAIL PREVIEW / LOG DETAIL -->
+<div class="modal fade show d-block" *ngIf="previewEmailItem" style="background: rgba(15, 23, 42, 0.65); z-index: 1087;">
   <div class="modal-dialog modal-dialog-centered modal-lg" style="max-width: 640px;">
-    <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-      <div class="modal-header py-3 px-3 bg-white border-bottom">
-        <div class="min-w-0">
-          <h6 class="modal-title fw-bold mb-0 text-truncate">{{ previewEmailItem.subject }}</h6>
+    <div class="modal-content">
+      <div class="modal-header">
+        <div style="min-width: 0;">
+          <h6 class="modal-title text-truncate">{{ previewEmailItem.subject }}</h6>
           <small class="text-muted">To: <span class="font-monospace text-primary">{{ previewEmailItem.recipient_email }}</span> &bull; {{ previewEmailItem.template_name }}</small>
         </div>
-        <button type="button" class="btn-close" (click)="previewEmailItem = null"></button>
+        <button type="button" class="btn-close" (click)="previewEmailItem = null" aria-label="Close"></button>
       </div>
-      <div class="modal-body p-3">
-        <div *ngIf="previewEmailItem.error_reason" class="alert alert-warning py-2 px-3 small mb-3">
+      <div class="modal-body">
+        <div *ngIf="previewEmailItem.error_reason" class="alert alert-warning py-2 px-3 mb-3">
           <strong>Status Note:</strong> {{ previewEmailItem.error_reason }}
         </div>
-        <div class="border rounded-3 p-3 bg-white" style="max-height: 60vh; overflow-y: auto;" [innerHTML]="getSafeHtml(previewEmailItem.rendered_body)"></div>
+        <div class="border rounded-2 p-3 bg-white" style="border-radius: 6px !important;" [innerHTML]="getSafeHtml(previewEmailItem.rendered_body)"></div>
       </div>
-      <div class="modal-footer py-2 px-3 bg-light">
-        <button type="button" class="btn btn-outline-secondary btn-sm bg-white" (click)="previewEmailItem = null">Close</button>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary bg-white" (click)="previewEmailItem = null">Close</button>
       </div>
     </div>
   </div>

@@ -7,11 +7,7 @@ import { AuthService, UserSession } from './services/auth.service';
 import { WhatsappChatbotModalComponent } from './components/whatsapp-chatbot-modal/whatsapp-chatbot-modal.component';
 import { ExcelImportModalComponent } from './components/excel-import-modal/excel-import-modal.component';
 import { ExtensionDownloadModalComponent } from './components/extension-download-modal/extension-download-modal.component';
-import {
-  SearchExpandComponent,
-  MagneticDirective,
-  VelocityTiltDirective
-} from './shared/motion';
+import { SearchExpandComponent } from './shared/motion';
 
 interface ChatMessage {
   sender: 'user' | 'agent';
@@ -30,9 +26,7 @@ interface ChatMessage {
     WhatsappChatbotModalComponent,
     ExcelImportModalComponent,
     ExtensionDownloadModalComponent,
-    SearchExpandComponent,
-    MagneticDirective,
-    VelocityTiltDirective
+    SearchExpandComponent
   ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']

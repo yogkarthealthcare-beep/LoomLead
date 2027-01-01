@@ -1,56 +1,31 @@
-<div class="container-fluid py-3 px-3">
-  <!-- Header -->
-  <div class="ll-page-header d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3">
-    <div class="d-flex align-items-start align-items-sm-center gap-3">
-      <div class="ll-page-icon bg-gradient-indigo text-white">
-        <i class="bi bi-geo-alt-fill"></i>
-      </div>
-      <div>
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <h5 class="ll-page-title mb-0">Google Maps Lead Generator</h5>
-          <span
-            class="badge bg-success-subtle text-success border border-success-subtle d-inline-flex align-items-center gap-1"
-            style="font-size: 0.68rem; border-radius: 7px;">
-            <span class="live-pulse-dot"></span> Live Search
-          </span>
-        </div>
-        <div class="ll-page-subtitle mt-1">
-          Discover verified local businesses by niche &amp; city, inspect websites, and import directly into your CRM.
-        </div>
-      </div>
+<div class="ll-dense-crm">
+  <!-- Single 40px Flat Header -->
+  <header class="ll-dense-header">
+    <div class="d-flex align-items-baseline gap-2" style="min-width: 0; flex: 1 1 auto;">
+      <h1 class="ll-dense-title">Google Maps Finder</h1>
+      <span class="badge bg-success-subtle text-success badge-tag d-inline-flex align-items-center gap-1">
+        <span class="live-pulse-dot"></span> Live Search
+      </span>
+      <span class="ll-dense-counts d-none d-xl-inline">{{ filteredResults.length }} / {{ results.length }} Found</span>
     </div>
 
-    <div class="d-grid d-sm-flex gap-2 align-items-center flex-shrink-0" style="grid-template-columns: 1fr 1fr;">
-      <button type="button" class="btn btn-outline-success btn-sm bg-white px-3 text-nowrap"
-        (click)="openExcelImport()">
-        <i class="bi bi-file-earmark-spreadsheet-fill"></i> <span>Import CSV</span>
+    <div class="ll-dense-header-actions">
+      <button type="button" class="btn btn-outline-secondary bg-white text-nowrap" (click)="openExcelImport()">
+        <i class="bi bi-file-earmark-spreadsheet"></i>
+        <span>Import CSV</span>
       </button>
-      <a routerLink="/leads-history" class="btn btn-outline-dark btn-sm bg-white px-3 text-nowrap">
-        <i class="bi bi-people-fill text-primary"></i> <span>View CRM Leads</span>
+      <a routerLink="/leads-history" class="btn btn-outline-secondary bg-white text-nowrap">
+        <i class="bi bi-people"></i>
+        <span>View CRM Leads</span>
       </a>
     </div>
-  </div>
+  </header>
 
-  <!-- Trending Keywords Carousel (Native Swipe + Mouse Arrows + Keyboard Arrow Support) -->
-  <div class="card mb-3">
-    <div class="card-body">
-      <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-        <span class="badge bg-danger-subtle text-danger d-inline-flex align-items-center gap-1"
-          style="padding: 6px 10px;">
-          <i class="bi bi-fire"></i> Trending Searches
-        </span>
-        <div class="d-flex align-items-center gap-1">
-          <button type="button" class="btn btn-outline-secondary btn-action-icon" (click)="scrollTrending(-1)"
-            aria-label="Scroll trending keywords left" title="Previous">
-            <i class="bi bi-chevron-left"></i>
-          </button>
-          <button type="button" class="btn btn-outline-secondary btn-action-icon" (click)="scrollTrending(1)"
-            aria-label="Scroll trending keywords right" title="Next">
-            <i class="bi bi-chevron-right"></i>
-          </button>
-        </div>
-      </div>
-      <div class="ll-h-scroll-fade">
+  <!-- Trending Keywords + Search Panel -->
+  <section class="ll-dense-filters" aria-label="Search Google Maps leads">
+    <!-- Row 1: Trending Quick Chips -->
+    <div class="d-flex align-items-center justify-content-between gap-2">
+      <div class="ll-h-scroll-fade flex-grow-1" style="min-width: 0;">
         <div #trendingRail class="scroll-chips-container" tabindex="0" role="region"
           aria-label="Trending keywords carousel. Use left and right arrow keys or swipe horizontally."
           (keydown)="onTrendingKeydown($event)">
@@ -58,319 +33,266 @@
             [class.active]="searchQuery === item.label && selectedCity === item.city" (click)="applyTrending(item)">
             <i class="bi" [ngClass]="item.icon" aria-hidden="true"></i>
             <span>{{ item.label }}</span>
-            <span class="badge bg-light text-secondary border"
-              [class.bg-white]="searchQuery === item.label && selectedCity === item.city"
-              [class.text-dark]="searchQuery === item.label && selectedCity === item.city">{{ item.city }}</span>
+            <span class="text-muted" style="font-size: 12px;"
+              [class.text-white-50]="searchQuery === item.label && selectedCity === item.city">({{ item.city }})</span>
           </button>
         </div>
       </div>
+      <div class="d-flex align-items-center gap-1 flex-shrink-0">
+        <button type="button" class="btn btn-outline-secondary btn-action-icon bg-white" (click)="scrollTrending(-1)"
+          aria-label="Scroll trending keywords left" title="Previous">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-action-icon bg-white" (click)="scrollTrending(1)"
+          aria-label="Scroll trending keywords right" title="Next">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
     </div>
-  </div>
 
-  <!-- Search Filter Form Card with Expandable Keyword Bar -->
-  <div class="card border-0 shadow-sm card-accent-indigo mb-3">
-    <div class="card-body p-3">
-      <div class="row g-2 align-items-end">
-        <div class="col-md-5">
-          <label class="form-label fw-bold text-dark mb-1 d-flex align-items-center gap-1" style="font-size: 0.78rem;">
-            <i class="bi bi-search text-primary"></i> Business Niche / Keyword
-          </label>
-          <app-search-expand [(query)]="searchQuery" [recentQueries]="recentKeywords"
-            placeholder="e.g. top coaching institute, Interior Designers, Gyms" ariaLabel="Business niche or keyword"
-            hintBadge="Options" (submitted)="executeSearch()" (recentSelected)="searchQuery = $event; executeSearch()"
-            (clearRecents)="clearRecentKeywords()">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-              <span class="fw-bold text-muted text-uppercase" style="font-size: 0.68rem;">Keyword Match Type</span>
-              <div class="btn-group btn-group-sm" role="group">
-                <button type="button" llToggleSquash class="btn py-0 px-2" style="min-height: 25px;"
-                  [class.btn-primary]="matchType === 'broad'" [class.btn-outline-secondary]="matchType !== 'broad'"
-                  (click)="matchType = 'broad'">Broad</button>
-                <button type="button" llToggleSquash class="btn py-0 px-2" style="min-height: 25px;"
-                  [class.btn-primary]="matchType === 'exact'" [class.btn-outline-secondary]="matchType !== 'exact'"
-                  (click)="matchType = 'exact'">Exact</button>
-              </div>
+    <!-- Row 2: Search Niche + City + Trigger Button -->
+    <div class="ll-dense-filter-row pt-1 border-top">
+      <div style="flex: 2 1 240px; min-width: 190px;">
+        <app-search-expand
+          [(query)]="searchQuery"
+          [recentQueries]="recentKeywords"
+          placeholder="Business niche or keyword (e.g. Gyms, Dentists)..."
+          ariaLabel="Business niche or keyword"
+          hintBadge="Options"
+          (submitted)="executeSearch()"
+          (recentSelected)="searchQuery = $event; executeSearch()"
+          (clearRecents)="clearRecentKeywords()">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <span class="fw-bold text-muted text-uppercase" style="font-size: 11px;">Match Type</span>
+            <div class="btn-group" role="group">
+              <button type="button" llToggleSquash class="btn"
+                [class.btn-primary]="matchType === 'broad'" [class.btn-outline-secondary]="matchType !== 'broad'"
+                (click)="matchType = 'broad'">Broad</button>
+              <button type="button" llToggleSquash class="btn"
+                [class.btn-primary]="matchType === 'exact'" [class.btn-outline-secondary]="matchType !== 'exact'"
+                (click)="matchType = 'exact'">Exact</button>
             </div>
-            <div>
-              <div class="fw-bold text-muted text-uppercase mb-1" style="font-size: 0.68rem;">Quick Website Filter</div>
-              <div class="d-flex flex-wrap gap-1">
-                <button type="button" class="btn btn-sm rounded-pill py-0 px-2"
-                  style="min-height: 25px; font-size: 0.72rem;" [class.btn-primary]="websiteFilter === 'all'"
-                  [class.btn-outline-secondary]="websiteFilter !== 'all'" (click)="setWebsiteFilter('all')">All
-                  Results</button>
-                <button type="button" class="btn btn-sm rounded-pill py-0 px-2"
-                  style="min-height: 25px; font-size: 0.72rem;" [class.btn-danger]="websiteFilter === 'no_website'"
-                  [class.btn-outline-danger]="websiteFilter !== 'no_website'"
-                  (click)="setWebsiteFilter('no_website')">No Website (Pitch)</button>
-                <button type="button" class="btn btn-sm rounded-pill py-0 px-2"
-                  style="min-height: 25px; font-size: 0.72rem;" [class.btn-success]="websiteFilter === 'has_website'"
-                  [class.btn-outline-success]="websiteFilter !== 'has_website'"
-                  (click)="setWebsiteFilter('has_website')">Has Website (AMC)</button>
-              </div>
-            </div>
-          </app-search-expand>
-        </div>
-        <div class="col-md-4">
-          <label class="form-label fw-bold text-dark mb-1 d-flex align-items-center gap-1" style="font-size: 0.78rem;">
-            <i class="bi bi-geo-alt text-danger"></i> Target City / Region
-          </label>
-          <div class="input-group input-group-sm">
-            <span class="input-group-text bg-light border-end-0 py-0"><i class="bi bi-pin-map text-muted"
-                style="font-size: 0.82rem;"></i></span>
-            <input type="text" class="form-control border-start-0" [(ngModel)]="selectedCity"
-              (keyup.enter)="executeSearch()" placeholder="e.g. Kanpur, Mumbai, Delhi, Pune, Bangalore">
           </div>
-        </div>
-        <div class="col-md-3">
-          <app-progress-button [state]="searchBtnState" idleLabel="Find Keywords" loadingLabel="Extracting..."
-            successLabel="Found!" errorLabel="Failed" idleIcon="bi bi-radar"
-            btnClass="btn btn-gradient-primary btn-sm w-100 fw-bold rounded-2 py-2" [magnetic]="true"
-            [disabled]="isLoading" (action)="executeSearch()">
-          </app-progress-button>
+          <div>
+            <div class="fw-bold text-muted text-uppercase mb-1" style="font-size: 11px;">Website Filter</div>
+            <div class="d-flex flex-wrap gap-1">
+              <button type="button" class="btn" [class.btn-primary]="websiteFilter === 'all'"
+                [class.btn-outline-secondary]="websiteFilter !== 'all'" (click)="setWebsiteFilter('all')">All Results</button>
+              <button type="button" class="btn" [class.btn-danger]="websiteFilter === 'no_website'"
+                [class.btn-outline-danger]="websiteFilter !== 'no_website'"
+                (click)="setWebsiteFilter('no_website')">No Website</button>
+              <button type="button" class="btn" [class.btn-success]="websiteFilter === 'has_website'"
+                [class.btn-outline-success]="websiteFilter !== 'has_website'"
+                (click)="setWebsiteFilter('has_website')">Has Website</button>
+            </div>
+          </div>
+        </app-search-expand>
+      </div>
+
+      <div style="flex: 1.5 1 180px; min-width: 160px;">
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-geo-alt text-danger"></i></span>
+          <input type="text" class="form-control border-start-0" [(ngModel)]="selectedCity"
+            (keyup.enter)="executeSearch()" placeholder="Target city (Kanpur, Mumbai, Delhi...)" aria-label="Target City or Region">
         </div>
       </div>
-      <div *ngIf="searchValidationError" class="text-danger mt-2 fw-semibold" role="alert" style="font-size: 0.78rem;">
-        <i class="bi bi-info-circle-fill me-1"></i>{{ searchValidationError }}
+
+      <div class="flex-shrink-0">
+        <app-progress-button
+          [state]="searchBtnState"
+          idleLabel="Find Keywords"
+          loadingLabel="Extracting..."
+          successLabel="Found!"
+          errorLabel="Failed"
+          idleIcon="bi bi-radar"
+          btnClass="btn btn-primary"
+          [magnetic]="true"
+          [disabled]="isLoading"
+          (action)="executeSearch()">
+        </app-progress-button>
       </div>
     </div>
-  </div>
 
-  <!-- Error Import Alert Banner -->
+    <div *ngIf="searchValidationError" class="text-danger fw-semibold" role="alert" style="font-size: 12px;">
+      <i class="bi bi-info-circle-fill me-1"></i>{{ searchValidationError }}
+    </div>
+  </section>
+
+  <!-- Alert Banners -->
   <div *ngIf="importErrorMessage"
-    class="alert alert-danger alert-dismissible fade show shadow-sm border-0 d-flex align-items-center gap-2 py-2 px-3 mb-3"
-    style="font-size: 0.84rem;">
-    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
-    <div class="fw-semibold">{{ importErrorMessage }}</div>
+    class="alert alert-danger alert-dismissible fade show border-0 d-flex align-items-center gap-2 py-2 px-3 mb-0">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <div class="fw-semibold flex-grow-1">{{ importErrorMessage }}</div>
     <button type="button" class="btn-close py-2" (click)="importErrorMessage = ''"></button>
   </div>
 
-  <!-- Success Import Alert Banner -->
   <div *ngIf="importSuccessMessage"
-    class="alert alert-success alert-dismissible fade show shadow-sm border-0 d-flex flex-wrap align-items-center justify-content-between gap-2 py-2 px-3 mb-3"
-    style="font-size: 0.84rem; background: #ecfdf5; border-left: 4px solid #059669 !important; color: #065f46;">
+    class="alert alert-success alert-dismissible fade show border-0 d-flex flex-wrap align-items-center justify-content-between gap-2 py-2 px-3 mb-0">
     <div class="d-flex align-items-center gap-2">
-      <i class="bi bi-check-circle-fill text-success fs-5"></i>
+      <i class="bi bi-check-circle-fill"></i>
       <div class="fw-semibold">{{ importSuccessMessage }}</div>
     </div>
     <div class="d-flex align-items-center gap-2">
-      <a [routerLink]="['/leads-history']" [queryParams]="{ source: 'Google Maps' }"
-        class="btn btn-gradient-emerald btn-sm rounded-pill px-3 fw-semibold">
-        <i class="bi bi-arrow-right-circle me-1"></i> View Saved Google Maps Leads
+      <a [routerLink]="['/leads-history']" [queryParams]="{ source: 'Google Maps' }" class="btn btn-success">
+        <i class="bi bi-arrow-right-circle"></i> View Saved Leads
       </a>
       <button type="button" class="btn-close py-2" (click)="importSuccessMessage = ''"></button>
     </div>
   </div>
 
   <!-- Results Section -->
-  <div class="card">
-    <!-- Header with Counts & Progressive Bulk Actions (Only shown when results exist) -->
-    <div
-      class="card-header bg-transparent border-bottom py-3 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+  <div class="ll-dense-table-card">
+    <!-- Toolbar when results exist -->
+    <div *ngIf="results.length > 0" class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
       <div class="d-flex align-items-center gap-2 flex-wrap">
-        <h6 class="fw-bold mb-0 text-dark" style="font-size: 0.92rem;">
-          <i class="bi bi-building-check text-success me-1"></i> Extracted Business Listings
-        </h6>
-        <span class="badge bg-primary-subtle text-primary" style="font-size: 0.72rem; border-radius: 7px;">
-          {{ filteredResults.length }} / {{ results.length }} Found
-        </span>
-
-        <!-- Category Filter Dropdown -->
-        <div class="d-flex align-items-center gap-1 ms-1" *ngIf="availableCategories.length > 0">
-          <select class="form-select form-select-sm" style="height: 30px; font-size: 0.74rem; max-width: 175px;"
-            [(ngModel)]="selectedCategory" (change)="applyCategoryFilter()" aria-label="Filter by category">
-            <option value="All">All Categories ({{ results.length }})</option>
-            <option *ngFor="let cat of availableCategories" [value]="cat">{{ cat }}</option>
-          </select>
+        <div class="nav nav-pills ll-dense-tabs" llTabGlide role="tablist" aria-label="Filter results by website availability">
+          <button type="button" role="tab" [attr.aria-selected]="websiteFilter === 'all'"
+            class="nav-link" [class.active]="websiteFilter === 'all'"
+            (click)="setWebsiteFilter('all')">All ({{ results.length }})</button>
+          <button type="button" role="tab" [attr.aria-selected]="websiteFilter === 'no_website'"
+            class="nav-link" [class.active]="websiteFilter === 'no_website'"
+            (click)="setWebsiteFilter('no_website')">No Website</button>
+          <button type="button" role="tab" [attr.aria-selected]="websiteFilter === 'has_website'"
+            class="nav-link" [class.active]="websiteFilter === 'has_website'"
+            (click)="setWebsiteFilter('has_website')">Has Website</button>
+          <button type="button" role="tab" [attr.aria-selected]="websiteFilter === 'starred'"
+            class="nav-link" [class.active]="websiteFilter === 'starred'"
+            (click)="setWebsiteFilter('starred')">Starred</button>
         </div>
+
+        <select *ngIf="availableCategories.length > 0" class="form-select" style="width: auto; max-width: 175px;"
+          [(ngModel)]="selectedCategory" (change)="applyCategoryFilter()" aria-label="Filter by category">
+          <option value="All">All Categories ({{ results.length }})</option>
+          <option *ngFor="let cat of availableCategories" [value]="cat">{{ cat }}</option>
+        </select>
       </div>
 
-      <div *ngIf="results.length > 0" class="d-flex flex-wrap gap-2">
-        <button class="btn btn-whatsapp-color btn-sm px-3 fw-semibold" [disabled]="selectedPlaces.size === 0"
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <button type="button" class="btn btn-success" [disabled]="selectedPlaces.size === 0"
           [attr.aria-disabled]="selectedPlaces.size === 0" (click)="launchWhatsappChatbotSelected('sender')">
-          <i class="bi bi-whatsapp me-1"></i> WhatsApp ({{ selectedPlaces.size }})
+          <i class="bi bi-whatsapp"></i> WhatsApp ({{ selectedPlaces.size }})
         </button>
-        <button class="btn btn-outline-primary btn-sm bg-white px-3 fw-semibold" [disabled]="selectedPlaces.size === 0"
+        <button type="button" class="btn btn-outline-primary bg-white" [disabled]="selectedPlaces.size === 0"
           [attr.aria-disabled]="selectedPlaces.size === 0" (click)="launchWhatsappChatbotSelected('community')">
-          <i class="bi bi-collection-fill me-1"></i> Community
+          <i class="bi bi-collection"></i> Community
         </button>
-        <button class="btn btn-outline-dark btn-sm bg-white px-3 fw-semibold" [disabled]="filteredResults.length === 0"
+        <button type="button" class="btn btn-outline-secondary bg-white" [disabled]="filteredResults.length === 0"
           [attr.aria-disabled]="filteredResults.length === 0" (click)="downloadContactsVcf()"
           title="Download .vcf file for direct Android / iPhone Contacts import">
-          <i class="bi bi-person-vcard-fill me-1 text-primary"></i> .VCF
+          <i class="bi bi-person-vcard"></i> .VCF
         </button>
-        <button class="btn btn-gradient-primary btn-sm px-3 fw-semibold"
+        <button type="button" class="btn btn-primary"
           [disabled]="selectedFreshCount === 0 || isImporting"
           [attr.aria-disabled]="selectedFreshCount === 0 || isImporting" (click)="importSelected()">
-          <span *ngIf="isImporting && !importingPlaceId" class="spinner-border spinner-border-sm me-1"></span>
-          <i *ngIf="!isImporting || importingPlaceId" class="bi bi-database-add me-1"></i> Save ({{ selectedFreshCount
-          }})
+          <span *ngIf="isImporting && !importingPlaceId" class="spinner-border spinner-border-sm"></span>
+          <i *ngIf="!isImporting || importingPlaceId" class="bi bi-database-add"></i> Save ({{ selectedFreshCount }})
         </button>
-        <app-progress-button [state]="saveAllBtnState" [idleLabel]="'Save All (' + freshPlacesCount + ')'"
-          loadingLabel="Saving All..." successLabel="Saved!" errorLabel="Failed" idleIcon="bi bi-cloud-arrow-down-fill"
-          btnClass="btn btn-gradient-emerald btn-sm px-3 fw-semibold" [magnetic]="true"
-          [disabled]="freshPlacesCount === 0 || isImporting" (action)="importAllFresh()">
+        <app-progress-button
+          [state]="saveAllBtnState"
+          [idleLabel]="'Save All (' + freshPlacesCount + ')'"
+          loadingLabel="Saving All..."
+          successLabel="Saved!"
+          errorLabel="Failed"
+          idleIcon="bi bi-cloud-arrow-down"
+          btnClass="btn btn-success"
+          [magnetic]="true"
+          [disabled]="freshPlacesCount === 0 || isImporting"
+          (action)="importAllFresh()">
         </app-progress-button>
       </div>
     </div>
 
-    <!-- Website Intent / Starred Quick Tabs with Tab Pill Glide -->
-    <div *ngIf="results.length > 0"
-      class="px-3 py-2 bg-white border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
-      <div class="nav nav-pills bg-light p-1 rounded-pill gap-1" llTabGlide role="tablist"
-        aria-label="Filter results by website availability">
-        <button type="button" role="tab" [attr.aria-selected]="websiteFilter === 'all'"
-          class="nav-link btn-sm rounded-pill px-3 py-1" [class.active]="websiteFilter === 'all'"
-          (click)="setWebsiteFilter('all')">All ({{ results.length }})</button>
-        <button type="button" role="tab" [attr.aria-selected]="websiteFilter === 'no_website'"
-          class="nav-link btn-sm rounded-pill px-3 py-1" [class.active]="websiteFilter === 'no_website'"
-          (click)="setWebsiteFilter('no_website')">No Website</button>
-        <button type="button" role="tab" [attr.aria-selected]="websiteFilter === 'has_website'"
-          class="nav-link btn-sm rounded-pill px-3 py-1" [class.active]="websiteFilter === 'has_website'"
-          (click)="setWebsiteFilter('has_website')">Has Website</button>
-        <button type="button" role="tab" [attr.aria-selected]="websiteFilter === 'starred'"
-          class="nav-link btn-sm rounded-pill px-3 py-1" [class.active]="websiteFilter === 'starred'"
-          (click)="setWebsiteFilter('starred')">★ Starred</button>
-      </div>
-    </div>
-
-    <!-- Database Save Hint Banner (when results are loaded) -->
-    <div *ngIf="filteredResults.length > 0"
-      class="bg-light border-bottom px-3 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2"
-      style="font-size: 0.78rem;">
-      <span class="text-secondary">
-        <i class="bi bi-info-circle-fill text-primary me-1"></i>
-        Search results stay temporary until saved. Click <strong>Save to DB</strong> on any row or <strong>Save All to
-          DB</strong> to store leads in your CRM (Source: <strong>Google Maps</strong>).
-      </span>
-      <a [routerLink]="['/leads-history']" [queryParams]="{ source: 'Google Maps' }"
-        class="text-primary fw-semibold text-decoration-none">
-        Open Saved Google Maps Leads <i class="bi bi-arrow-right ms-1"></i>
-      </a>
-    </div>
-
-    <!-- Live Selection Action Bar (appears automatically when contacts are checked) -->
+    <!-- Live Selection Action Bar -->
     <div *ngIf="selectedPlaces.size > 0"
-      class="bg-success-subtle border-bottom border-success-subtle py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
-      <div class="fw-bold text-success-emphasis" style="font-size: 0.82rem;">
-        <i class="bi bi-check2-circle me-1"></i> {{ selectedPlaces.size }} Business Contact(s) Selected — Save to CRM
-        DB, Launch YogTeck Pitch or Download Contacts
+      class="bg-success-subtle border-bottom px-3 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2" style="font-size: 13px;">
+      <div class="fw-semibold text-success-emphasis">
+        <i class="bi bi-check2-circle me-1"></i> {{ selectedPlaces.size }} Selected
       </div>
       <div class="d-flex gap-2 flex-wrap">
-        <button *ngIf="selectedFreshCount > 0" type="button"
-          class="btn btn-gradient-emerald btn-sm rounded-pill px-3 fw-bold shadow-xs" [disabled]="isImporting"
-          (click)="importSelected()">
-          <i class="bi bi-database-add me-1"></i> Save Selected to DB ({{ selectedFreshCount }})
+        <button *ngIf="selectedFreshCount > 0" type="button" class="btn btn-success" [disabled]="isImporting" (click)="importSelected()">
+          <i class="bi bi-database-add"></i> Save Selected ({{ selectedFreshCount }})
         </button>
-        <button type="button" class="btn btn-success btn-sm rounded-pill px-3 fw-bold shadow-xs"
-          (click)="launchWhatsappChatbotSelected('sender')">
-          <i class="bi bi-robot me-1"></i> Open WhatsApp Chatbot Queue
+        <button type="button" class="btn btn-outline-primary bg-white" (click)="launchWhatsappChatbotSelected('community')">
+          <i class="bi bi-people"></i> Add to Community
         </button>
-        <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-xs"
-          (click)="launchWhatsappChatbotSelected('community')">
-          <i class="bi bi-people-fill me-1"></i> Create / Add to Community
-        </button>
-        <button type="button" class="btn btn-dark btn-sm rounded-pill px-3 fw-bold shadow-xs"
-          (click)="downloadContactsVcf()">
-          <i class="bi bi-download me-1"></i> Download Selected (.vcf)
-        </button>
+        <a [routerLink]="['/leads-history']" [queryParams]="{ source: 'Google Maps' }" class="btn btn-outline-secondary bg-white">
+          <i class="bi bi-arrow-right"></i> Saved Leads
+        </a>
       </div>
     </div>
 
-    <!-- MOBILE CARD VIEW (Visible on small screens: phones & small tablets) -->
+    <!-- MOBILE CARD VIEW (< 768px) -->
     <div class="d-block d-md-none p-3">
-      <!-- Mobile Select All Bar -->
       <div *ngIf="filteredResults.length > 0"
-        class="d-flex align-items-center justify-content-between bg-light p-2 rounded-2 mb-3 border">
+        class="d-flex align-items-center justify-content-between bg-light p-2 rounded-2 mb-2 border">
         <div class="form-check mb-0">
           <input class="form-check-input" type="checkbox" id="mobileSelectAll" (change)="toggleSelectAll($event)">
-          <label class="form-check-label fw-semibold text-dark ms-1" for="mobileSelectAll" style="font-size: 0.75rem;">
-            Select All ({{ filteredResults.length }} leads)
+          <label class="form-check-label fw-semibold text-dark ms-1" for="mobileSelectAll" style="font-size: 13px;">
+            Select All ({{ filteredResults.length }})
           </label>
         </div>
-        <span class="badge bg-success-subtle text-success" style="font-size: 0.7rem;">
-          {{ selectedPlaces.size }} Selected
-        </span>
+        <span class="badge bg-success-subtle text-success badge-tag">{{ selectedPlaces.size }} Selected</span>
       </div>
 
-      <!-- Loading Skeleton Handoff (Mobile) -->
-      <app-skeleton-loader *ngIf="isLoading" variant="cards" [count]="4"
-        ariaLabel="Extracting Google Maps leads..."></app-skeleton-loader>
+      <app-skeleton-loader *ngIf="isLoading" variant="cards" [count]="4" ariaLabel="Extracting Google Maps leads..."></app-skeleton-loader>
 
-      <!-- Empty State (Mobile) -->
-      <div *ngIf="!isLoading && filteredResults.length === 0" class="ll-empty-studio my-2">
-        <div class="ll-page-icon bg-gradient-indigo text-white mx-auto mb-3">
-          <i class="bi bi-compass-fill"></i>
+      <div *ngIf="!isLoading && filteredResults.length === 0" class="ll-empty-studio">
+        <div class="ll-page-icon bg-primary-subtle text-primary mx-auto mb-2">
+          <i class="bi bi-compass"></i>
         </div>
-        <h6 class="fw-bold text-dark mb-1">Start Discovering Local B2B Leads</h6>
-        <p class="text-muted small mb-3 px-2">Enter any niche and city above, or pick a quick preset below to fetch
-          verified contacts.</p>
+        <div class="fw-bold text-dark mb-1" style="font-size: 15px;">Discover Local B2B Leads</div>
+        <p class="text-muted mb-3" style="font-size: 13px;">Enter a niche and city above, or pick a quick preset below.</p>
         <div class="d-flex flex-wrap justify-content-center gap-2" *ngIf="trendingKeywords.length > 0">
           <button *ngFor="let item of trendingKeywords.slice(0, 3)" type="button"
-            class="btn btn-outline-primary btn-sm bg-white px-3" (click)="applyTrending(item)">
-            <i class="bi me-1" [ngClass]="item.icon" aria-hidden="true"></i> {{ item.label }}
+            class="btn btn-outline-primary bg-white" (click)="applyTrending(item)">
+            <i class="bi" [ngClass]="item.icon" aria-hidden="true"></i> {{ item.label }}
           </button>
         </div>
       </div>
 
-      <!-- Mobile Lead Cards List (Progressive Disclosure) -->
       <div *ngFor="let place of filteredResults | paginate:resultsPage:resultsPageSize" llVelocityTilt
         class="ll-lead-card ll-handoff-enter" [class.selected]="selectedPlaces.has(place.place_id)">
         <div class="d-flex align-items-start gap-2 mb-2">
           <input class="form-check-input mt-2 flex-shrink-0" llToggleSquash type="checkbox"
             [checked]="selectedPlaces.has(place.place_id)" (change)="togglePlace(place.place_id)"
             [attr.aria-label]="'Select ' + place.name">
-          <div class="ll-avatar-badge mt-1">
-            {{ (place.name || 'BM').trim().slice(0, 2).toUpperCase() }}
-          </div>
           <div style="min-width: 0; flex: 1;">
             <div class="d-flex align-items-start justify-content-between gap-2">
-              <h6 class="fw-bold text-dark mb-0 ll-line-clamp-2" style="font-size: 0.93rem; line-height: 1.28;">
-                {{ place.name }}
-              </h6>
+              <div class="fw-bold text-dark ll-line-clamp-2" style="font-size: 14px; line-height: 1.3;">{{ place.name }}</div>
               <div class="d-flex align-items-center gap-1 flex-shrink-0">
                 <app-liquid-heart icon="star" [active]="isStarred(place.place_id)" ariaLabel="Bookmark keyword business"
                   (toggled)="toggleStar(place)"></app-liquid-heart>
-                <span class="badge bg-warning-subtle text-dark border border-warning-subtle"
-                  style="font-size: 0.72rem; border-radius: 7px;">
+                <span class="badge bg-warning-subtle text-dark badge-tag">
                   <i class="bi bi-star-fill text-warning me-1"></i>{{ place.rating }}
                 </span>
               </div>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
-              <span class="badge bg-primary-subtle text-primary badge-tag" style="border-radius: 6px;">
-                {{ place.category || 'Business' }}
-              </span>
-              <span *ngIf="place.is_already_lead" class="badge bg-success-subtle text-success badge-tag"
-                style="border-radius: 6px;">
-                <i class="bi bi-check2 me-1"></i> Saved in CRM
-              </span>
-              <span *ngIf="!place.website" class="badge bg-danger-subtle text-danger badge-tag"
-                style="border-radius: 6px;">No Website</span>
+              <span class="badge bg-primary-subtle text-primary badge-tag">{{ place.category || 'Business' }}</span>
+              <span *ngIf="place.is_already_lead" class="badge bg-success-subtle text-success badge-tag">Saved</span>
+              <span *ngIf="!place.website" class="badge bg-danger-subtle text-danger badge-tag">No Website</span>
             </div>
           </div>
         </div>
 
-        <!-- Inline Phone & City Strip -->
-        <div
-          class="d-flex align-items-center justify-content-between gap-2 py-2 my-1 border-top border-bottom border-light">
+        <div class="d-flex align-items-center justify-content-between gap-2 py-2 my-1 border-top border-bottom border-light">
           <a [href]="'tel:' + place.phone" class="ll-phone-chip font-monospace">
-            <i class="bi bi-telephone-fill text-primary"></i>
+            <i class="bi bi-telephone text-primary"></i>
             <span>{{ place.phone }}</span>
           </a>
-          <span class="text-muted small text-truncate">{{ place.city }}</span>
+          <span class="text-muted text-truncate" style="font-size: 12px;">{{ place.city }}</span>
         </div>
 
-        <!-- Sleek Action Row -->
         <div class="d-flex align-items-center gap-2 pt-1">
           <button *ngIf="!place.is_already_lead" type="button" (click)="importSingle(place)" [disabled]="isImporting"
-            class="btn btn-gradient-emerald btn-sm px-3 fw-semibold">
-            <span *ngIf="importingPlaceId === place.place_id" class="spinner-border spinner-border-sm me-1"></span>
-            <i *ngIf="importingPlaceId !== place.place_id" class="bi bi-database-add me-1"></i> Save
+            class="btn btn-success">
+            <span *ngIf="importingPlaceId === place.place_id" class="spinner-border spinner-border-sm"></span>
+            <i *ngIf="importingPlaceId !== place.place_id" class="bi bi-database-add"></i> Save
           </button>
-          <button type="button" (click)="launchWhatsappChatbotSingle(place)"
-            class="btn btn-whatsapp-color btn-sm flex-grow-1 fw-semibold">
-            <i class="bi bi-whatsapp me-1"></i> WhatsApp Bot
+          <button type="button" (click)="launchWhatsappChatbotSingle(place)" class="btn btn-whatsapp-color flex-grow-1">
+            <i class="bi bi-whatsapp"></i> WhatsApp
           </button>
-          <button type="button" class="btn btn-outline-secondary btn-sm bg-white px-3"
+          <button type="button" class="btn btn-outline-secondary bg-white btn-action-icon"
             [attr.aria-expanded]="isPlaceExpanded(place.place_id)" aria-label="Toggle place details"
             (click)="togglePlaceDetails(place.place_id)">
             <i class="bi" [class.bi-chevron-up]="isPlaceExpanded(place.place_id)"
@@ -378,138 +300,100 @@
           </button>
         </div>
 
-        <!-- Expandable Secondary Address, Website & Call -->
-        <div *ngIf="isPlaceExpanded(place.place_id)" class="mt-2 pt-2 border-top ll-handoff-enter">
-          <div class="small text-secondary mb-2">
-            <div><i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ place.address }}</div>
+        <div *ngIf="isPlaceExpanded(place.place_id)" class="mt-2 pt-2 border-top ll-handoff-enter" style="font-size: 12px;">
+          <div class="text-secondary mb-2">
+            <div><i class="bi bi-geo-alt text-danger me-1"></i>{{ place.address }}</div>
             <div *ngIf="place.website" class="mt-1 text-truncate">
-              <i class="bi bi-globe2 text-info me-1"></i>
-              <a [href]="place.website" target="_blank" class="text-primary text-decoration-none">{{ place.website
-                }}</a>
+              <i class="bi bi-globe2 text-primary me-1"></i>
+              <a [href]="place.website" target="_blank" class="text-primary text-decoration-none">{{ place.website }}</a>
             </div>
             <div class="mt-1 text-muted">Reviews: {{ place.user_ratings_total }}</div>
           </div>
-          <a [href]="'tel:' + place.phone" class="btn btn-outline-primary btn-sm w-100 fw-semibold bg-white">
-            <i class="bi bi-telephone-fill me-1"></i> Call {{ place.phone }}
+          <a [href]="'tel:' + place.phone" class="btn btn-outline-primary w-100 bg-white">
+            <i class="bi bi-telephone"></i> Call {{ place.phone }}
           </a>
         </div>
       </div>
     </div>
 
-    <!-- DESKTOP TABLE VIEW (Scrollable horizontally with Sticky Check & Actions Columns; Address hidden visually but kept in DB/VCF) -->
+    <!-- DESKTOP DENSE TABLE (No horizontal overflow at 1280px+) -->
     <div *ngIf="isLoading" class="d-none d-md-block">
-      <app-skeleton-loader variant="table" [count]="6"
-        ariaLabel="Extracting verified Google Maps listings..."></app-skeleton-loader>
+      <app-skeleton-loader variant="table" [count]="10" ariaLabel="Extracting verified Google Maps listings..."></app-skeleton-loader>
     </div>
-    <div *ngIf="!isLoading" class="table-scroll-wrapper d-none d-md-block ll-handoff-enter">
-      <table class="table table-hover align-middle mb-0 table-sm" style="min-width: 780px;">
-        <thead class="table-light">
+
+    <div *ngIf="!isLoading" class="ll-dense-table-wrap d-none d-md-block ll-handoff-enter">
+      <table class="ll-dense-table">
+        <thead>
           <tr>
-            <th width="36" class="text-center sticky-check-col">
-              <input class="form-check-input mt-0" llToggleSquash type="checkbox" style="width: 15px; height: 15px;"
-                (change)="toggleSelectAll($event)" aria-label="Select all extracted places">
+            <th class="ll-col-icon text-center">
+              <input class="form-check-input" llToggleSquash type="checkbox" (change)="toggleSelectAll($event)" aria-label="Select all extracted places">
             </th>
-            <th width="36" class="text-center" title="Starred">★</th>
-            <th style="min-width: 190px;">BUSINESS NAME</th>
-            <th style="min-width: 120px;">CATEGORY</th>
-            <th style="min-width: 125px;">CONTACT PHONE</th>
-            <th style="min-width: 95px;">RATING</th>
-            <th style="min-width: 140px;">WEBSITE</th>
-            <th style="min-width: 95px;">STATUS</th>
-            <th width="195" class="text-end sticky-action-col">ACTIONS</th>
+            <th class="ll-col-icon text-center" title="Starred"><i class="bi bi-star"></i></th>
+            <th>BUSINESS NAME</th>
+            <th style="width: 126px;">PHONE</th>
+            <th>CATEGORY &amp; RATING</th>
+            <th>WEBSITE</th>
+            <th style="width: 86px;">STATUS</th>
+            <th style="width: 164px;" class="text-end">ACTIONS</th>
           </tr>
         </thead>
         <tbody>
-          <!-- Empty State -->
           <tr *ngIf="filteredResults.length === 0">
-            <td colspan="9" class="text-center py-5">
-              <div class="d-flex flex-column align-items-center justify-content-center">
-                <div
-                  class="rounded-circle bg-gradient-indigo text-white d-flex align-items-center justify-content-center mb-2 shadow-sm"
-                  style="width: 48px; height: 48px;">
-                  <i class="bi bi-geo-alt-fill" style="font-size: 1.3rem;"></i>
-                </div>
-                <h6 class="fw-semibold text-dark mb-1" style="font-size: 0.92rem;">No Extracted Google Maps Leads Yet
-                </h6>
-                <p class="text-muted mb-2" style="font-size: 0.78rem; max-width: 440px;">
-                  Search by business category and city above or choose a trending niche to extract verified phone
-                  numbers, addresses, and websites directly from Google Maps.
-                </p>
-              </div>
+            <td colspan="8" class="text-center py-4 text-muted">
+              <div class="fw-semibold text-dark mb-1" style="font-size: 14px;">No Extracted Google Maps Leads Yet</div>
+              <div style="font-size: 13px;">Search by niche and city above or pick a trending preset to load verified contacts.</div>
             </td>
           </tr>
 
           <tr *ngFor="let place of filteredResults | paginate:resultsPage:resultsPageSize">
-            <td class="text-center sticky-check-col">
-              <input class="form-check-input mt-0" llToggleSquash type="checkbox" style="width: 15px; height: 15px;"
+            <td class="ll-col-icon text-center">
+              <input class="form-check-input" llToggleSquash type="checkbox"
                 [checked]="selectedPlaces.has(place.place_id)" (change)="togglePlace(place.place_id)"
                 [attr.aria-label]="'Select ' + place.name">
             </td>
-            <td class="text-center">
+            <td class="ll-col-icon text-center">
               <app-liquid-heart icon="star" [active]="isStarred(place.place_id)" ariaLabel="Bookmark keyword business"
                 (toggled)="toggleStar(place)"></app-liquid-heart>
             </td>
-            <td [title]="place.address || place.city">
-              <div class="fw-semibold text-dark text-truncate"
-                style="max-width: 210px; font-size: 0.8rem; line-height: 1.2;">{{ place.name }}</div>
-              <small class="text-muted text-truncate d-block" style="max-width: 210px; font-size: 0.68rem;">
-                <i class="bi bi-geo-alt text-danger me-1"></i>{{ place.city }}
-              </small>
+            <td style="max-width: 220px;" [title]="place.address || place.city">
+              <div class="d-flex flex-column justify-content-center" style="min-width: 0;">
+                <span class="fw-semibold text-dark text-truncate" style="font-size: 13px; line-height: 1.25;">{{ place.name }}</span>
+                <span class="text-muted text-truncate" style="font-size: 12px; line-height: 1.25;">{{ place.city }}</span>
+              </div>
             </td>
-            <td>
-              <span
-                class="badge bg-primary-subtle text-primary border border-primary-subtle badge-tag text-truncate d-inline-block"
-                style="max-width: 130px;">
-                <i class="bi bi-tag-fill me-1"></i>{{ place.category || 'Business' }}
-              </span>
+            <td class="text-nowrap">
+              <span class="fw-medium font-monospace text-dark" style="font-size: 12.5px;">{{ place.phone }}</span>
             </td>
-            <td>
-              <span class="fw-semibold text-primary font-monospace text-nowrap" style="font-size: 0.76rem;">{{
-                place.phone }}</span>
+            <td style="max-width: 185px;">
+              <div class="text-truncate text-secondary" style="font-size: 13px;">
+                <span class="text-dark">{{ place.category || 'Business' }}</span>
+                <span class="text-muted"> &middot; <i class="bi bi-star-fill text-warning"></i> {{ place.rating }} ({{ place.user_ratings_total }})</span>
+              </div>
             </td>
-            <td>
-              <span class="badge bg-warning-subtle text-dark border border-warning-subtle badge-tag text-nowrap">
-                <i class="bi bi-star-fill text-warning me-1"></i>{{ place.rating }} ({{ place.user_ratings_total }})
-              </span>
-            </td>
-            <td>
+            <td style="max-width: 150px;">
               <a *ngIf="place.website" [href]="place.website" target="_blank"
-                class="text-truncate d-inline-block text-primary" style="max-width: 140px; font-size: 0.72rem;"
-                [title]="place.website">
-                <i class="bi bi-globe me-1"></i>{{ place.website }}
+                class="text-truncate d-block text-primary text-decoration-none" style="font-size: 12.5px;" [title]="place.website">
+                {{ place.website }}
               </a>
-              <span *ngIf="!place.website" class="badge bg-danger-subtle text-danger border border-danger-subtle"
-                style="font-size: 0.65rem;">No Website</span>
+              <span *ngIf="!place.website" class="badge bg-danger-subtle text-danger badge-tag">No Site</span>
             </td>
-            <td>
-              <span *ngIf="place.is_already_lead" class="badge bg-success-subtle text-success badge-tag text-nowrap">
-                <i class="bi bi-check2 me-1"></i>In CRM
-              </span>
-              <span *ngIf="!place.is_already_lead" class="badge bg-light text-muted border badge-tag text-nowrap">
-                Prospect
-              </span>
+            <td class="text-nowrap">
+              <span *ngIf="place.is_already_lead" class="badge bg-success-subtle text-success badge-tag">In CRM</span>
+              <span *ngIf="!place.is_already_lead" class="badge bg-light text-secondary border badge-tag">Prospect</span>
             </td>
-            <td class="text-end sticky-action-col">
-              <div class="d-inline-flex align-items-center gap-1">
+            <td class="text-end text-nowrap">
+              <div class="d-inline-flex align-items-center" style="gap: 4px;">
                 <button *ngIf="!place.is_already_lead" type="button" (click)="importSingle(place)"
-                  [disabled]="isImporting"
-                  class="btn btn-gradient-emerald btn-sm rounded-pill px-2 py-1 fw-semibold shadow-sm"
-                  title="Save Lead into CRM Database">
+                  [disabled]="isImporting" class="btn btn-success" title="Save Lead into CRM Database">
                   <span *ngIf="importingPlaceId === place.place_id" class="spinner-border spinner-border-sm"></span>
                   <i *ngIf="importingPlaceId !== place.place_id" class="bi bi-database-add"></i> Save
                 </button>
-                <span *ngIf="place.is_already_lead"
-                  class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
-                  <i class="bi bi-check2-all"></i> Saved
-                </span>
-                <a [href]="'tel:' + place.phone" class="btn btn-outline-primary btn-action-icon shadow-sm"
-                  title="Call Now">
-                  <i class="bi bi-telephone-fill"></i>
+                <a [href]="'tel:' + place.phone" class="btn btn-outline-primary btn-action-icon bg-white" title="Call Now">
+                  <i class="bi bi-telephone"></i>
                 </a>
                 <button type="button" (click)="launchWhatsappChatbotSingle(place)"
-                  class="btn btn-whatsapp-color btn-sm rounded-pill px-2 py-1 fw-semibold shadow-sm"
-                  title="Send YogTeck Pitch via WhatsApp Chatbot">
-                  <i class="bi bi-whatsapp me-1"></i>Send
+                  class="btn btn-outline-success btn-action-icon bg-white" title="Send via WhatsApp Chatbot">
+                  <i class="bi bi-whatsapp"></i>
                 </button>
               </div>
             </td>
@@ -518,7 +402,6 @@
       </table>
     </div>
 
-    <!-- Pagination Footer (10 per page) -->
     <app-table-pagination *ngIf="!isLoading && filteredResults.length > 0" [totalItems]="filteredResults.length"
       [(page)]="resultsPage" [pageSize]="resultsPageSize">
     </app-table-pagination>

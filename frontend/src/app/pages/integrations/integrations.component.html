@@ -1,40 +1,37 @@
-<div class="container-fluid py-3 px-3">
-  <!-- Header -->
-  <div class="ll-page-header d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3">
-    <div class="d-flex align-items-start align-items-sm-center gap-3">
-      <div class="ll-page-icon text-white" style="background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); box-shadow: 0 6px 14px -6px rgba(245, 158, 11, 0.45);">
-        <i class="bi bi-puzzle-fill"></i>
-      </div>
-      <div>
-        <h5 class="ll-page-title mb-0">Integrations, API &amp; Webhooks</h5>
-        <div class="ll-page-subtitle mt-1">
-          Connect LoomLead CRM to Zapier, Make.com, Pabbly, custom apps, and Chrome Extension.
-        </div>
-      </div>
+<div class="ll-dense-crm">
+  <!-- Single 40px Flat Header -->
+  <header class="ll-dense-header">
+    <div class="d-flex align-items-baseline gap-2" style="min-width: 0; flex: 1 1 auto;">
+      <h1 class="ll-dense-title">Integrations &amp; API</h1>
+      <span class="ll-dense-counts d-none d-md-inline">Zapier, Make.com, Pabbly &amp; Chrome Extension</span>
     </div>
-    <div class="d-grid d-sm-flex gap-2 align-items-center flex-shrink-0" style="grid-template-columns: 1fr 1fr;">
-      <button class="btn btn-outline-primary btn-sm bg-white px-3" (click)="triggerTestWebhook()">
-        <i class="bi bi-broadcast"></i> <span>Test Webhook</span>
+
+    <div class="ll-dense-header-actions">
+      <button type="button" class="btn btn-outline-primary bg-white text-nowrap" (click)="triggerTestWebhook()">
+        <i class="bi bi-broadcast"></i>
+        <span>Test Webhook</span>
       </button>
-      <button [llMagnetic]="4" class="btn btn-gradient-primary btn-sm px-3 shadow-xs" *ngIf="activeTab === 'api_keys'" (click)="openCreateKeyModal()">
-        <i class="bi bi-key-fill"></i> <span>New API Key</span>
+      <button [llMagnetic]="4" type="button" class="btn btn-primary text-nowrap" *ngIf="activeTab === 'api_keys'" (click)="openCreateKeyModal()">
+        <i class="bi bi-key"></i>
+        <span>New API Key</span>
       </button>
-      <button [llMagnetic]="4" class="btn btn-gradient-emerald btn-sm px-3 shadow-xs" *ngIf="activeTab === 'webhooks'" (click)="openAddWebhookModal()">
-        <i class="bi bi-plus-lg"></i> <span>Add Webhook</span>
+      <button [llMagnetic]="4" type="button" class="btn btn-success text-nowrap" *ngIf="activeTab === 'webhooks'" (click)="openAddWebhookModal()">
+        <i class="bi bi-plus-lg"></i>
+        <span>Add Webhook</span>
       </button>
     </div>
-  </div>
+  </header>
 
   <!-- Toast Notification -->
-  <div *ngIf="toastMessage" class="alert alert-{{ toastType }} alert-dismissible fade show shadow-sm border-0 d-flex align-items-center gap-2 py-2 px-3 mb-3" style="font-size: 0.78rem;">
+  <div *ngIf="toastMessage" class="alert alert-{{ toastType }} alert-dismissible fade show border-0 d-flex align-items-center gap-2 py-2 px-3 mb-0">
     <i class="bi bi-info-circle-fill"></i>
-    <div>{{ toastMessage }}</div>
+    <div class="flex-grow-1">{{ toastMessage }}</div>
     <button type="button" class="btn-close py-2" (click)="toastMessage = ''"></button>
   </div>
 
   <!-- Segmented Tab Navigation -->
-  <div class="ll-h-scroll-fade mb-3">
-    <ul class="nav nav-pills ll-segmented" llTabGlide role="tablist">
+  <div class="ll-h-scroll-fade">
+    <ul class="nav nav-pills ll-dense-tabs" llTabGlide role="tablist">
       <li class="nav-item">
         <button type="button" role="tab" [attr.aria-selected]="activeTab === 'api_keys'" class="nav-link" [class.active]="activeTab === 'api_keys'" (click)="activeTab = 'api_keys'">
           <i class="bi bi-key me-1"></i> API Keys ({{ apiKeys.length }})
@@ -52,139 +49,101 @@
       </li>
       <li class="nav-item">
         <button type="button" role="tab" [attr.aria-selected]="activeTab === 'extension'" class="nav-link" [class.active]="activeTab === 'extension'" (click)="activeTab = 'extension'">
-          <i class="bi bi-browser-chrome me-1"></i> Chrome Extension
+          <i class="bi bi-browser-chrome me-1"></i> Extension
         </button>
       </li>
     </ul>
   </div>
 
-  <!-- ========================================================================= -->
-  <!-- TAB 1: API KEYS                                                           -->
-  <!-- ========================================================================= -->
-  <div *ngIf="activeTab === 'api_keys'">
-    <!-- API Info Card -->
-    <div class="card mb-3">
-      <div class="card-body p-3">
-        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
-          <div style="min-width: 0; flex: 1;">
-            <div class="fw-bold text-dark mb-1" style="font-size: 0.9rem;">
-              <i class="bi bi-hdd-network-fill text-primary me-1"></i> LoomLead REST Public API (v1)
-            </div>
-            <div class="input-group input-group-sm" style="max-width: 480px;">
-              <span class="input-group-text bg-light text-muted fw-semibold">Base URL</span>
-              <input type="text" class="form-control font-monospace bg-white text-dark" [value]="publicApiBaseUrl" readonly style="font-size: 0.74rem;" aria-label="Public API Base URL">
-              <button type="button" class="btn btn-outline-primary bg-white px-3" (click)="copyApiUrl()">
-                <i class="bi" [class.bi-clipboard]="!copiedApiUrl" [class.bi-check-lg]="copiedApiUrl" [class.text-success]="copiedApiUrl"></i>
-                <span>{{ copiedApiUrl ? 'Copied' : 'Copy' }}</span>
-              </button>
-            </div>
-          </div>
-          <div class="d-flex flex-wrap align-items-center gap-2 text-muted" style="font-size: 0.74rem;">
-            <span class="badge bg-light text-dark border font-monospace py-1 px-2">Header: X-API-Key: ll_live_...</span>
-            <span class="badge bg-primary-subtle text-primary py-1 px-2">Rate Limit: 120 req/min</span>
-          </div>
+  <!-- TAB 1: API KEYS -->
+  <div *ngIf="activeTab === 'api_keys'" class="d-flex flex-column gap-3">
+    <div class="card">
+      <div class="card-body d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-2">
+        <div class="input-group" style="max-width: 520px;">
+          <span class="input-group-text">Base URL</span>
+          <input type="text" class="form-control font-monospace bg-white text-dark" [value]="publicApiBaseUrl" readonly aria-label="Public API Base URL">
+          <button type="button" class="btn btn-outline-primary bg-white" (click)="copyApiUrl()">
+            <i class="bi" [class.bi-clipboard]="!copiedApiUrl" [class.bi-check-lg]="copiedApiUrl" [class.text-success]="copiedApiUrl"></i>
+            <span>{{ copiedApiUrl ? 'Copied' : 'Copy' }}</span>
+          </button>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="badge bg-light text-dark border font-monospace badge-tag">X-API-Key: ll_live_...</span>
+          <span class="badge bg-primary-subtle text-primary badge-tag">120 req/min</span>
         </div>
       </div>
     </div>
 
-    <!-- API Keys Card -->
-    <div class="card">
-      <div class="card-header bg-transparent py-3 px-3 d-flex justify-content-between align-items-center gap-2">
-        <span class="fw-bold text-dark" style="font-size: 0.9rem;">Tenant API Keys</span>
-        <span class="badge bg-light text-secondary border" style="font-size: 0.7rem;">{{ apiKeys.length }} Keys</span>
+    <div class="ll-dense-table-card">
+      <div class="card-header d-flex justify-content-between align-items-center gap-2">
+        <span class="ll-card-title text-dark">Tenant API Keys</span>
+        <span class="badge bg-light text-secondary border badge-tag">{{ apiKeys.length }} Keys</span>
       </div>
 
-      <!-- Clean Non-Clipping Empty State -->
-      <div *ngIf="apiKeys.length === 0" class="p-4">
+      <div *ngIf="apiKeys.length === 0" class="p-3">
         <div class="ll-empty-studio">
-          <div class="ll-page-icon bg-primary-subtle text-primary mx-auto mb-3" style="box-shadow: none;">
-            <i class="bi bi-key-fill fs-4"></i>
-          </div>
-          <h6 class="fw-bold text-dark mb-1">No API Keys Generated Yet</h6>
-          <p class="text-muted small mb-3 mx-auto" style="max-width: 360px;">
-            Create an API key to authenticate Zapier, custom scripts, or the LoomLead Chrome Extension.
-          </p>
-          <button type="button" class="btn btn-gradient-primary btn-sm px-4" (click)="openCreateKeyModal()">
-            <i class="bi bi-plus-lg me-1"></i> Generate First Key
+          <div class="ll-page-icon bg-primary-subtle text-primary mx-auto mb-2"><i class="bi bi-key"></i></div>
+          <div class="fw-bold text-dark mb-1" style="font-size: 14px;">No API Keys Generated Yet</div>
+          <p class="text-muted mb-3" style="font-size: 13px;">Create an API key to authenticate Zapier, custom scripts, or the Chrome Extension.</p>
+          <button type="button" class="btn btn-primary" (click)="openCreateKeyModal()">
+            <i class="bi bi-plus-lg"></i> Generate First Key
           </button>
         </div>
       </div>
 
-      <!-- Mobile Cards for API Keys -->
+      <!-- Mobile Cards -->
       <div *ngIf="apiKeys.length > 0" class="d-block d-md-none p-3">
         <div *ngFor="let key of apiKeys | paginate:apiKeysPage:10" class="ll-lead-card">
           <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
             <div>
-              <div class="fw-bold text-dark" style="font-size: 0.9rem;">{{ key.name }}</div>
-              <code class="text-primary font-monospace" style="font-size: 0.76rem;">{{ key.key_prefix }}</code>
+              <div class="fw-bold text-dark" style="font-size: 14px;">{{ key.name }}</div>
+              <code class="text-primary font-monospace" style="font-size: 12.5px;">{{ key.key_prefix }}</code>
             </div>
             <span *ngIf="!key.is_revoked" class="badge bg-success-subtle text-success badge-tag">Active</span>
             <span *ngIf="key.is_revoked" class="badge bg-danger-subtle text-danger badge-tag">Revoked</span>
           </div>
           <div class="d-flex flex-wrap gap-1 mb-2">
-            <span *ngFor="let scope of key.scopes" class="badge bg-primary-subtle text-primary" style="font-size: 0.66rem;">{{ scope }}</span>
+            <span *ngFor="let scope of key.scopes" class="badge bg-primary-subtle text-primary badge-tag">{{ scope }}</span>
           </div>
           <div class="d-flex align-items-center justify-content-between pt-2 border-top border-light">
-            <small class="text-muted" style="font-size: 0.7rem;">
-              {{ key.last_used_at ? ('Used ' + (key.last_used_at | date:'short')) : ('Created ' + (key.created_at | date:'mediumDate')) }}
-            </small>
-            <button *ngIf="!key.is_revoked" class="btn btn-outline-danger btn-sm px-3" (click)="revokeKey(key)">Revoke</button>
+            <small class="text-muted">{{ key.last_used_at ? ('Used ' + (key.last_used_at | date:'short')) : ('Created ' + (key.created_at | date:'mediumDate')) }}</small>
+            <button *ngIf="!key.is_revoked" type="button" class="btn btn-outline-danger bg-white" (click)="revokeKey(key)">Revoke</button>
           </div>
         </div>
       </div>
 
       <!-- Desktop Table -->
-      <div *ngIf="apiKeys.length > 0" class="table-responsive d-none d-md-block">
-        <table class="table table-hover align-middle mb-0 table-sm">
-          <thead class="table-light">
+      <div *ngIf="apiKeys.length > 0" class="ll-dense-table-wrap d-none d-md-block">
+        <table class="ll-dense-table">
+          <thead>
             <tr>
               <th>KEY NAME</th>
-              <th>KEY PREFIX</th>
+              <th>PREFIX</th>
               <th>SCOPES</th>
               <th>CREATED</th>
               <th>LAST USED</th>
               <th>STATUS</th>
-              <th class="text-end">ACTIONS</th>
+              <th style="width: 96px;" class="text-end">ACTIONS</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let key of apiKeys | paginate:apiKeysPage:10">
-              <td>
-                <div class="fw-semibold text-dark" style="font-size: 0.82rem;">{{ key.name }}</div>
-              </td>
-              <td>
-                <code class="bg-light px-2 py-0 border rounded text-dark font-monospace" style="font-size: 0.75rem;">
-                  {{ key.key_prefix }}
-                </code>
-              </td>
+              <td class="fw-semibold text-dark">{{ key.name }}</td>
+              <td><code class="bg-light px-2 py-0 border rounded text-dark font-monospace">{{ key.key_prefix }}</code></td>
               <td>
                 <div class="d-flex gap-1 flex-wrap">
-                  <span *ngFor="let scope of key.scopes" class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.65rem;">
-                    {{ scope }}
-                  </span>
+                  <span *ngFor="let scope of key.scopes" class="badge bg-primary-subtle text-primary badge-tag">{{ scope }}</span>
                 </div>
               </td>
+              <td class="text-muted text-nowrap" style="font-size: 12px;">{{ key.created_at | date:'mediumDate' }}</td>
+              <td class="text-muted text-nowrap" style="font-size: 12px;">{{ key.last_used_at ? (key.last_used_at | date:'short') : 'Never' }}</td>
               <td>
-                <small class="text-muted" style="font-size: 0.72rem;">{{ key.created_at | date:'mediumDate' }}</small>
-              </td>
-              <td>
-                <small class="text-muted" style="font-size: 0.72rem;">
-                  {{ key.last_used_at ? (key.last_used_at | date:'short') : 'Never used' }}
-                </small>
-              </td>
-              <td>
-                <span *ngIf="!key.is_revoked" class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.68rem;">
-                  Active
-                </span>
-                <span *ngIf="key.is_revoked" class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size: 0.68rem;">
-                  Revoked
-                </span>
+                <span *ngIf="!key.is_revoked" class="badge bg-success-subtle text-success badge-tag">Active</span>
+                <span *ngIf="key.is_revoked" class="badge bg-danger-subtle text-danger badge-tag">Revoked</span>
               </td>
               <td class="text-end">
-                <button *ngIf="!key.is_revoked" class="btn btn-outline-danger btn-sm py-0 px-2" (click)="revokeKey(key)" style="font-size: 0.72rem;" title="Revoke this API Key">
-                  Revoke
-                </button>
-                <span *ngIf="key.is_revoked" class="text-muted small" style="font-size: 0.7rem;">Revoked</span>
+                <button *ngIf="!key.is_revoked" type="button" class="btn btn-outline-danger bg-white" (click)="revokeKey(key)">Revoke</button>
+                <span *ngIf="key.is_revoked" class="text-muted" style="font-size: 12px;">Revoked</span>
               </td>
             </tr>
           </tbody>
@@ -194,38 +153,26 @@
     </div>
   </div>
 
-  <!-- ========================================================================= -->
-  <!-- TAB 2: OUTGOING WEBHOOKS                                                  -->
-  <!-- ========================================================================= -->
-  <div *ngIf="activeTab === 'webhooks'">
-    <!-- Webhook Notice -->
-    <div class="alert alert-info border-0 shadow-xs py-2 px-3 mb-3 d-flex align-items-center gap-2" style="font-size: 0.76rem; border-radius: 12px;">
-      <i class="bi bi-shield-check fs-6 text-primary flex-shrink-0"></i>
-      <div>
-        <strong>HMAC-SHA256 Signed Deliveries:</strong> All outgoing webhooks include header
-        <code>X-LoomLead-Signature: sha256=&lt;hmac&gt;</code>. Compatible with Zapier, Make, and custom servers.
-      </div>
+  <!-- TAB 2: OUTGOING WEBHOOKS -->
+  <div *ngIf="activeTab === 'webhooks'" class="d-flex flex-column gap-3">
+    <div class="alert alert-info border-0 py-2 px-3 mb-0 d-flex align-items-center gap-2">
+      <i class="bi bi-shield-check text-primary flex-shrink-0"></i>
+      <div><strong>HMAC-SHA256 Signed:</strong> Includes header <code>X-LoomLead-Signature: sha256=&lt;hmac&gt;</code> for Zapier, Make, and custom endpoints.</div>
     </div>
 
-    <!-- Subscriptions List -->
-    <div class="card">
-      <div class="card-header bg-transparent py-3 px-3 d-flex justify-content-between align-items-center">
-        <span class="fw-bold text-dark" style="font-size: 0.9rem;">Registered Webhook Endpoints</span>
-        <span class="badge bg-light text-secondary border" style="font-size: 0.7rem;">{{ subscriptions.length }} Active</span>
+    <div class="ll-dense-table-card">
+      <div class="card-header d-flex justify-content-between align-items-center gap-2">
+        <span class="ll-card-title text-dark">Registered Webhook Endpoints</span>
+        <span class="badge bg-light text-secondary border badge-tag">{{ subscriptions.length }} Active</span>
       </div>
 
-      <!-- Empty State -->
-      <div *ngIf="subscriptions.length === 0" class="p-4">
+      <div *ngIf="subscriptions.length === 0" class="p-3">
         <div class="ll-empty-studio">
-          <div class="ll-page-icon bg-success-subtle text-success mx-auto mb-3" style="box-shadow: none;">
-            <i class="bi bi-lightning-charge-fill fs-4"></i>
-          </div>
-          <h6 class="fw-bold text-dark mb-1">No Webhook Endpoints Yet</h6>
-          <p class="text-muted small mb-3 mx-auto" style="max-width: 360px;">
-            Stream lead events in real time to Zapier, Pabbly, Make, or your own backend server.
-          </p>
-          <button type="button" class="btn btn-gradient-emerald btn-sm px-4" (click)="openAddWebhookModal()">
-            <i class="bi bi-plus-lg me-1"></i> Add Webhook Endpoint
+          <div class="ll-page-icon bg-success-subtle text-success mx-auto mb-2"><i class="bi bi-lightning-charge"></i></div>
+          <div class="fw-bold text-dark mb-1" style="font-size: 14px;">No Webhook Endpoints Yet</div>
+          <p class="text-muted mb-3" style="font-size: 13px;">Stream lead events in real time to Zapier, Pabbly, or Make.</p>
+          <button type="button" class="btn btn-success" (click)="openAddWebhookModal()">
+            <i class="bi bi-plus-lg"></i> Add Webhook Endpoint
           </button>
         </div>
       </div>
@@ -234,80 +181,72 @@
       <div *ngIf="subscriptions.length > 0" class="d-block d-md-none p-3">
         <div *ngFor="let sub of subscriptions | paginate:webhooksPage:10" class="ll-lead-card">
           <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
-            <div class="font-monospace fw-bold text-dark" style="font-size: 0.78rem; word-break: break-all;">{{ sub.url }}</div>
+            <div class="font-monospace fw-semibold text-dark" style="font-size: 13px; word-break: break-all;">{{ sub.url }}</div>
             <div class="form-check form-switch m-0 flex-shrink-0">
               <input class="form-check-input" type="checkbox" [checked]="sub.is_active" (change)="toggleWebhookActive(sub)" aria-label="Toggle webhook active">
             </div>
           </div>
-          <div class="text-muted small mb-2">{{ sub.description || 'Zapier / Integration' }}</div>
+          <div class="text-muted mb-2" style="font-size: 12px;">{{ sub.description || 'Zapier / Integration' }}</div>
           <div class="d-flex flex-wrap gap-1 mb-2">
-            <span *ngFor="let event of sub.events" class="badge bg-light text-dark border" style="font-size: 0.65rem;">{{ event }}</span>
+            <span *ngFor="let event of sub.events" class="badge bg-light text-dark border badge-tag">{{ event }}</span>
           </div>
           <div class="d-flex align-items-center justify-content-between pt-2 border-top border-light">
-            <div class="d-flex align-items-center gap-2">
-              <span class="font-monospace small text-muted">{{ revealedSecrets[sub.id] ? sub.secret : '••••••••••••' }}</span>
-              <button class="btn btn-link btn-sm p-0 text-muted" (click)="toggleSecret(sub.id)" aria-label="Toggle secret">
+            <div class="d-flex align-items-center gap-1">
+              <span class="font-monospace text-muted" style="font-size: 12px;">{{ revealedSecrets[sub.id] ? sub.secret : '••••••••••••' }}</span>
+              <button type="button" class="btn btn-outline-secondary btn-action-icon bg-white" (click)="toggleSecret(sub.id)" aria-label="Toggle secret">
                 <i class="bi" [class.bi-eye]="!revealedSecrets[sub.id]" [class.bi-eye-slash]="revealedSecrets[sub.id]"></i>
               </button>
-              <button *ngIf="revealedSecrets[sub.id]" class="btn btn-link btn-sm p-0 text-primary" (click)="copySecret(sub.secret)" aria-label="Copy secret">
+              <button *ngIf="revealedSecrets[sub.id]" type="button" class="btn btn-outline-primary btn-action-icon bg-white" (click)="copySecret(sub.secret)" aria-label="Copy secret">
                 <i class="bi bi-clipboard"></i>
               </button>
             </div>
-            <button class="btn btn-outline-danger btn-sm px-2" (click)="deleteWebhook(sub)" aria-label="Delete webhook"><i class="bi bi-trash"></i></button>
+            <button type="button" class="btn btn-outline-danger btn-action-icon bg-white" (click)="deleteWebhook(sub)" aria-label="Delete webhook"><i class="bi bi-trash"></i></button>
           </div>
         </div>
       </div>
 
       <!-- Desktop Table -->
-      <div *ngIf="subscriptions.length > 0" class="table-responsive d-none d-md-block">
-        <table class="table table-hover align-middle mb-0 table-sm">
-          <thead class="table-light">
+      <div *ngIf="subscriptions.length > 0" class="ll-dense-table-wrap d-none d-md-block">
+        <table class="ll-dense-table">
+          <thead>
             <tr>
               <th>ENDPOINT URL</th>
               <th>DESCRIPTION</th>
-              <th>SUBSCRIBED EVENTS</th>
-              <th>SIGNING SECRET</th>
-              <th>STATUS</th>
-              <th class="text-end">ACTIONS</th>
+              <th>EVENTS</th>
+              <th>SECRET</th>
+              <th style="width: 76px;">ACTIVE</th>
+              <th style="width: 72px;" class="text-end">DELETE</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let sub of subscriptions | paginate:webhooksPage:10">
-              <td>
-                <div class="fw-semibold font-monospace text-dark text-truncate" style="font-size: 0.76rem; max-width: 260px;" [title]="sub.url">
-                  {{ sub.url }}
-                </div>
+              <td style="max-width: 240px;">
+                <div class="fw-semibold font-monospace text-dark text-truncate" [title]="sub.url">{{ sub.url }}</div>
               </td>
-              <td>
-                <span class="text-muted small" style="font-size: 0.72rem;">{{ sub.description || 'Zapier / Integration' }}</span>
-              </td>
-              <td>
+              <td style="max-width: 150px;"><span class="text-muted text-truncate d-block">{{ sub.description || 'Integration' }}</span></td>
+              <td style="max-width: 210px;">
                 <div class="d-flex gap-1 flex-wrap">
-                  <span *ngFor="let event of sub.events" class="badge bg-light text-dark border" style="font-size: 0.65rem;">
-                    {{ event }}
-                  </span>
+                  <span *ngFor="let event of sub.events" class="badge bg-light text-dark border badge-tag">{{ event }}</span>
                 </div>
               </td>
-              <td>
-                <div class="d-flex align-items-center gap-1">
-                  <span class="font-monospace small text-muted" style="font-size: 0.7rem;">
-                    {{ revealedSecrets[sub.id] ? sub.secret : '••••••••••••••••••••' }}
-                  </span>
-                  <button class="btn btn-link btn-sm p-0 text-muted" (click)="toggleSecret(sub.id)" title="Toggle Secret">
+              <td class="text-nowrap">
+                <div class="d-inline-flex align-items-center gap-1">
+                  <span class="font-monospace text-muted" style="font-size: 12px;">{{ revealedSecrets[sub.id] ? sub.secret : '••••••••' }}</span>
+                  <button type="button" class="btn btn-outline-secondary btn-action-icon bg-white" (click)="toggleSecret(sub.id)" title="Toggle Secret" aria-label="Toggle secret">
                     <i class="bi" [class.bi-eye]="!revealedSecrets[sub.id]" [class.bi-eye-slash]="revealedSecrets[sub.id]"></i>
                   </button>
-                  <button *ngIf="revealedSecrets[sub.id]" class="btn btn-link btn-sm p-0 text-primary" (click)="copySecret(sub.secret)" title="Copy Secret">
+                  <button *ngIf="revealedSecrets[sub.id]" type="button" class="btn btn-outline-primary btn-action-icon bg-white" (click)="copySecret(sub.secret)" title="Copy Secret" aria-label="Copy secret">
                     <i class="bi bi-clipboard"></i>
                   </button>
                 </div>
               </td>
               <td>
                 <div class="form-check form-switch m-0">
-                  <input class="form-check-input" type="checkbox" [checked]="sub.is_active" (change)="toggleWebhookActive(sub)" style="cursor: pointer;">
+                  <input class="form-check-input" type="checkbox" [checked]="sub.is_active" (change)="toggleWebhookActive(sub)" aria-label="Toggle webhook active">
                 </div>
               </td>
               <td class="text-end">
-                <button class="btn btn-outline-danger btn-sm py-0 px-2" (click)="deleteWebhook(sub)" style="font-size: 0.72rem;">
+                <button type="button" class="btn btn-outline-danger btn-action-icon bg-white" (click)="deleteWebhook(sub)" aria-label="Delete webhook">
                   <i class="bi bi-trash"></i>
                 </button>
               </td>
@@ -319,41 +258,31 @@
     </div>
   </div>
 
-  <!-- ========================================================================= -->
-  <!-- TAB 3: DELIVERY LOGS & RETRIES                                            -->
-  <!-- ========================================================================= -->
-  <div *ngIf="activeTab === 'deliveries'">
-    <!-- Filter bar -->
-    <div class="card mb-3">
-      <div class="card-body p-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
-        <div class="d-flex align-items-center gap-2 flex-grow-1 flex-sm-grow-0">
-          <select class="form-select form-select-sm" [(ngModel)]="deliveryStatusFilter" (change)="loadDeliveries()" style="min-width: 155px;" aria-label="Filter webhook delivery status">
+  <!-- TAB 3: DELIVERY LOGS & RETRIES -->
+  <div *ngIf="activeTab === 'deliveries'" class="d-flex flex-column gap-3">
+    <section class="ll-dense-filters" aria-label="Filter webhook delivery logs">
+      <div class="ll-dense-filter-row justify-content-between">
+        <div class="d-flex align-items-center gap-2">
+          <select class="form-select" [(ngModel)]="deliveryStatusFilter" (change)="loadDeliveries()" style="width: auto; min-width: 155px;" aria-label="Filter webhook delivery status">
             <option value="All">All Statuses</option>
             <option value="success">Success (2xx)</option>
             <option value="pending">Pending Retry</option>
             <option value="failed">Failed</option>
           </select>
-          <button class="btn btn-outline-secondary btn-sm bg-white px-3" (click)="loadDeliveries()" title="Refresh Delivery Logs" aria-label="Refresh delivery logs">
+          <button type="button" class="btn btn-outline-secondary btn-action-icon bg-white" (click)="loadDeliveries()" title="Refresh Delivery Logs" aria-label="Refresh delivery logs">
             <i class="bi bi-arrow-repeat"></i>
           </button>
         </div>
-        <div class="text-muted small" style="font-size: 0.74rem;">
-          Automatic exponential backoff retries up to 5 attempts.
-        </div>
+        <span class="text-muted" style="font-size: 12px;">Exponential backoff retries up to 5 attempts.</span>
       </div>
-    </div>
+    </section>
 
-    <!-- Deliveries Card -->
-    <div class="card">
-      <div *ngIf="deliveries.length === 0" class="p-4">
+    <div class="ll-dense-table-card">
+      <div *ngIf="deliveries.length === 0" class="p-3">
         <div class="ll-empty-studio">
-          <div class="ll-page-icon bg-info-subtle text-primary mx-auto mb-3" style="box-shadow: none;">
-            <i class="bi bi-clock-history fs-4"></i>
-          </div>
-          <h6 class="fw-bold text-dark mb-1">No Delivery Logs Yet</h6>
-          <p class="text-muted small mb-0 mx-auto" style="max-width: 360px;">
-            Webhook delivery attempts, HTTP response codes, and retry histories will appear here.
-          </p>
+          <div class="ll-page-icon bg-info-subtle text-primary mx-auto mb-2"><i class="bi bi-clock-history"></i></div>
+          <div class="fw-bold text-dark mb-1" style="font-size: 14px;">No Delivery Logs Yet</div>
+          <p class="text-muted mb-0" style="font-size: 13px;">Webhook delivery attempts and response codes appear here.</p>
         </div>
       </div>
 
@@ -361,76 +290,56 @@
       <div *ngIf="deliveries.length > 0" class="d-block d-md-none p-3">
         <div *ngFor="let item of deliveries | paginate:deliveriesPage:10" class="ll-lead-card">
           <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
-            <span class="badge bg-primary-subtle text-primary" style="font-size: 0.7rem;">{{ item.event }}</span>
-            <span *ngIf="item.status === 'success'" class="badge bg-success-subtle text-success">{{ item.status_code || 200 }} OK</span>
-            <span *ngIf="item.status === 'pending'" class="badge bg-warning-subtle text-warning">Retry ({{ item.status_code || 'Err' }})</span>
-            <span *ngIf="item.status === 'failed'" class="badge bg-danger-subtle text-danger">Failed ({{ item.status_code || 'Err' }})</span>
+            <span class="badge bg-primary-subtle text-primary badge-tag">{{ item.event }}</span>
+            <span *ngIf="item.status === 'success'" class="badge bg-success-subtle text-success badge-tag">{{ item.status_code || 200 }} OK</span>
+            <span *ngIf="item.status === 'pending'" class="badge bg-warning-subtle text-dark badge-tag">Retry</span>
+            <span *ngIf="item.status === 'failed'" class="badge bg-danger-subtle text-danger badge-tag">Failed</span>
           </div>
-          <div class="font-monospace text-secondary small mb-2" style="word-break: break-all;">{{ item.webhook_url }}</div>
+          <div class="font-monospace text-secondary mb-2" style="font-size: 12.5px; word-break: break-all;">{{ item.webhook_url }}</div>
           <div class="d-flex align-items-center justify-content-between pt-2 border-top border-light">
-            <small class="text-muted font-monospace" style="font-size: 0.7rem;">Attempt {{ item.attempt }}/{{ item.max_attempts }} &bull; {{ item.created_at | date:'short' }}</small>
+            <small class="text-muted font-monospace">Attempt {{ item.attempt }}/{{ item.max_attempts }}</small>
             <div class="d-flex gap-2">
-              <button class="btn btn-outline-secondary btn-sm px-2" (click)="viewPayload(item)"><i class="bi bi-code-slash"></i></button>
-              <button class="btn btn-outline-primary btn-sm px-2" [disabled]="resendingDeliveryId === item.id" (click)="resendDelivery(item)">Resend</button>
+              <button type="button" class="btn btn-outline-secondary btn-action-icon bg-white" (click)="viewPayload(item)" aria-label="View payload"><i class="bi bi-code-slash"></i></button>
+              <button type="button" class="btn btn-outline-primary bg-white" [disabled]="resendingDeliveryId === item.id" (click)="resendDelivery(item)">Resend</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Desktop Deliveries Table -->
-      <div *ngIf="deliveries.length > 0" class="table-responsive d-none d-md-block">
-        <table class="table table-hover align-middle mb-0 table-sm">
-          <thead class="table-light">
+      <!-- Desktop Table -->
+      <div *ngIf="deliveries.length > 0" class="ll-dense-table-wrap d-none d-md-block">
+        <table class="ll-dense-table">
+          <thead>
             <tr>
               <th>EVENT</th>
               <th>DESTINATION URL</th>
-              <th>HTTP STATUS</th>
+              <th>STATUS</th>
               <th>ATTEMPTS</th>
               <th>TIMESTAMP</th>
               <th>PAYLOAD</th>
-              <th class="text-end">ACTIONS</th>
+              <th style="width: 110px;" class="text-end">ACTIONS</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let item of deliveries | paginate:deliveriesPage:10">
-              <td>
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.68rem;">
-                  {{ item.event }}
-                </span>
+              <td><span class="badge bg-primary-subtle text-primary badge-tag">{{ item.event }}</span></td>
+              <td style="max-width: 220px;"><div class="font-monospace text-truncate text-secondary" [title]="item.webhook_url">{{ item.webhook_url }}</div></td>
+              <td class="text-nowrap">
+                <span *ngIf="item.status === 'success'" class="badge bg-success-subtle text-success badge-tag">{{ item.status_code || 200 }} OK</span>
+                <span *ngIf="item.status === 'pending'" class="badge bg-warning-subtle text-dark badge-tag">Retry ({{ item.status_code || 'Err' }})</span>
+                <span *ngIf="item.status === 'failed'" class="badge bg-danger-subtle text-danger badge-tag">Failed ({{ item.status_code || 'Err' }})</span>
               </td>
+              <td class="font-monospace text-muted">{{ item.attempt }} / {{ item.max_attempts }}</td>
+              <td class="text-muted text-nowrap" style="font-size: 12px;">{{ item.created_at | date:'short' }}</td>
               <td>
-                <div class="font-monospace text-truncate text-secondary" style="font-size: 0.74rem; max-width: 260px;" [title]="item.webhook_url">
-                  {{ item.webhook_url }}
-                </div>
-              </td>
-              <td>
-                <span *ngIf="item.status === 'success'" class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.68rem;">
-                  {{ item.status_code || 200 }} OK
-                </span>
-                <span *ngIf="item.status === 'pending'" class="badge bg-warning-subtle text-warning border border-warning-subtle" style="font-size: 0.68rem;">
-                  Pending Retry ({{ item.status_code || 'Err' }})
-                </span>
-                <span *ngIf="item.status === 'failed'" class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size: 0.68rem;">
-                  Failed ({{ item.status_code || 'Err' }})
-                </span>
-              </td>
-              <td>
-                <span class="small font-monospace text-muted" style="font-size: 0.72rem;">
-                  {{ item.attempt }} / {{ item.max_attempts }}
-                </span>
-              </td>
-              <td>
-                <small class="text-muted" style="font-size: 0.72rem;">{{ item.created_at | date:'short' }}</small>
-              </td>
-              <td>
-                <button class="btn btn-outline-secondary btn-sm py-0 px-2" (click)="viewPayload(item)" style="font-size: 0.7rem;">
-                  <i class="bi bi-code-slash me-1"></i> View
+                <button type="button" class="btn btn-outline-secondary bg-white" (click)="viewPayload(item)">
+                  <i class="bi bi-code-slash"></i> View
                 </button>
               </td>
               <td class="text-end">
-                <button class="btn btn-outline-primary btn-sm py-0 px-2" [disabled]="resendingDeliveryId === item.id" (click)="resendDelivery(item)" style="font-size: 0.72rem;" title="Resend Webhook Now">
-                  <span *ngIf="resendingDeliveryId === item.id" class="spinner-border spinner-border-sm me-1"></span>
-                  <i *ngIf="resendingDeliveryId !== item.id" class="bi bi-arrow-repeat me-1"></i> Resend
+                <button type="button" class="btn btn-outline-primary bg-white" [disabled]="resendingDeliveryId === item.id" (click)="resendDelivery(item)" title="Resend Webhook Now">
+                  <span *ngIf="resendingDeliveryId === item.id" class="spinner-border spinner-border-sm"></span>
+                  <i *ngIf="resendingDeliveryId !== item.id" class="bi bi-arrow-repeat"></i> Resend
                 </button>
               </td>
             </tr>
@@ -441,80 +350,65 @@
     </div>
   </div>
 
-  <!-- ========================================================================= -->
-  <!-- TAB 4: CHROME EXTENSION (MANIFEST V3)                                     -->
-  <!-- ========================================================================= -->
-  <div *ngIf="activeTab === 'extension'">
-    <div class="row g-3">
-      <div class="col-lg-7">
-        <div class="card border-0 shadow-sm h-100">
-          <div class="card-body p-4">
-            <div class="d-flex align-items-center gap-2 mb-3">
-              <img src="assets/logo-icon.png" alt="LoomLead" style="width: 34px; height: 34px; object-fit: contain;">
-              <div>
-                <h6 class="fw-bold mb-0" style="font-size: 1rem;">LoomLead B2B Lead Capturer (Chrome Extension)</h6>
-                <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.65rem;">Manifest V3 Compliant</span>
-              </div>
-            </div>
-
-            <p class="text-muted" style="font-size: 0.78rem;">
-              Capture leads with zero data entry straight from <strong>LinkedIn profiles</strong>, <strong>Google Search & Maps</strong>, and <strong>any website</strong>. Automatically normalizes phone numbers, deduplicates existing contacts, and computes lead scores instantly.
-            </p>
-
-            <h6 class="fw-bold mb-2 text-dark" style="font-size: 0.82rem;">Quick 30-Second Installation:</h6>
-            <ol class="small text-muted ps-3 mb-4" style="font-size: 0.76rem; line-height: 1.6;">
-              <li>Open Google Chrome, Brave, or Microsoft Edge.</li>
-              <li>Navigate to <code class="bg-light px-1 border rounded text-dark">chrome://extensions/</code> in your URL bar.</li>
-              <li>Turn on <strong>"Developer mode"</strong> in the top-right corner.</li>
-              <li>Click <strong>"Load unpacked"</strong> and select the <code class="bg-light px-1 border rounded text-dark">chrome-extension</code> folder from your project directory.</li>
-              <li>Click the LoomLead extension icon in your toolbar, paste your API Key below, and click <strong>Save Connection</strong>.</li>
-            </ol>
-
-            <div class="alert alert-warning-subtle border border-warning-subtle py-2 px-3 mb-0" style="font-size: 0.75rem;">
-              <i class="bi bi-shield-lock-fill me-1 text-warning"></i>
-              <strong>Privacy Guaranteed:</strong> Data is extracted strictly on-demand when you click the extension popup. No background tracking or scraping occurs.
-            </div>
+  <!-- TAB 4: CHROME EXTENSION -->
+  <div *ngIf="activeTab === 'extension'" class="row g-3">
+    <div class="col-lg-7">
+      <div class="card h-100">
+        <div class="card-header d-flex align-items-center justify-content-between gap-2">
+          <span class="ll-card-title text-dark">LoomLead Chrome Extension (Manifest V3)</span>
+          <span class="badge bg-success-subtle text-success badge-tag">Manifest V3</span>
+        </div>
+        <div class="card-body">
+          <p class="text-muted mb-0" style="font-size: 13px;">
+            Capture leads from LinkedIn profiles, Google Search &amp; Maps, and websites with automatic phone normalization and deduplication.
+          </p>
+          <ol class="text-muted ps-3 mb-0 d-flex flex-column gap-1" style="font-size: 13px;">
+            <li>Open Chrome, Brave, or Edge and go to <code>chrome://extensions/</code>.</li>
+            <li>Turn on <strong>Developer mode</strong> in the top-right corner.</li>
+            <li>Click <strong>Load unpacked</strong> and select the extracted extension folder.</li>
+            <li>Open the extension, paste your API Key or sync from an open CRM tab.</li>
+          </ol>
+          <div class="alert alert-light border py-2 px-3 mb-0">
+            <i class="bi bi-shield-lock text-warning me-1"></i>
+            On-demand capture only; no background scraping or tracking occurs.
           </div>
         </div>
       </div>
+    </div>
 
-      <div class="col-lg-5">
-        <div class="card border-0 shadow-sm h-100">
-          <div class="card-body p-4">
-            <h6 class="fw-bold mb-3" style="font-size: 0.85rem;"><i class="bi bi-sliders me-1 text-primary"></i> Extension Setup Parameters</h6>
-
-            <div class="mb-3">
-              <label class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">API Base URL</label>
-              <div class="input-group input-group-sm">
-                <input type="text" class="form-control form-control-sm font-monospace" [value]="publicApiBaseUrl" readonly style="font-size: 0.75rem;">
-                <button class="btn btn-outline-secondary btn-sm" (click)="copyApiUrl()">
-                  <i class="bi" [class.bi-clipboard]="!copiedApiUrl" [class.bi-check-lg]="copiedApiUrl"></i>
-                </button>
-              </div>
+    <div class="col-lg-5">
+      <div class="card h-100">
+        <div class="card-header">
+          <span class="ll-card-title text-dark"><i class="bi bi-sliders text-primary me-2"></i>Extension Setup</span>
+        </div>
+        <div class="card-body">
+          <div>
+            <label class="form-label">API Base URL</label>
+            <div class="input-group">
+              <input type="text" class="form-control font-monospace" [value]="publicApiBaseUrl" readonly>
+              <button type="button" class="btn btn-outline-secondary bg-white" (click)="copyApiUrl()" aria-label="Copy API URL">
+                <i class="bi" [class.bi-clipboard]="!copiedApiUrl" [class.bi-check-lg]="copiedApiUrl"></i>
+              </button>
             </div>
+          </div>
 
-            <div class="mb-4">
-              <label class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">Your Active API Key</label>
-              <div *ngIf="apiKeys.length > 0">
-                <div class="input-group input-group-sm">
-                  <input type="text" class="form-control form-control-sm font-monospace" [value]="apiKeys[0].key_prefix" readonly style="font-size: 0.75rem;">
-                </div>
-                <small class="text-muted mt-1 d-block" style="font-size: 0.68rem;">Using prefix from key "{{ apiKeys[0].name }}".</small>
-              </div>
-              <div *ngIf="apiKeys.length === 0">
-                <button class="btn btn-primary btn-sm w-100" (click)="openCreateKeyModal()" style="font-size: 0.75rem;">
-                  <i class="bi bi-key-fill me-1"></i> Generate API Key for Extension
-                </button>
-              </div>
+          <div>
+            <label class="form-label">Your Active API Key</label>
+            <div *ngIf="apiKeys.length > 0">
+              <input type="text" class="form-control font-monospace" [value]="apiKeys[0].key_prefix" readonly>
+              <small class="text-muted d-block mt-1">Using key "{{ apiKeys[0].name }}".</small>
             </div>
+            <div *ngIf="apiKeys.length === 0">
+              <button type="button" class="btn btn-primary w-100" (click)="openCreateKeyModal()">
+                <i class="bi bi-key"></i> Generate API Key
+              </button>
+            </div>
+          </div>
 
-            <div class="p-3 bg-light rounded text-center">
-              <i class="bi bi-check-circle-fill text-success fs-3 mb-1 d-block"></i>
-              <div class="fw-bold small" style="font-size: 0.78rem;">Automatic Inbound Deduplication Active</div>
-              <p class="text-muted small mb-0" style="font-size: 0.7rem;">
-                Contacts saved through the Chrome extension are instantly run through your Data Hygiene engine.
-              </p>
-            </div>
+          <div class="ll-subpanel text-center">
+            <i class="bi bi-check-circle-fill text-success fs-5 d-block mb-1"></i>
+            <div class="fw-semibold text-dark" style="font-size: 13px;">Inbound Deduplication Active</div>
+            <div class="text-muted" style="font-size: 12px;">Contacts captured via extension pass automatically through CRM hygiene rules.</div>
           </div>
         </div>
       </div>
@@ -522,150 +416,127 @@
   </div>
 </div>
 
-<!-- ========================================================================= -->
-<!-- MODAL: GENERATE API KEY                                                   -->
-<!-- ========================================================================= -->
-<div class="modal fade show d-block" *ngIf="showCreateKeyModal" style="background: rgba(0,0,0,0.5);">
-  <div class="modal-dialog modal-dialog-centered modal-sm" style="max-width: 440px;">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header py-2 px-3 bg-light">
-        <h6 class="modal-title fw-bold mb-0" style="font-size: 0.9rem;">
-          <i class="bi bi-key-fill text-primary me-1"></i> Generate New Public API Key
-        </h6>
-        <button type="button" class="btn-close py-1" (click)="showCreateKeyModal = false"></button>
+<!-- MODAL: GENERATE API KEY -->
+<div class="modal fade show d-block" *ngIf="showCreateKeyModal" style="background: rgba(15, 23, 42, 0.65); z-index: 1085;">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title"><i class="bi bi-key text-primary me-2"></i>Generate API Key</h6>
+        <button type="button" class="btn-close" (click)="showCreateKeyModal = false" aria-label="Close"></button>
       </div>
-      <div class="modal-body p-3">
-        <div class="mb-3">
-          <label class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">Key Name / Label *</label>
-          <input type="text" class="form-control form-control-sm" [(ngModel)]="newKeyName" placeholder="e.g. Zapier Production, Chrome Extension, Mobile App">
+      <div class="modal-body d-flex flex-column gap-3">
+        <div>
+          <label class="form-label">Key Name *</label>
+          <input type="text" class="form-control" [(ngModel)]="newKeyName" placeholder="e.g. Zapier Production, Chrome Extension">
         </div>
-
-        <div class="mb-2">
-          <label class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">Permission Scopes</label>
+        <div>
+          <label class="form-label">Permission Scopes</label>
           <div class="form-check mb-1">
             <input class="form-check-input" type="checkbox" id="scopeRead" [(ngModel)]="newKeyScopeRead">
-            <label class="form-check-label small" for="scopeRead" style="font-size: 0.75rem;">
-              <code>leads:read</code> - List and view lead details
-            </label>
+            <label class="form-check-label" style="font-size: 13px;" for="scopeRead"><code>leads:read</code> — List and view leads</label>
           </div>
           <div class="form-check">
             <input class="form-check-input" type="checkbox" id="scopeWrite" [(ngModel)]="newKeyScopeWrite">
-            <label class="form-check-label small" for="scopeWrite" style="font-size: 0.75rem;">
-              <code>leads:write</code> - Create, update, add notes, and move lead stages
-            </label>
+            <label class="form-check-label" style="font-size: 13px;" for="scopeWrite"><code>leads:write</code> — Create, update &amp; move stages</label>
           </div>
         </div>
       </div>
-      <div class="modal-footer py-2 px-3">
-        <button type="button" class="btn btn-secondary btn-sm" (click)="showCreateKeyModal = false">Cancel</button>
-        <button type="button" class="btn btn-primary btn-sm" (click)="submitCreateKey()">Generate Key</button>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary bg-white" (click)="showCreateKeyModal = false">Cancel</button>
+        <button type="button" class="btn btn-primary" (click)="submitCreateKey()">Generate Key</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ========================================================================= -->
-<!-- MODAL: ONE-TIME RAW KEY REVEAL                                            -->
-<!-- ========================================================================= -->
-<div class="modal fade show d-block" *ngIf="showRawKeyModal" style="background: rgba(0,0,0,0.5);">
-  <div class="modal-dialog modal-dialog-centered modal-md" style="max-width: 520px;">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header py-2 px-3 bg-light">
-        <h6 class="modal-title fw-bold mb-0 text-success" style="font-size: 0.92rem;">
-          <i class="bi bi-shield-check me-1"></i> API Key Generated Successfully
-        </h6>
-        <button type="button" class="btn-close py-1" (click)="showRawKeyModal = false"></button>
+<!-- MODAL: ONE-TIME RAW KEY REVEAL -->
+<div class="modal fade show d-block" *ngIf="showRawKeyModal" style="background: rgba(15, 23, 42, 0.65); z-index: 1085;">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 520px;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title text-success"><i class="bi bi-shield-check me-2"></i>API Key Generated</h6>
+        <button type="button" class="btn-close" (click)="showRawKeyModal = false" aria-label="Close"></button>
       </div>
-      <div class="modal-body p-3">
-        <div class="alert alert-warning py-2 px-3 mb-3" style="font-size: 0.75rem;">
+      <div class="modal-body d-flex flex-column gap-3">
+        <div class="alert alert-warning py-2 px-3 mb-0">
           <i class="bi bi-exclamation-triangle-fill me-1"></i>
-          <strong>Save this secret key now:</strong> For security reasons, this raw key is hashed in our database and will <strong>never be shown again</strong>.
+          <strong>Save this secret key now:</strong> It is hashed in our database and will never be shown again.
         </div>
-
-        <div class="mb-2">
-          <label class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">Your Secret API Key</label>
-          <div class="input-group input-group-sm">
-            <input type="text" class="form-control form-control-sm font-monospace bg-light" [value]="justCreatedKey?.raw_key" readonly style="font-size: 0.78rem;">
-            <button class="btn btn-primary btn-sm px-3" (click)="copyRawKey()">
+        <div>
+          <label class="form-label">Secret API Key</label>
+          <div class="input-group">
+            <input type="text" class="form-control font-monospace bg-light" [value]="justCreatedKey?.raw_key" readonly>
+            <button type="button" class="btn btn-primary" (click)="copyRawKey()">
               <i class="bi" [class.bi-clipboard]="!keyCopied" [class.bi-check-lg]="keyCopied"></i>
               {{ keyCopied ? 'Copied!' : 'Copy' }}
             </button>
           </div>
         </div>
       </div>
-      <div class="modal-footer py-2 px-3">
-        <button type="button" class="btn btn-primary btn-sm" (click)="showRawKeyModal = false">I Have Saved My Key</button>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" (click)="showRawKeyModal = false">Done</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ========================================================================= -->
-<!-- MODAL: ADD WEBHOOK ENDPOINT                                               -->
-<!-- ========================================================================= -->
-<div class="modal fade show d-block" *ngIf="showAddWebhookModal" style="background: rgba(0,0,0,0.5);">
-  <div class="modal-dialog modal-dialog-centered modal-md" style="max-width: 520px;">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header py-2 px-3 bg-light">
-        <h6 class="modal-title fw-bold mb-0" style="font-size: 0.9rem;">
-          <i class="bi bi-lightning-charge-fill text-success me-1"></i> Add Webhook Subscription
-        </h6>
-        <button type="button" class="btn-close py-1" (click)="showAddWebhookModal = false"></button>
+<!-- MODAL: ADD WEBHOOK ENDPOINT -->
+<div class="modal fade show d-block" *ngIf="showAddWebhookModal" style="background: rgba(15, 23, 42, 0.65); z-index: 1085;">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 520px;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title"><i class="bi bi-lightning-charge text-success me-2"></i>Add Webhook Subscription</h6>
+        <button type="button" class="btn-close" (click)="showAddWebhookModal = false" aria-label="Close"></button>
       </div>
-      <div class="modal-body p-3">
-        <div class="mb-2">
-          <label class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">Target Webhook URL *</label>
-          <input type="url" class="form-control form-control-sm font-monospace" [(ngModel)]="newWebhookUrl" placeholder="https://hooks.zapier.com/hooks/catch/...">
-        </div>
-        <div class="mb-3">
-          <label class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">Description (Optional)</label>
-          <input type="text" class="form-control form-control-sm" [(ngModel)]="newWebhookDescription" placeholder="e.g. Sync new leads to Slack, Zapier CRM pipeline">
-        </div>
-
+      <div class="modal-body d-flex flex-column gap-3">
         <div>
-          <label class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">Subscribe to Events</label>
-          <div class="border rounded p-2 bg-light">
-            <div *ngFor="let ev of supportedEvents" class="form-check mb-1">
+          <label class="form-label">Target Webhook URL *</label>
+          <input type="url" class="form-control font-monospace" [(ngModel)]="newWebhookUrl" placeholder="https://hooks.zapier.com/hooks/catch/...">
+        </div>
+        <div>
+          <label class="form-label">Description</label>
+          <input type="text" class="form-control" [(ngModel)]="newWebhookDescription" placeholder="e.g. Sync leads to Zapier">
+        </div>
+        <div>
+          <label class="form-label">Subscribed Events</label>
+          <div class="ll-subpanel d-flex flex-column gap-1">
+            <div *ngFor="let ev of supportedEvents" class="form-check">
               <input class="form-check-input" type="checkbox" [id]="'ev_' + ev.key" [(ngModel)]="selectedEvents[ev.key]">
-              <label class="form-check-label small" [for]="'ev_' + ev.key" style="font-size: 0.75rem;">
-                <code>{{ ev.key }}</code> - <span class="text-muted">{{ ev.desc }}</span>
+              <label class="form-check-label" style="font-size: 13px;" [for]="'ev_' + ev.key">
+                <code>{{ ev.key }}</code> — <span class="text-muted">{{ ev.desc }}</span>
               </label>
             </div>
           </div>
         </div>
       </div>
-      <div class="modal-footer py-2 px-3">
-        <button type="button" class="btn btn-secondary btn-sm" (click)="showAddWebhookModal = false">Cancel</button>
-        <button type="button" class="btn btn-success btn-sm" (click)="submitAddWebhook()">Register Webhook</button>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary bg-white" (click)="showAddWebhookModal = false">Cancel</button>
+        <button type="button" class="btn btn-success" (click)="submitAddWebhook()">Register Webhook</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ========================================================================= -->
-<!-- MODAL: VIEW PAYLOAD                                                       -->
-<!-- ========================================================================= -->
-<div class="modal fade show d-block" *ngIf="showPayloadModal" style="background: rgba(0,0,0,0.5);">
+<!-- MODAL: VIEW PAYLOAD -->
+<div class="modal fade show d-block" *ngIf="showPayloadModal" style="background: rgba(15, 23, 42, 0.65); z-index: 1085;">
   <div class="modal-dialog modal-dialog-centered modal-lg" style="max-width: 600px;">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header py-2 px-3 bg-light">
-        <div>
-          <h6 class="modal-title fw-bold mb-0" style="font-size: 0.9rem;">
-            Webhook Payload: <code>{{ selectedPayloadForModal?.event }}</code>
-          </h6>
-          <small class="text-muted" style="font-size: 0.7rem;">{{ selectedPayloadForModal?.webhook_url }}</small>
+    <div class="modal-content">
+      <div class="modal-header">
+        <div style="min-width: 0;">
+          <h6 class="modal-title">Payload: <code>{{ selectedPayloadForModal?.event }}</code></h6>
+          <small class="text-muted text-truncate d-block">{{ selectedPayloadForModal?.webhook_url }}</small>
         </div>
-        <button type="button" class="btn-close py-1" (click)="showPayloadModal = false"></button>
+        <button type="button" class="btn-close" (click)="showPayloadModal = false" aria-label="Close"></button>
       </div>
-      <div class="modal-body p-3">
-        <pre class="bg-dark text-light p-3 rounded font-monospace small mb-0" style="max-height: 320px; overflow-y: auto; font-size: 0.72rem;">{{ selectedPayloadForModal?.payload | json }}</pre>
-        <div *ngIf="selectedPayloadForModal?.response_body" class="mt-2">
-          <small class="text-muted fw-bold d-block" style="font-size: 0.68rem;">RESPONSE BODY:</small>
-          <pre class="bg-light p-2 rounded small text-dark border mb-0" style="max-height: 100px; overflow-y: auto; font-size: 0.7rem;">{{ selectedPayloadForModal?.response_body }}</pre>
+      <div class="modal-body d-flex flex-column gap-2">
+        <pre class="bg-dark text-light p-3 rounded font-monospace mb-0" style="max-height: 300px; overflow-y: auto; font-size: 12px;">{{ selectedPayloadForModal?.payload | json }}</pre>
+        <div *ngIf="selectedPayloadForModal?.response_body">
+          <div class="fw-semibold text-muted mb-1" style="font-size: 12px;">RESPONSE BODY</div>
+          <pre class="bg-light p-2 rounded text-dark border mb-0" style="max-height: 100px; overflow-y: auto; font-size: 12px;">{{ selectedPayloadForModal?.response_body }}</pre>
         </div>
       </div>
-      <div class="modal-footer py-2 px-3">
-        <button type="button" class="btn btn-secondary btn-sm" (click)="showPayloadModal = false">Close</button>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary bg-white" (click)="showPayloadModal = false">Close</button>
       </div>
     </div>
   </div>

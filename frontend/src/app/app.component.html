@@ -168,7 +168,7 @@
           </a>
 
           <!-- Global Expandable Search Bar with direct Google Maps Leads Finder -->
-          <div class="d-none d-sm-block flex-grow-1 me-2" style="max-width: 390px;">
+          <div class="d-none d-sm-block flex-grow-1 me-2" style="max-width: 380px;">
             <app-search-expand
               [(query)]="globalSearchText"
               placeholder="Search niche, keyword, or city..."
@@ -179,25 +179,24 @@
               (recentSelected)="onGlobalSearch($event)"
               (clearRecents)="clearRecentGlobalSearches()">
               <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                <span class="fw-bold text-muted text-uppercase" style="font-size: 0.68rem;">Match Mode</span>
-                <div class="btn-group btn-group-sm" role="group" aria-label="Search match type">
-                  <button type="button" class="btn py-0 px-2" style="min-height: 25px;"
+                <span class="fw-bold text-muted text-uppercase" style="font-size: 11px;">Match Mode</span>
+                <div class="btn-group" role="group" aria-label="Search match type">
+                  <button type="button" class="btn"
                     [class.btn-primary]="globalMatchType === 'broad'"
                     [class.btn-outline-secondary]="globalMatchType !== 'broad'"
                     (click)="globalMatchType = 'broad'">Broad</button>
-                  <button type="button" class="btn py-0 px-2" style="min-height: 25px;"
+                  <button type="button" class="btn"
                     [class.btn-primary]="globalMatchType === 'exact'"
                     [class.btn-outline-secondary]="globalMatchType !== 'exact'"
                     (click)="globalMatchType = 'exact'">Exact</button>
                 </div>
               </div>
               <div>
-                <div class="fw-bold text-muted text-uppercase mb-1" style="font-size: 0.68rem;">Quick Target City</div>
+                <div class="fw-bold text-muted text-uppercase mb-1" style="font-size: 11px;">Quick Target City</div>
                 <div class="d-flex flex-wrap gap-1">
                   <button *ngFor="let c of ['', 'Mumbai', 'Delhi', 'Bangalore', 'Kanpur', 'Pune']"
                     type="button"
-                    class="btn btn-sm rounded-pill py-0 px-2"
-                    style="min-height: 25px; font-size: 0.72rem;"
+                    class="btn"
                     [class.btn-primary]="globalQuickCity === c"
                     [class.btn-outline-secondary]="globalQuickCity !== c"
                     (click)="globalQuickCity = c">
@@ -206,41 +205,41 @@
                 </div>
               </div>
               <div class="mt-2 pt-2 border-top d-flex justify-content-end">
-                <button type="button" class="btn btn-gradient-primary btn-sm rounded-pill px-3" (click)="onGlobalSearch()">
-                  <i class="bi bi-radar me-1"></i> Find Keywords
+                <button type="button" class="btn btn-primary" (click)="onGlobalSearch()">
+                  <i class="bi bi-radar"></i> Find Keywords
                 </button>
               </div>
             </app-search-expand>
           </div>
 
           <!-- Right Side Nav Utilities -->
-          <div class="d-flex align-items-center gap-1 gap-sm-2 ms-auto">
+          <div class="d-flex align-items-center gap-2 ms-auto">
             <!-- Active Plan Badge -->
-            <span class="badge plan-badge-medium px-2 py-1 rounded-pill d-none d-sm-inline-flex align-items-center" style="font-size: 0.68rem;">
-              <i class="bi bi-star-fill text-warning me-1"></i>
+            <span class="badge plan-badge-medium d-none d-sm-inline-flex align-items-center gap-1">
+              <i class="bi bi-star-fill text-warning"></i>
               <span>{{ currentUser?.plan_name || 'Medium Pro' }}</span>
             </span>
 
             <!-- Notification Bell -->
-            <button type="button" class="btn btn-light btn-action-icon rounded-circle position-relative shadow-sm d-none d-sm-inline-flex align-items-center justify-content-center"
+            <button type="button" class="btn btn-light btn-action-icon position-relative d-none d-sm-inline-flex align-items-center justify-content-center"
               aria-label="Notifications"
               title="Notifications">
-              <i class="bi bi-bell-fill text-secondary" style="font-size: 0.78rem;"></i>
+              <i class="bi bi-bell text-secondary"></i>
               <span
                 class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
             </button>
 
             <!-- Quick AI Assistant Button in Navbar -->
-            <button type="button" [llMagnetic]="4" class="btn btn-gradient-primary btn-sm rounded-pill shadow-sm d-inline-flex align-items-center gap-1 flex-shrink-0 px-2 px-sm-3"
+            <button type="button" class="btn btn-primary flex-shrink-0"
               (click)="toggleAiChat()" title="AI Copilot Assistant" aria-label="Toggle AI Copilot Assistant">
-              <i class="bi bi-stars" style="font-size: 0.78rem;"></i>
+              <i class="bi bi-stars"></i>
               <span class="d-inline d-sm-none">AI</span>
               <span class="d-none d-sm-inline">AI Copilot</span>
             </button>
 
             <!-- Logout Button in Navbar -->
             <button type="button"
-              class="btn btn-sm ll-navbar-logout-btn rounded-pill d-inline-flex align-items-center gap-1 flex-shrink-0"
+              class="btn ll-navbar-logout-btn flex-shrink-0"
               (click)="logout()"
               aria-label="Logout"
               title="Logout">
@@ -283,15 +282,8 @@
   </nav>
 
   <!-- ======================================================== -->
-  <!-- SLEEK FLOATING AI AGENT COPILOT CHAT DRAWER             -->
+  <!-- SLEEK AI AGENT COPILOT CHAT DRAWER (Triggered from Navbar) -->
   <!-- ======================================================== -->
-  <div class="ai-copilot-pill" llVelocityTilt *ngIf="!isAiChatOpen && !isLeadsPage" (click)="toggleAiChat()" role="button" tabindex="0" (keydown.enter)="toggleAiChat()" aria-label="Open AI Copilot">
-    <img src="assets/logo-icon.png" alt="AI"
-      style="width: 16px; height: 16px; object-fit: contain; background: white; border-radius: 4px; padding: 1px;">
-    <span>AI Copilot</span>
-    <span class="badge bg-white text-primary rounded-pill" style="font-size: 0.6rem; padding: 1px 5px;">Active</span>
-  </div>
-
   <!-- AI Chat Modal Drawer Window -->
   <div class="ai-chat-window" *ngIf="isAiChatOpen">
     <div class="ai-chat-header">

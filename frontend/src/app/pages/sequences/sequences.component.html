@@ -1,46 +1,37 @@
-<div class="container-fluid py-3 px-3">
-  <!-- Top Header -->
-  <div class="ll-page-header d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3">
-    <div class="d-flex align-items-start align-items-sm-center gap-3">
-      <div class="ll-page-icon bg-gradient-primary text-white">
-        <i class="bi bi-diagram-3-fill"></i>
-      </div>
-      <div>
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <h5 class="ll-page-title mb-0">Automated Sequences</h5>
-          <span class="badge bg-primary-subtle text-primary" style="font-size: 0.68rem; border-radius: 7px;">Multi-Channel Drip</span>
-        </div>
-        <div class="ll-page-subtitle mt-1">
-          Build personalized email &amp; WhatsApp follow-up cadences with automatic reply detection.
-        </div>
-      </div>
+<div class="ll-dense-crm">
+  <!-- Single 40px Flat Header -->
+  <header class="ll-dense-header">
+    <div class="d-flex align-items-baseline gap-2" style="min-width: 0; flex: 1 1 auto;">
+      <h1 class="ll-dense-title">Automated Sequences</h1>
+      <span class="badge bg-primary-subtle text-primary badge-tag">Multi-Channel Drip</span>
+      <span class="ll-dense-counts d-none d-sm-inline">{{ sequences.length }} Sequences</span>
     </div>
 
-    <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2 flex-shrink-0">
-      <div class="d-grid d-sm-flex gap-2" style="grid-template-columns: 1fr 1fr;">
-        <app-progress-button
-          [state]="workerBtnState"
-          idleLabel="Run Worker"
-          loadingLabel="Running..."
-          successLabel="Processed!"
-          errorLabel="Failed"
-          idleIcon="bi bi-play-circle-fill"
-          btnClass="btn btn-outline-primary btn-sm bg-white px-3 w-100"
-          [disabled]="isLoading"
-          (action)="triggerWorkerNow()">
-        </app-progress-button>
-        <button class="btn btn-outline-secondary btn-sm bg-white px-3" (click)="showSendersModal = true">
-          <i class="bi bi-envelope-at-fill"></i> <span>Senders ({{ senders.length }})</span>
-        </button>
-      </div>
-      <button [llMagnetic]="4" class="btn btn-gradient-primary btn-sm px-3 shadow-xs" (click)="openCreateSequenceModal()">
-        <i class="bi bi-plus-lg"></i> <span>New Sequence</span>
+    <div class="ll-dense-header-actions">
+      <app-progress-button
+        [state]="workerBtnState"
+        idleLabel="Run Worker"
+        loadingLabel="Running..."
+        successLabel="Done!"
+        errorLabel="Failed"
+        idleIcon="bi bi-play-circle"
+        btnClass="btn btn-outline-primary bg-white"
+        [disabled]="isLoading"
+        (action)="triggerWorkerNow()">
+      </app-progress-button>
+      <button type="button" class="btn btn-outline-secondary bg-white text-nowrap" (click)="showSendersModal = true">
+        <i class="bi bi-envelope-at"></i>
+        <span>Senders ({{ senders.length }})</span>
+      </button>
+      <button type="button" [llMagnetic]="4" class="btn btn-primary text-nowrap" (click)="openCreateSequenceModal()">
+        <i class="bi bi-plus-lg"></i>
+        <span>New Sequence</span>
       </button>
     </div>
-  </div>
+  </header>
 
   <!-- Toast Alert -->
-  <div *ngIf="toastMessage" class="alert alert-{{ toastType }} alert-dismissible fade show shadow-sm border-0 d-flex align-items-center gap-2 py-2 px-3 mb-3" style="font-size: 0.78rem;">
+  <div *ngIf="toastMessage" class="alert alert-{{ toastType }} alert-dismissible fade show border-0 d-flex align-items-center gap-2 py-2 px-3 mb-0">
     <i class="bi" [class.bi-check-circle-fill]="toastType === 'success'" [class.bi-exclamation-triangle-fill]="toastType === 'danger'"></i>
     <div class="flex-grow-1">{{ toastMessage }}</div>
     <button type="button" class="btn-close py-2" (click)="toastMessage = ''"></button>
@@ -48,86 +39,88 @@
 
   <!-- Main Grid: Left Sequence Selector / Right Builder & Analytics -->
   <div class="row g-3">
-    <!-- LEFT: Sequence Selector Sidebar -->
+    <!-- LEFT: Sequence Selector -->
     <div class="col-lg-3 col-md-4">
-      <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white py-2 px-3 border-bottom d-flex align-items-center justify-content-between">
-          <span class="fw-semibold small text-uppercase text-muted" style="font-size: 0.72rem;">All Sequences ({{ sequences.length }})</span>
-          <button class="btn btn-light btn-sm py-0 px-1 text-primary" (click)="loadSequences()" title="Refresh">
+      <div class="card">
+        <div class="card-header d-flex align-items-center justify-content-between gap-2">
+          <span class="ll-card-title text-dark">Sequences ({{ sequences.length }})</span>
+          <button type="button" class="btn btn-outline-secondary btn-action-icon bg-white" (click)="loadSequences()" title="Refresh" aria-label="Refresh sequences">
             <i class="bi bi-arrow-clockwise"></i>
           </button>
         </div>
         <app-skeleton-loader *ngIf="isLoading && sequences.length === 0" variant="list" [count]="5" ariaLabel="Loading sequences..."></app-skeleton-loader>
         <div *ngIf="!isLoading || sequences.length > 0" class="list-group list-group-flush ll-handoff-enter" style="max-height: 600px; overflow-y: auto;">
-          <div *ngIf="sequences.length === 0 && !isLoading" class="p-4 text-center text-muted small">
-            <i class="bi bi-diagram-3 display-6 text-secondary opacity-50 d-block mb-2"></i>
-            No sequences yet. Click <strong>+ New Sequence</strong> to create your first outreach flow.
+          <div *ngIf="sequences.length === 0 && !isLoading" class="p-3 text-center text-muted" style="font-size: 13px;">
+            No sequences yet. Click <strong>New Sequence</strong> above to build a follow-up flow.
           </div>
 
-          <button 
-            type="button" 
-            class="list-group-item list-group-item-action p-3 text-start"
+          <button
+            type="button"
+            class="list-group-item list-group-item-action px-3 py-2 text-start"
             *ngFor="let seq of sequences"
             [class.active]="selectedSequence?.id === seq.id"
             (click)="selectSequence(seq)">
-            <div class="d-flex align-items-center justify-content-between mb-1">
-              <span class="fw-bold text-truncate" style="font-size: 0.85rem;" [class.text-white]="selectedSequence?.id === seq.id">{{ seq.name }}</span>
-              <span class="badge" 
-                    [class.bg-success]="seq.status === 'active'" 
-                    [class.bg-warning]="seq.status === 'paused'" 
-                    [class.bg-secondary]="seq.status === 'draft'"
-                    style="font-size: 0.62rem;">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+              <span class="fw-semibold text-truncate" style="font-size: 13px;" [class.text-white]="selectedSequence?.id === seq.id">{{ seq.name }}</span>
+              <span class="badge badge-tag"
+                [class.bg-success]="seq.status === 'active'"
+                [class.bg-warning]="seq.status === 'paused'"
+                [class.text-dark]="seq.status === 'paused'"
+                [class.bg-secondary]="seq.status === 'draft'"
+                [class.text-white]="seq.status !== 'paused'">
                 {{ seq.status | uppercase }}
               </span>
             </div>
-            <div class="d-flex align-items-center gap-2 text-muted small" style="font-size: 0.7rem;" [class.text-white-50]="selectedSequence?.id === seq.id">
-              <span><i class="bi bi-layers me-1"></i>{{ seq.total_steps || 0 }} steps</span>
-              <span>•</span>
-              <span><i class="bi bi-people me-1"></i>{{ seq.total_enrolled || 0 }} enrolled</span>
-              <span>•</span>
-              <span><i class="bi bi-chat-dots me-1"></i>{{ seq.replied_count || 0 }} replies</span>
+            <div class="d-flex align-items-center gap-2 text-muted" style="font-size: 12px;" [class.text-white-50]="selectedSequence?.id === seq.id">
+              <span>{{ seq.total_steps || 0 }} steps</span>
+              <span>&bull;</span>
+              <span>{{ seq.total_enrolled || 0 }} enrolled</span>
+              <span>&bull;</span>
+              <span>{{ seq.replied_count || 0 }} replies</span>
             </div>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Empty Sequence Studio Guide (when no sequence selected / created yet) -->
+    <!-- Empty Sequence Studio Guide -->
     <div class="col-lg-9 col-md-8" *ngIf="!selectedSequence && !isLoading">
-      <div class="card p-4">
-        <div class="ll-empty-studio mb-4">
-          <div class="ll-page-icon bg-gradient-primary text-white mx-auto mb-3">
-            <i class="bi bi-diagram-3-fill"></i>
+      <div class="card">
+        <div class="card-body">
+          <div class="ll-empty-studio">
+            <div class="ll-page-icon bg-primary-subtle text-primary mx-auto mb-2">
+              <i class="bi bi-diagram-3"></i>
+            </div>
+            <div class="fw-bold text-dark mb-1" style="font-size: 15px;">Automate Your Follow-Ups on Autopilot</div>
+            <p class="text-muted mb-3" style="font-size: 13px;">
+              Create multi-day WhatsApp &amp; Email cadences that pause automatically as soon as a lead replies.
+            </p>
+            <button type="button" class="btn btn-primary" (click)="openCreateSequenceModal()">
+              <i class="bi bi-plus-lg"></i> Create First Sequence
+            </button>
           </div>
-          <h6 class="fw-bold text-dark mb-1" style="font-size: 1.05rem;">Automate Your Follow-Ups on Autopilot</h6>
-          <p class="text-muted small mx-auto mb-3" style="max-width: 460px;">
-            Stop losing warm prospects after the first message. Create multi-day WhatsApp &amp; Email sequences that pause automatically as soon as a client replies.
-          </p>
-          <button type="button" class="btn btn-gradient-primary btn-sm px-4 shadow-xs" (click)="openCreateSequenceModal()">
-            <i class="bi bi-plus-lg me-1"></i> Create Your First Sequence
-          </button>
-        </div>
 
-        <div class="row g-3">
-          <div class="col-md-4">
-            <div class="p-3 rounded-3 border bg-light bg-opacity-50 h-100">
-              <span class="badge bg-primary-subtle text-primary mb-2" style="font-size: 0.68rem;">Step 1 &bull; Day 1</span>
-              <div class="fw-bold text-dark mb-1" style="font-size: 0.85rem;">Instant Intro Pitch</div>
-              <div class="text-muted" style="font-size: 0.74rem;">Greet new Google Maps or CSV leads with a tailored business offer.</div>
+          <div class="row g-3 mt-1">
+            <div class="col-md-4">
+              <div class="ll-subpanel h-100">
+                <span class="badge bg-primary-subtle text-primary badge-tag mb-1">Step 1 &bull; Day 1</span>
+                <div class="fw-semibold text-dark" style="font-size: 13px;">Instant Intro Pitch</div>
+                <div class="text-muted" style="font-size: 12px;">Greet new leads with a tailored business offer.</div>
+              </div>
             </div>
-          </div>
-          <div class="col-md-4">
-            <div class="p-3 rounded-3 border bg-light bg-opacity-50 h-100">
-              <span class="badge bg-success-subtle text-success mb-2" style="font-size: 0.68rem;">Step 2 &bull; Day 3</span>
-              <div class="fw-bold text-dark mb-1" style="font-size: 0.85rem;">Value Nudge</div>
-              <div class="text-muted" style="font-size: 0.74rem;">Follow up with portfolio proof &amp; pricing if no reply was received.</div>
+            <div class="col-md-4">
+              <div class="ll-subpanel h-100">
+                <span class="badge bg-success-subtle text-success badge-tag mb-1">Step 2 &bull; Day 3</span>
+                <div class="fw-semibold text-dark" style="font-size: 13px;">Value Nudge</div>
+                <div class="text-muted" style="font-size: 12px;">Follow up with portfolio proof &amp; pricing.</div>
+              </div>
             </div>
-          </div>
-          <div class="col-md-4">
-            <div class="p-3 rounded-3 border bg-light bg-opacity-50 h-100">
-              <span class="badge bg-warning-subtle text-dark mb-2" style="font-size: 0.68rem;">Auto-Guard</span>
-              <div class="fw-bold text-dark mb-1" style="font-size: 0.85rem;">Smart Reply &amp; DND Stop</div>
-              <div class="text-muted" style="font-size: 0.74rem;">Replies or opt-outs immediately halt remaining scheduled steps.</div>
+            <div class="col-md-4">
+              <div class="ll-subpanel h-100">
+                <span class="badge bg-warning-subtle text-dark badge-tag mb-1">Auto-Guard</span>
+                <div class="fw-semibold text-dark" style="font-size: 13px;">Reply &amp; DND Stop</div>
+                <div class="text-muted" style="font-size: 12px;">Replies or opt-outs halt remaining steps automatically.</div>
+              </div>
             </div>
           </div>
         </div>
@@ -135,86 +128,86 @@
     </div>
 
     <!-- RIGHT: Sequence Analytics, Builder, Enrollments, Logs -->
-    <div class="col-lg-9 col-md-8" *ngIf="selectedSequence">
-      <!-- Sequence Overview Header Card -->
-      <div class="card border-0 shadow-sm p-3 mb-3">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <div>
+    <div class="col-lg-9 col-md-8 d-flex flex-column gap-3" *ngIf="selectedSequence">
+      <!-- Sequence Overview Card -->
+      <div class="card">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div style="min-width: 0;">
             <div class="d-flex align-items-center gap-2">
-              <h5 class="fw-bold mb-0 text-dark">{{ selectedSequence.name }}</h5>
-              <span class="badge" 
-                    [class.bg-success]="selectedSequence.status === 'active'" 
-                    [class.bg-warning]="selectedSequence.status === 'paused'" 
-                    [class.bg-secondary]="selectedSequence.status === 'draft'">
+              <h5 class="ll-card-title text-dark mb-0 text-truncate">{{ selectedSequence.name }}</h5>
+              <span class="badge badge-tag"
+                [class.bg-success]="selectedSequence.status === 'active'"
+                [class.bg-warning]="selectedSequence.status === 'paused'"
+                [class.text-dark]="selectedSequence.status === 'paused'"
+                [class.bg-secondary]="selectedSequence.status === 'draft'"
+                [class.text-white]="selectedSequence.status !== 'paused'">
                 {{ selectedSequence.status | uppercase }}
               </span>
             </div>
-            <div class="text-muted small mt-1" style="font-size: 0.72rem;">
-              <i class="bi bi-clock me-1"></i> Send Window: <strong>{{ selectedSequence.send_window_start }} - {{ selectedSequence.send_window_end }}</strong> ({{ selectedSequence.timezone }})
-              &nbsp;|&nbsp;
-              <i class="bi bi-speedometer2 me-1"></i> Daily Limit: <strong>{{ selectedSequence.daily_limit }} msgs/day</strong>
+            <div class="text-muted" style="font-size: 12px;">
+              Window: <strong>{{ selectedSequence.send_window_start }}–{{ selectedSequence.send_window_end }}</strong> ({{ selectedSequence.timezone }})
+              &bull; Cap: <strong>{{ selectedSequence.daily_limit }}/day</strong>
             </div>
           </div>
+
           <div class="d-flex align-items-center gap-2 flex-wrap">
-            <!-- Enroll Leads -->
-            <button [llMagnetic]="4" class="btn btn-gradient-emerald btn-sm rounded-pill px-3 shadow-sm" (click)="openEnrollLeadsModal()">
-              <i class="bi bi-person-plus-fill me-1"></i> Enroll Leads
+            <button type="button" [llMagnetic]="4" class="btn btn-success" (click)="openEnrollLeadsModal()">
+              <i class="bi bi-person-plus"></i> Enroll Leads
             </button>
-            <!-- Edit Sequence -->
-            <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" (click)="openEditSequenceModal()">
-              <i class="bi bi-gear-fill me-1"></i> Settings
+            <button type="button" class="btn btn-outline-secondary bg-white" (click)="openEditSequenceModal()">
+              <i class="bi bi-gear"></i> Settings
             </button>
-            <!-- Hold to Confirm Delete -->
             <app-hold-confirm-button
               idleLabel="Delete"
               holdLabel="Hold..."
               confirmedLabel="Deleted!"
               iconClass="bi bi-trash"
-              btnClass="btn btn-outline-danger btn-sm rounded-pill px-3"
+              btnClass="btn btn-outline-danger bg-white"
               title="Hold to delete sequence"
               (confirmed)="deleteCurrentSequence()">
             </app-hold-confirm-button>
           </div>
         </div>
 
-        <!-- Real-time Analytics Counters -->
-        <div class="row g-2 mt-3 pt-3 border-top">
-          <div class="col">
-            <div class="p-2 bg-light rounded text-center">
-              <div class="text-muted small" style="font-size: 0.68rem;">ENROLLED</div>
-              <div class="fs-5 fw-bold text-dark">{{ selectedSequence.total_enrolled || selectedSequence.steps?.length ? (selectedSequence.total_enrolled || 0) : 0 }}</div>
+        <div class="card-body">
+          <div class="row g-2">
+            <div class="col-6 col-sm">
+              <div class="ll-subpanel text-center">
+                <div class="text-muted fw-semibold" style="font-size: 11px;">ENROLLED</div>
+                <div class="fw-bold font-monospace text-dark" style="font-size: 18px;">{{ selectedSequence.total_enrolled || 0 }}</div>
+              </div>
             </div>
-          </div>
-          <div class="col">
-            <div class="p-2 bg-light rounded text-center">
-              <div class="text-muted small" style="font-size: 0.68rem;">ACTIVE</div>
-              <div class="fs-5 fw-bold text-primary">{{ selectedSequence.active_enrolled || 0 }}</div>
+            <div class="col-6 col-sm">
+              <div class="ll-subpanel text-center">
+                <div class="text-muted fw-semibold" style="font-size: 11px;">ACTIVE</div>
+                <div class="fw-bold font-monospace text-primary" style="font-size: 18px;">{{ selectedSequence.active_enrolled || 0 }}</div>
+              </div>
             </div>
-          </div>
-          <div class="col">
-            <div class="p-2 bg-light rounded text-center">
-              <div class="text-muted small" style="font-size: 0.68rem;">MESSAGES SENT</div>
-              <div class="fs-5 fw-bold text-info">{{ selectedSequence.messages_sent || 0 }}</div>
+            <div class="col-6 col-sm">
+              <div class="ll-subpanel text-center">
+                <div class="text-muted fw-semibold" style="font-size: 11px;">SENT</div>
+                <div class="fw-bold font-monospace text-info" style="font-size: 18px;">{{ selectedSequence.messages_sent || 0 }}</div>
+              </div>
             </div>
-          </div>
-          <div class="col">
-            <div class="p-2 bg-light rounded text-center">
-              <div class="text-muted small text-success fw-bold" style="font-size: 0.68rem;">REPLIED (STOPPED)</div>
-              <div class="fs-5 fw-bold text-success">{{ selectedSequence.replied_count || 0 }}</div>
+            <div class="col-6 col-sm">
+              <div class="ll-subpanel text-center">
+                <div class="text-success fw-semibold" style="font-size: 11px;">REPLIED</div>
+                <div class="fw-bold font-monospace text-success" style="font-size: 18px;">{{ selectedSequence.replied_count || 0 }}</div>
+              </div>
             </div>
-          </div>
-          <div class="col">
-            <div class="p-2 bg-light rounded text-center">
-              <div class="text-muted small" style="font-size: 0.68rem;">COMPLETED</div>
-              <div class="fs-5 fw-bold text-secondary">{{ selectedSequence.completed_count || 0 }}</div>
+            <div class="col-12 col-sm">
+              <div class="ll-subpanel text-center">
+                <div class="text-muted fw-semibold" style="font-size: 11px;">COMPLETED</div>
+                <div class="fw-bold font-monospace text-secondary" style="font-size: 18px;">{{ selectedSequence.completed_count || 0 }}</div>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
       <!-- Segmented Tabs: Builder / Enrollments / Message Logs -->
-      <div class="ll-h-scroll-fade mb-3">
-        <ul class="nav nav-pills ll-segmented" llTabGlide role="tablist">
+      <div class="ll-h-scroll-fade">
+        <ul class="nav nav-pills ll-dense-tabs" llTabGlide role="tablist">
           <li class="nav-item">
             <button type="button" role="tab" [attr.aria-selected]="activeTab === 'builder'" class="nav-link" [class.active]="activeTab === 'builder'" (click)="setTab('builder')">
               <i class="bi bi-diagram-3 me-1"></i> Steps ({{ selectedSequence.steps?.length || 0 }})
@@ -234,471 +227,454 @@
       </div>
 
       <!-- TAB 1: SEQUENCE BUILDER TIMELINE -->
-      <div *ngIf="activeTab === 'builder'">
-        <div class="d-flex align-items-center justify-content-between mb-3">
-          <span class="fw-semibold text-secondary small" style="font-size: 0.76rem;">
-            Steps execute in sequential order. A customer reply immediately stops all remaining steps.
+      <div *ngIf="activeTab === 'builder'" class="d-flex flex-column gap-3">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <span class="text-muted" style="font-size: 13px;">
+            Steps execute sequentially. Replies stop remaining scheduled steps.
           </span>
-          <button class="btn btn-primary btn-sm shadow-sm" (click)="openAddStepModal()" style="font-size: 0.75rem;">
-            <i class="bi bi-plus-lg me-1"></i> Add Step
+          <button type="button" class="btn btn-primary" (click)="openAddStepModal()">
+            <i class="bi bi-plus-lg"></i> Add Step
           </button>
         </div>
 
-        <!-- Empty Steps State -->
-        <div *ngIf="(!selectedSequence.steps || selectedSequence.steps.length === 0)" class="card border-0 shadow-sm p-5 text-center text-muted">
-          <i class="bi bi-layers display-4 text-primary opacity-50 mb-2"></i>
-          <h6 class="fw-bold">No Steps in this Sequence</h6>
-          <p class="small text-muted mb-3">Add Day 1, Day 3, and Day 5 touchpoints across Email and WhatsApp.</p>
-          <button class="btn btn-primary btn-sm mx-auto" (click)="openAddStepModal()">
-            <i class="bi bi-plus-lg me-1"></i> Add First Step
-          </button>
+        <div *ngIf="(!selectedSequence.steps || selectedSequence.steps.length === 0)" class="card p-3">
+          <div class="ll-empty-studio">
+            <div class="fw-bold text-dark mb-1" style="font-size: 14px;">No Steps in this Sequence</div>
+            <p class="text-muted mb-3" style="font-size: 13px;">Add Day 1, Day 3, and Day 5 touchpoints across Email and WhatsApp.</p>
+            <button type="button" class="btn btn-primary" (click)="openAddStepModal()">
+              <i class="bi bi-plus-lg"></i> Add First Step
+            </button>
+          </div>
         </div>
 
-        <!-- Step Cards Timeline -->
-        <div class="d-flex flex-column gap-3" *ngIf="selectedSequence.steps && selectedSequence.steps.length > 0">
-          <div class="card border-0 shadow-sm p-3 position-relative" *ngFor="let step of selectedSequence.steps; let i = index">
-            <!-- Step Header -->
-            <div class="d-flex align-items-center justify-content-between mb-2">
-              <div class="d-flex align-items-center gap-2">
-                <span class="badge bg-primary text-white rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 26px; height: 26px; font-size: 0.75rem;">
-                  {{ step.step_order }}
+        <div class="d-flex flex-column gap-2" *ngIf="selectedSequence.steps && selectedSequence.steps.length > 0">
+          <div class="card" *ngFor="let step of selectedSequence.steps; let i = index">
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="badge bg-primary text-white badge-tag">#{{ step.step_order }}</span>
+                <span class="badge bg-light text-dark border badge-tag">
+                  {{ step.minute_offset ? ('Wait ' + step.minute_offset + ' min') : ('Day ' + step.day_offset) }}
                 </span>
-                <span class="badge bg-light text-dark border fw-semibold px-2 py-1" style="font-size: 0.72rem;">
-                  <i class="bi bi-calendar-event me-1 text-primary"></i>
-                  {{ step.minute_offset ? ('Wait ' + step.minute_offset + ' min (Test)') : ('Day ' + step.day_offset) }}
-                </span>
-                <span class="badge" 
-                      [class.bg-warning-subtle]="step.channel === 'email'" 
-                      [class.text-warning]="step.channel === 'email'" 
-                      [class.border]="true"
-                      [class.border-warning-subtle]="step.channel === 'email'"
-                      [class.bg-success-subtle]="step.channel === 'whatsapp'"
-                      [class.text-success]="step.channel === 'whatsapp'"
-                      [class.border-success-subtle]="step.channel === 'whatsapp'"
-                      style="font-size: 0.72rem;">
-                  <i class="bi" [class.bi-envelope-fill]="step.channel === 'email'" [class.bi-whatsapp]="step.channel === 'whatsapp'"></i>
+                <span class="badge badge-tag"
+                  [class.bg-warning-subtle]="step.channel === 'email'" [class.text-dark]="step.channel === 'email'"
+                  [class.bg-success-subtle]="step.channel === 'whatsapp'" [class.text-success]="step.channel === 'whatsapp'">
                   {{ step.channel | uppercase }}
                 </span>
               </div>
-              <div class="btn-group btn-group-sm">
-                <button class="btn btn-light btn-sm text-secondary" (click)="openEditStepModal(step)" title="Edit Step">
+              <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-outline-secondary bg-white" (click)="openEditStepModal(step)" title="Edit Step">
                   <i class="bi bi-pencil"></i> Edit
                 </button>
-                <button class="btn btn-light btn-sm text-danger" (click)="deleteStep(step.id)" title="Delete Step">
+                <button type="button" class="btn btn-outline-danger btn-action-icon bg-white" (click)="deleteStep(step.id)" title="Delete Step" aria-label="Delete step">
                   <i class="bi bi-trash"></i>
                 </button>
               </div>
             </div>
-
-            <!-- Subject (for Email) -->
-            <div *ngIf="step.channel === 'email' && step.subject" class="fw-semibold text-dark small mb-1" style="font-size: 0.78rem;">
-              <span class="text-muted">Subject:</span> {{ step.subject }}
-            </div>
-
-            <!-- Body Content Preview -->
-            <div class="bg-light p-2 rounded small text-secondary font-monospace" style="font-size: 0.72rem; white-space: pre-line;">
-              {{ step.body_content }}
-            </div>
-
-            <!-- Unsubscribe Note for Email -->
-            <div *ngIf="step.channel === 'email'" class="mt-2 text-muted" style="font-size: 0.65rem;">
-              <i class="bi bi-shield-check text-success me-1"></i> Includes compliance unsubscribe link automatically appended to footer.
+            <div class="card-body">
+              <div *ngIf="step.channel === 'email' && step.subject" class="fw-semibold text-dark" style="font-size: 13px;">
+                <span class="text-muted">Subject:</span> {{ step.subject }}
+              </div>
+              <div class="ll-subpanel font-monospace text-secondary" style="font-size: 12.5px; white-space: pre-line;">{{ step.body_content }}</div>
+              <div *ngIf="step.channel === 'email'" class="text-muted" style="font-size: 12px;">
+                <i class="bi bi-shield-check text-success me-1"></i>Compliance unsubscribe footer is automatically appended.
+              </div>
             </div>
           </div>
         </div>
       </div>
 
       <!-- TAB 2: ACTIVE ENROLLMENTS -->
-      <div *ngIf="activeTab === 'enrollments'">
-        <div class="card border-0 shadow-sm">
-          <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 table-sm">
-              <thead class="table-light">
-                <tr>
-                  <th>LEAD / COMPANY</th>
-                  <th>PHONE / EMAIL</th>
-                  <th>STAGE</th>
-                  <th>CURRENT STEP</th>
-                  <th>STATUS</th>
-                  <th>NEXT RUN AT</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngIf="enrollments.length === 0">
-                  <td colspan="6" class="text-center py-4 text-muted small">No leads enrolled in this sequence yet.</td>
-                </tr>
-                <tr *ngFor="let item of enrollments | paginate:enrollmentsPage:10">
-                  <td>
-                    <div class="fw-semibold text-dark small">{{ item.lead_name }}</div>
-                    <small class="text-muted">{{ item.company_name }}</small>
-                  </td>
-                  <td>
-                    <div class="small font-monospace">{{ item.lead_phone }}</div>
-                    <small class="text-muted">{{ item.lead_email }}</small>
-                  </td>
-                  <td>
-                    <span class="badge bg-light text-dark border">{{ item.lead_stage }}</span>
-                  </td>
-                  <td>
-                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
-                      Step {{ item.current_step }}
-                    </span>
-                  </td>
-                  <td>
-                    <span class="badge" 
-                          [class.bg-success]="item.status === 'active'"
-                          [class.bg-warning]="item.status === 'paused'"
-                          [class.bg-info]="item.status === 'replied'"
-                          [class.bg-secondary]="item.status === 'completed'"
-                          [class.bg-danger]="item.status === 'failed' || item.status === 'stopped'">
-                      {{ item.status | uppercase }}
-                    </span>
-                    <div *ngIf="item.last_error" class="text-danger small" style="font-size: 0.65rem;">
-                      {{ item.last_error }}
-                    </div>
-                  </td>
-                  <td>
-                    <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ item.next_run_at | date:'short' }}</small>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <app-table-pagination [totalItems]="enrollments.length" [(page)]="enrollmentsPage" [pageSize]="10"></app-table-pagination>
+      <div *ngIf="activeTab === 'enrollments'" class="ll-dense-table-card">
+        <div *ngIf="enrollments.length === 0" class="p-4 text-center text-muted" style="font-size: 13px;">
+          No leads enrolled in this sequence yet.
         </div>
+
+        <!-- Mobile Enrollment Cards -->
+        <div *ngIf="enrollments.length > 0" class="d-block d-md-none p-3">
+          <div *ngFor="let item of enrollments | paginate:enrollmentsPage:10" class="ll-lead-card">
+            <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
+              <div style="min-width: 0;">
+                <div class="fw-bold text-dark text-truncate">{{ item.lead_name }}</div>
+                <div class="text-muted text-truncate" style="font-size: 12px;">{{ item.company_name }}</div>
+              </div>
+              <span class="badge badge-tag flex-shrink-0"
+                [class.bg-success]="item.status === 'active'"
+                [class.bg-warning]="item.status === 'paused'"
+                [class.text-dark]="item.status === 'paused'"
+                [class.bg-info]="item.status === 'replied'"
+                [class.bg-secondary]="item.status === 'completed'"
+                [class.bg-danger]="item.status === 'failed' || item.status === 'stopped'"
+                [class.text-white]="item.status !== 'paused'">
+                {{ item.status | uppercase }}
+              </span>
+            </div>
+            <div class="font-monospace text-dark" style="font-size: 12.5px;">{{ item.lead_phone }} &bull; {{ item.lead_email || 'No email' }}</div>
+            <div class="d-flex justify-content-between pt-2 mt-2 border-top border-light" style="font-size: 12px;">
+              <span class="badge bg-primary-subtle text-primary badge-tag">Step {{ item.current_step }}</span>
+              <span class="text-muted">Next: {{ item.next_run_at | date:'short' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop Dense Table -->
+        <div *ngIf="enrollments.length > 0" class="ll-dense-table-wrap d-none d-md-block">
+          <table class="ll-dense-table">
+            <thead>
+              <tr>
+                <th>LEAD / COMPANY</th>
+                <th>CONTACT</th>
+                <th>STAGE</th>
+                <th>STEP</th>
+                <th>STATUS</th>
+                <th>NEXT RUN</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of enrollments | paginate:enrollmentsPage:10">
+                <td style="max-width: 190px;">
+                  <div class="fw-semibold text-dark text-truncate">{{ item.lead_name }}</div>
+                  <small class="text-muted text-truncate d-block">{{ item.company_name }}</small>
+                </td>
+                <td style="max-width: 190px;">
+                  <div class="font-monospace text-dark text-truncate">{{ item.lead_phone }}</div>
+                  <small class="text-muted text-truncate d-block">{{ item.lead_email }}</small>
+                </td>
+                <td><span class="badge bg-light text-dark border badge-tag">{{ item.lead_stage }}</span></td>
+                <td><span class="badge bg-primary-subtle text-primary badge-tag">Step {{ item.current_step }}</span></td>
+                <td>
+                  <span class="badge badge-tag"
+                    [class.bg-success]="item.status === 'active'"
+                    [class.bg-warning]="item.status === 'paused'"
+                    [class.text-dark]="item.status === 'paused'"
+                    [class.bg-info]="item.status === 'replied'"
+                    [class.bg-secondary]="item.status === 'completed'"
+                    [class.bg-danger]="item.status === 'failed' || item.status === 'stopped'"
+                    [class.text-white]="item.status !== 'paused'">
+                    {{ item.status | uppercase }}
+                  </span>
+                </td>
+                <td class="text-muted text-nowrap" style="font-size: 12px;">{{ item.next_run_at | date:'short' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <app-table-pagination [totalItems]="enrollments.length" [(page)]="enrollmentsPage" [pageSize]="10"></app-table-pagination>
       </div>
 
       <!-- TAB 3: MESSAGE AUDIT LOGS -->
-      <div *ngIf="activeTab === 'logs'">
-        <div class="card border-0 shadow-sm">
-          <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 table-sm">
-              <thead class="table-light">
-                <tr>
-                  <th>TIME</th>
-                  <th>RECIPIENT</th>
-                  <th>CHANNEL</th>
-                  <th>SENDER</th>
-                  <th>SUBJECT / PREVIEW</th>
-                  <th>STATUS</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngIf="messageLogs.length === 0">
-                  <td colspan="6" class="text-center py-4 text-muted small">No outreach messages logged yet.</td>
-                </tr>
-                <tr *ngFor="let log of messageLogs | paginate:logsPage:10">
-                  <td><small class="text-muted">{{ log.sent_at | date:'short' }}</small></td>
-                  <td>
-                    <div class="fw-semibold small">{{ log.lead_name }}</div>
-                    <small class="text-muted font-monospace">{{ log.recipient }}</small>
-                  </td>
-                  <td>
-                    <span class="badge bg-light text-dark border text-uppercase">{{ log.channel }}</span>
-                  </td>
-                  <td><small class="text-muted">{{ log.sender_email || 'N/A' }}</small></td>
-                  <td style="max-width: 280px;" class="text-truncate">
-                    <small>{{ log.subject || log.body_content }}</small>
-                  </td>
-                  <td>
-                    <span class="badge" [class.bg-success]="log.status === 'sent'" [class.bg-danger]="log.status === 'failed' || log.status === 'blocked'">
-                      {{ log.status }}
-                    </span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <app-table-pagination [totalItems]="messageLogs.length" [(page)]="logsPage" [pageSize]="10"></app-table-pagination>
+      <div *ngIf="activeTab === 'logs'" class="ll-dense-table-card">
+        <div *ngIf="messageLogs.length === 0" class="p-4 text-center text-muted" style="font-size: 13px;">
+          No outreach messages logged yet.
         </div>
+
+        <!-- Mobile Log Cards -->
+        <div *ngIf="messageLogs.length > 0" class="d-block d-md-none p-3">
+          <div *ngFor="let log of messageLogs | paginate:logsPage:10" class="ll-lead-card">
+            <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
+              <div style="min-width: 0;">
+                <div class="fw-bold text-dark text-truncate">{{ log.lead_name }}</div>
+                <div class="font-monospace text-muted text-truncate" style="font-size: 12px;">{{ log.recipient }}</div>
+              </div>
+              <span class="badge badge-tag flex-shrink-0" [class.bg-success]="log.status === 'sent'" [class.bg-danger]="log.status === 'failed' || log.status === 'blocked'" [class.text-white]="true">
+                {{ log.status }}
+              </span>
+            </div>
+            <div class="text-truncate text-secondary my-1" style="font-size: 12.5px;">{{ log.subject || log.body_content }}</div>
+            <div class="d-flex justify-content-between pt-2 mt-2 border-top border-light" style="font-size: 12px;">
+              <span class="badge bg-light text-dark border text-uppercase badge-tag">{{ log.channel }}</span>
+              <span class="text-muted">{{ log.sent_at | date:'short' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop Dense Table -->
+        <div *ngIf="messageLogs.length > 0" class="ll-dense-table-wrap d-none d-md-block">
+          <table class="ll-dense-table">
+            <thead>
+              <tr>
+                <th>TIME</th>
+                <th>RECIPIENT</th>
+                <th>CHANNEL</th>
+                <th>SENDER</th>
+                <th>PREVIEW</th>
+                <th>STATUS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let log of messageLogs | paginate:logsPage:10">
+                <td class="text-muted text-nowrap" style="font-size: 12px;">{{ log.sent_at | date:'short' }}</td>
+                <td style="max-width: 170px;">
+                  <div class="fw-semibold text-dark text-truncate">{{ log.lead_name }}</div>
+                  <small class="text-muted font-monospace text-truncate d-block">{{ log.recipient }}</small>
+                </td>
+                <td><span class="badge bg-light text-dark border text-uppercase badge-tag">{{ log.channel }}</span></td>
+                <td class="text-muted text-truncate" style="max-width: 140px;">{{ log.sender_email || 'N/A' }}</td>
+                <td class="text-truncate" style="max-width: 220px;">{{ log.subject || log.body_content }}</td>
+                <td>
+                  <span class="badge badge-tag text-white" [class.bg-success]="log.status === 'sent'" [class.bg-danger]="log.status === 'failed' || log.status === 'blocked'">
+                    {{ log.status }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <app-table-pagination [totalItems]="messageLogs.length" [(page)]="logsPage" [pageSize]="10"></app-table-pagination>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ========================================================================= -->
-<!-- MODAL: CREATE / EDIT SEQUENCE                                             -->
-<!-- ========================================================================= -->
-<div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);" *ngIf="showSequenceModal">
+<!-- MODAL: CREATE / EDIT SEQUENCE -->
+<div class="modal fade show d-block" tabindex="-1" style="background: rgba(15, 23, 42, 0.65); z-index: 1085;" *ngIf="showSequenceModal">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header py-2 px-3 bg-primary text-white">
-        <h6 class="modal-title fw-bold" style="font-size: 0.9rem;">
-          <i class="bi bi-diagram-3-fill me-1"></i> {{ isEditingSequence ? 'Edit Sequence Settings' : 'Create New Outreach Sequence' }}
-        </h6>
-        <button type="button" class="btn-close btn-close-white" (click)="showSequenceModal = false"></button>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title"><i class="bi bi-diagram-3 text-primary me-2"></i>{{ isEditingSequence ? 'Edit Sequence Settings' : 'Create Outreach Sequence' }}</h6>
+        <button type="button" class="btn-close" (click)="showSequenceModal = false" aria-label="Close"></button>
       </div>
-      <div class="modal-body p-3">
-        <form (ngSubmit)="saveSequence()">
-          <!-- Sequence Name -->
-          <div class="mb-3">
-            <label class="form-label fw-semibold small">Sequence Name</label>
-            <input type="text" class="form-control form-control-sm" placeholder="e.g. Real Estate VIP Buyers - 3-Step Drip" [(ngModel)]="sequenceForm.name" name="name" required>
+      <div class="modal-body">
+        <form (ngSubmit)="saveSequence()" id="seqForm" class="d-flex flex-column gap-3">
+          <div>
+            <label class="form-label">Sequence Name</label>
+            <input type="text" class="form-control" placeholder="e.g. Real Estate VIP Buyers - 3-Step Drip" [(ngModel)]="sequenceForm.name" name="name" required>
           </div>
 
-          <!-- Status & Daily Cap -->
-          <div class="row g-2 mb-3">
+          <div class="row g-2">
             <div class="col-6">
-              <label class="form-label fw-semibold small">Status</label>
-              <select class="form-select form-select-sm" [(ngModel)]="sequenceForm.status" name="status">
+              <label class="form-label">Status</label>
+              <select class="form-select" [(ngModel)]="sequenceForm.status" name="status">
                 <option value="active">Active (Running)</option>
                 <option value="paused">Paused</option>
                 <option value="draft">Draft</option>
               </select>
             </div>
             <div class="col-6">
-              <label class="form-label fw-semibold small">Daily Sending Cap</label>
-              <input type="number" class="form-control form-control-sm" [(ngModel)]="sequenceForm.daily_limit" name="daily_limit" min="1" max="5000">
+              <label class="form-label">Daily Cap</label>
+              <input type="number" class="form-control" [(ngModel)]="sequenceForm.daily_limit" name="daily_limit" min="1" max="5000">
             </div>
           </div>
 
-          <!-- Send Window -->
-          <div class="row g-2 mb-3">
+          <div class="row g-2">
             <div class="col-6">
-              <label class="form-label fw-semibold small">Send Window Start</label>
-              <input type="text" class="form-control form-control-sm" placeholder="09:00" [(ngModel)]="sequenceForm.send_window_start" name="send_window_start">
+              <label class="form-label">Send Window Start</label>
+              <input type="text" class="form-control" placeholder="09:00" [(ngModel)]="sequenceForm.send_window_start" name="send_window_start">
             </div>
             <div class="col-6">
-              <label class="form-label fw-semibold small">Send Window End</label>
-              <input type="text" class="form-control form-control-sm" placeholder="18:00" [(ngModel)]="sequenceForm.send_window_end" name="send_window_end">
+              <label class="form-label">Send Window End</label>
+              <input type="text" class="form-control" placeholder="18:00" [(ngModel)]="sequenceForm.send_window_end" name="send_window_end">
             </div>
           </div>
 
-          <!-- Timezone -->
-          <div class="mb-3">
-            <label class="form-label fw-semibold small">Target Timezone</label>
-            <select class="form-select form-select-sm" [(ngModel)]="sequenceForm.timezone" name="timezone">
+          <div>
+            <label class="form-label">Target Timezone</label>
+            <select class="form-select" [(ngModel)]="sequenceForm.timezone" name="timezone">
               <option value="Asia/Kolkata">Asia/Kolkata (IST +5:30)</option>
               <option value="UTC">UTC</option>
               <option value="America/New_York">America/New_York (EST)</option>
               <option value="Europe/London">Europe/London (GMT)</option>
             </select>
           </div>
-
-          <div class="d-flex justify-content-end gap-2">
-            <button type="button" class="btn btn-light btn-sm" (click)="showSequenceModal = false">Cancel</button>
-            <button type="submit" class="btn btn-primary btn-sm shadow-sm">Save Sequence</button>
-          </div>
         </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary bg-white" (click)="showSequenceModal = false">Cancel</button>
+        <button type="submit" form="seqForm" class="btn btn-primary">Save Sequence</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ========================================================================= -->
-<!-- MODAL: ADD / EDIT STEP                                                    -->
-<!-- ========================================================================= -->
-<div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);" *ngIf="showStepModal">
+<!-- MODAL: ADD / EDIT STEP -->
+<div class="modal fade show d-block" tabindex="-1" style="background: rgba(15, 23, 42, 0.65); z-index: 1085;" *ngIf="showStepModal">
   <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header py-2 px-3 bg-primary text-white">
-        <h6 class="modal-title fw-bold" style="font-size: 0.9rem;">
-          <i class="bi bi-layers-fill me-1"></i> {{ isEditingStep ? 'Edit Step #' + stepForm.step_order : 'Add Step to Sequence' }}
-        </h6>
-        <button type="button" class="btn-close btn-close-white" (click)="showStepModal = false"></button>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title"><i class="bi bi-layers text-primary me-2"></i>{{ isEditingStep ? 'Edit Step #' + stepForm.step_order : 'Add Step to Sequence' }}</h6>
+        <button type="button" class="btn-close" (click)="showStepModal = false" aria-label="Close"></button>
       </div>
-      <div class="modal-body p-3">
-        <form (ngSubmit)="saveStep()">
-          <div class="row g-2 mb-3">
-            <!-- Channel -->
+      <div class="modal-body">
+        <form (ngSubmit)="saveStep()" id="stepForm" class="d-flex flex-column gap-3">
+          <div class="row g-2">
             <div class="col-md-4">
-              <label class="form-label fw-semibold small">Outreach Channel</label>
-              <select class="form-select form-select-sm" [(ngModel)]="stepForm.channel" name="channel">
+              <label class="form-label">Channel</label>
+              <select class="form-select" [(ngModel)]="stepForm.channel" name="channel">
                 <option value="email">Email Outreach</option>
                 <option value="whatsapp">WhatsApp Message</option>
               </select>
             </div>
-            <!-- Day Offset -->
             <div class="col-md-4">
-              <label class="form-label fw-semibold small">Day Schedule</label>
-              <div class="input-group input-group-sm">
+              <label class="form-label">Day Offset</label>
+              <div class="input-group">
                 <span class="input-group-text">Day</span>
                 <input type="number" class="form-control" [(ngModel)]="stepForm.day_offset" name="day_offset" min="1">
               </div>
             </div>
-            <!-- Minute Offset (Fast testing) -->
             <div class="col-md-4">
-              <label class="form-label fw-semibold small">Minute Offset (Test Mode)</label>
-              <input type="number" class="form-control form-control-sm" placeholder="Leave empty for days" [(ngModel)]="stepForm.minute_offset" name="minute_offset">
+              <label class="form-label">Minute Offset (Test)</label>
+              <input type="number" class="form-control" placeholder="Empty for days" [(ngModel)]="stepForm.minute_offset" name="minute_offset">
             </div>
           </div>
 
-          <!-- Subject (Email Only) -->
-          <div class="mb-3" *ngIf="stepForm.channel === 'email'">
-            <label class="form-label fw-semibold small">Email Subject</label>
-            <input type="text" class="form-control form-control-sm" [placeholder]="'e.g. Quick question regarding {{company}}'" [(ngModel)]="stepForm.subject" name="subject">
+          <div *ngIf="stepForm.channel === 'email'">
+            <label class="form-label">Email Subject</label>
+            <input type="text" class="form-control" [placeholder]="'e.g. Quick question regarding {{company}}'" [(ngModel)]="stepForm.subject" name="subject">
           </div>
 
-          <!-- Variable Insertion Helper Chips -->
-          <div class="mb-2">
-            <span class="text-muted small me-2" style="font-size: 0.72rem;">Click to insert merge variables:</span>
-            <div class="d-inline-flex flex-wrap gap-1">
-              <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" (click)="insertVariable('name')" style="font-size: 0.68rem;">{{ '{{name}}' }}</button>
-              <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" (click)="insertVariable('first_name')" style="font-size: 0.68rem;">{{ '{{first_name}}' }}</button>
-              <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" (click)="insertVariable('company')" style="font-size: 0.68rem;">{{ '{{company}}' }}</button>
-              <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" (click)="insertVariable('category')" style="font-size: 0.68rem;">{{ '{{category}}' }}</button>
-              <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" (click)="insertVariable('city')" style="font-size: 0.68rem;">{{ '{{city}}' }}</button>
-              <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" (click)="insertVariable('icebreaker')" style="font-size: 0.68rem;">{{ '{{icebreaker}}' }}</button>
+          <div>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
+              <label class="form-label mb-0">Message Content Template</label>
+              <div class="d-flex flex-wrap gap-1">
+                <button type="button" class="btn btn-outline-secondary bg-white" (click)="insertVariable('name')">{{ '{{name}}' }}</button>
+                <button type="button" class="btn btn-outline-secondary bg-white" (click)="insertVariable('company')">{{ '{{company}}' }}</button>
+                <button type="button" class="btn btn-outline-secondary bg-white" (click)="insertVariable('city')">{{ '{{city}}' }}</button>
+                <button type="button" class="btn btn-outline-secondary bg-white" (click)="insertVariable('icebreaker')">{{ '{{icebreaker}}' }}</button>
+              </div>
             </div>
-          </div>
-
-          <!-- Body Content -->
-          <div class="mb-3">
-            <label class="form-label fw-semibold small">Message Content Template</label>
-            <textarea class="form-control form-control-sm font-monospace" rows="6" [(ngModel)]="stepForm.body_content" name="body_content" required></textarea>
-            <small class="text-muted" style="font-size: 0.68rem;" *ngIf="stepForm.channel === 'email'">
-              ℹ️ Unsubscribe link and DND compliance footer will automatically be appended.
-            </small>
-          </div>
-
-          <div class="d-flex justify-content-end gap-2">
-            <button type="button" class="btn btn-light btn-sm" (click)="showStepModal = false">Cancel</button>
-            <button type="submit" class="btn btn-primary btn-sm shadow-sm">Save Step</button>
+            <textarea class="form-control font-monospace" rows="6" [(ngModel)]="stepForm.body_content" name="body_content" required></textarea>
           </div>
         </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary bg-white" (click)="showStepModal = false">Cancel</button>
+        <button type="submit" form="stepForm" class="btn btn-primary">Save Step</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ========================================================================= -->
-<!-- MODAL: SENDER ACCOUNTS (MULTIPLE EMAIL ROTATION)                           -->
-<!-- ========================================================================= -->
-<div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);" *ngIf="showSendersModal">
+<!-- MODAL: SENDER ACCOUNTS -->
+<div class="modal fade show d-block" tabindex="-1" style="background: rgba(15, 23, 42, 0.65); z-index: 1085;" *ngIf="showSendersModal">
   <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header py-2 px-3 bg-dark text-white">
-        <h6 class="modal-title fw-bold" style="font-size: 0.9rem;">
-          <i class="bi bi-envelope-at-fill me-1 text-primary"></i> Sender Email Rotation & Daily Caps
-        </h6>
-        <button type="button" class="btn-close btn-close-white" (click)="showSendersModal = false"></button>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title"><i class="bi bi-envelope-at text-primary me-2"></i>Sender Email Rotation</h6>
+        <button type="button" class="btn-close" (click)="showSendersModal = false" aria-label="Close"></button>
       </div>
-      <div class="modal-body p-3">
-        <!-- Add Sender Form -->
-        <div class="card bg-light border-0 p-3 mb-3">
-          <div class="fw-semibold small mb-2"><i class="bi bi-plus-circle me-1 text-primary"></i> Add New Outreach Sender Account</div>
+      <div class="modal-body d-flex flex-column gap-3">
+        <div class="ll-subpanel">
+          <div class="fw-semibold mb-2" style="font-size: 13px;">Add Sender Account</div>
           <div class="row g-2 align-items-end">
             <div class="col-md-5">
-              <label class="form-label small mb-1">Sender Email</label>
-              <input type="email" class="form-control form-control-sm" placeholder="e.g. alex@loomlead.com" [(ngModel)]="newSender.email">
+              <label class="form-label">Sender Email</label>
+              <input type="email" class="form-control" placeholder="alex@loomlead.com" [(ngModel)]="newSender.email">
             </div>
             <div class="col-md-4">
-              <label class="form-label small mb-1">Display Name</label>
-              <input type="text" class="form-control form-control-sm" placeholder="e.g. Alex from LoomLead" [(ngModel)]="newSender.display_name">
+              <label class="form-label">Display Name</label>
+              <input type="text" class="form-control" placeholder="Alex from LoomLead" [(ngModel)]="newSender.display_name">
             </div>
             <div class="col-md-2">
-              <label class="form-label small mb-1">Daily Cap</label>
-              <input type="number" class="form-control form-control-sm" [(ngModel)]="newSender.daily_cap" min="1" max="1000">
+              <label class="form-label">Daily Cap</label>
+              <input type="number" class="form-control" [(ngModel)]="newSender.daily_cap" min="1" max="1000">
             </div>
             <div class="col-md-1">
-              <button class="btn btn-primary btn-sm w-100" (click)="addSenderAccount()" title="Add Sender">
+              <button type="button" class="btn btn-primary w-100" (click)="addSenderAccount()" title="Add Sender" aria-label="Add Sender">
                 <i class="bi bi-plus-lg"></i>
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Senders List -->
-        <table class="table table-hover align-middle table-sm mb-0">
-          <thead class="table-light">
-            <tr>
-              <th>SENDER EMAIL</th>
-              <th>DISPLAY NAME</th>
-              <th>DAILY CAP</th>
-              <th>SENT TODAY</th>
-              <th class="text-end">ACTION</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngIf="senders.length === 0">
-              <td colspan="5" class="text-center py-3 text-muted small">No sender emails added yet. Outreach will use system default.</td>
-            </tr>
-            <tr *ngFor="let s of senders | paginate:sendersPage:10">
-              <td class="fw-semibold small font-monospace">{{ s.email }}</td>
-              <td class="small">{{ s.display_name || 'N/A' }}</td>
-              <td><span class="badge bg-light text-dark border">{{ s.daily_cap }} msgs/day</span></td>
-              <td>
-                <span class="badge" [class.bg-success]="s.sent_today < s.daily_cap" [class.bg-danger]="s.sent_today >= s.daily_cap">
-                  {{ s.sent_today }} / {{ s.daily_cap }}
-                </span>
-              </td>
-              <td class="text-end">
-                <button class="btn btn-outline-danger btn-sm py-0 px-2" (click)="removeSenderAccount(s.id)">
-                  <i class="bi bi-trash"></i>
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <app-table-pagination [totalItems]="senders.length" [(page)]="sendersPage" [pageSize]="10" [compact]="true"></app-table-pagination>
+        <div class="ll-dense-table-card">
+          <div class="ll-dense-table-wrap">
+            <table class="ll-dense-table">
+              <thead>
+                <tr>
+                  <th>SENDER EMAIL</th>
+                  <th>DISPLAY NAME</th>
+                  <th>CAP</th>
+                  <th>SENT</th>
+                  <th style="width: 72px;" class="text-end">ACTION</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngIf="senders.length === 0">
+                  <td colspan="5" class="text-center py-3 text-muted">No sender emails added yet.</td>
+                </tr>
+                <tr *ngFor="let s of senders | paginate:sendersPage:10">
+                  <td class="fw-semibold font-monospace">{{ s.email }}</td>
+                  <td>{{ s.display_name || 'N/A' }}</td>
+                  <td><span class="badge bg-light text-dark border badge-tag">{{ s.daily_cap }}/day</span></td>
+                  <td><span class="badge badge-tag text-white" [class.bg-success]="s.sent_today < s.daily_cap" [class.bg-danger]="s.sent_today >= s.daily_cap">{{ s.sent_today }} / {{ s.daily_cap }}</span></td>
+                  <td class="text-end">
+                    <button type="button" class="btn btn-outline-danger btn-action-icon bg-white" (click)="removeSenderAccount(s.id)" aria-label="Remove sender">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <app-table-pagination [totalItems]="senders.length" [(page)]="sendersPage" [pageSize]="10"></app-table-pagination>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary bg-white" (click)="showSendersModal = false">Close</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ========================================================================= -->
-<!-- MODAL: ENROLL LEADS INTO SEQUENCE                                         -->
-<!-- ========================================================================= -->
-<div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);" *ngIf="showEnrollModal">
+<!-- MODAL: ENROLL LEADS INTO SEQUENCE -->
+<div class="modal fade show d-block" tabindex="-1" style="background: rgba(15, 23, 42, 0.65); z-index: 1085;" *ngIf="showEnrollModal">
   <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header py-2 px-3 bg-success text-white">
-        <h6 class="modal-title fw-bold" style="font-size: 0.9rem;">
-          <i class="bi bi-person-plus-fill me-1"></i> Enroll Leads into "{{ selectedSequence?.name }}"
-        </h6>
-        <button type="button" class="btn-close btn-close-white" (click)="showEnrollModal = false"></button>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title"><i class="bi bi-person-plus text-success me-2"></i>Enroll Leads into "{{ selectedSequence?.name }}"</h6>
+        <button type="button" class="btn-close" (click)="showEnrollModal = false" aria-label="Close"></button>
       </div>
-      <div class="modal-body p-3">
-        <div class="d-flex align-items-center justify-content-between mb-2">
-          <span class="small text-muted">Select leads to begin sequence outreach. Suppressed (DND) leads will automatically be excluded.</span>
-          <div class="form-check form-switch small">
+      <div class="modal-body d-flex flex-column gap-2">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <span class="text-muted">DND leads are automatically excluded.</span>
+          <div class="form-check form-switch mb-0">
             <input class="form-check-input" type="checkbox" id="immediateRunSwitch" [(ngModel)]="enrollImmediate">
             <label class="form-check-label" for="immediateRunSwitch">Start Step 1 immediately</label>
           </div>
         </div>
 
-        <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
-          <table class="table table-hover align-middle table-sm mb-0">
-            <thead class="table-light sticky-top">
-              <tr>
-                <th width="32">
-                  <input class="form-check-input mt-0" type="checkbox" (change)="toggleSelectAllLeads($event)">
-                </th>
-                <th>LEAD / CLIENT NAME</th>
-                <th>PHONE</th>
-                <th>EMAIL</th>
-                <th>STATUS</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let lead of availableLeads | paginate:enrollModalPage:10">
-                <td>
-                  <input class="form-check-input mt-0" type="checkbox" [checked]="selectedLeadIds.has(lead.id)" (change)="toggleLeadSelection(lead.id)">
-                </td>
-                <td>
-                  <div class="fw-semibold text-dark small">{{ lead.name }}</div>
-                  <small class="text-muted">{{ lead.company_name }}</small>
-                </td>
-                <td>
-                  <span class="font-monospace small">{{ lead.phone }}</span>
-                  <span *ngIf="lead.is_dnd" class="badge bg-danger ms-1" style="font-size: 0.6rem;">DND</span>
-                </td>
-                <td><small class="text-muted">{{ lead.email || 'No email' }}</small></td>
-                <td><span class="badge bg-light text-dark border">{{ lead.status }}</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <app-table-pagination [totalItems]="availableLeads.length" [(page)]="enrollModalPage" [pageSize]="10" [compact]="true"></app-table-pagination>
-
-        <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
-          <span class="fw-semibold small text-primary">{{ selectedLeadIds.size }} lead(s) selected</span>
-          <div class="d-flex gap-2">
-            <button type="button" class="btn btn-light btn-sm" (click)="showEnrollModal = false">Cancel</button>
-            <button type="button" class="btn btn-success btn-sm shadow-sm" (click)="submitEnrollment()">
-              <i class="bi bi-check2-circle me-1"></i> Confirm & Enroll
-            </button>
+        <div class="ll-dense-table-card">
+          <div class="ll-dense-table-wrap">
+            <table class="ll-dense-table">
+              <thead>
+                <tr>
+                  <th class="ll-col-icon text-center">
+                    <input class="form-check-input" type="checkbox" (change)="toggleSelectAllLeads($event)" aria-label="Select all leads">
+                  </th>
+                  <th>LEAD / COMPANY</th>
+                  <th>PHONE</th>
+                  <th>EMAIL</th>
+                  <th>STATUS</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let lead of availableLeads | paginate:enrollModalPage:10">
+                  <td class="ll-col-icon text-center">
+                    <input class="form-check-input" type="checkbox" [checked]="selectedLeadIds.has(lead.id)" (change)="toggleLeadSelection(lead.id)" [attr.aria-label]="'Select ' + lead.name">
+                  </td>
+                  <td>
+                    <div class="fw-semibold text-dark">{{ lead.name }}</div>
+                    <small class="text-muted">{{ lead.company_name }}</small>
+                  </td>
+                  <td class="font-monospace">
+                    {{ lead.phone }}
+                    <span *ngIf="lead.is_dnd" class="badge bg-danger text-white ms-1 badge-tag">DND</span>
+                  </td>
+                  <td class="text-muted">{{ lead.email || '-' }}</td>
+                  <td><span class="badge bg-light text-dark border badge-tag">{{ lead.status }}</span></td>
+                </tr>
+              </tbody>
+            </table>
           </div>
+          <app-table-pagination [totalItems]="availableLeads.length" [(page)]="enrollModalPage" [pageSize]="10"></app-table-pagination>
+        </div>
+      </div>
+      <div class="modal-footer d-flex justify-content-between align-items-center">
+        <span class="fw-semibold text-primary">{{ selectedLeadIds.size }} selected</span>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-secondary bg-white" (click)="showEnrollModal = false">Cancel</button>
+          <button type="button" class="btn btn-success" (click)="submitEnrollment()">
+            <i class="bi bi-check2-circle"></i> Confirm &amp; Enroll
+          </button>
         </div>
       </div>
     </div>

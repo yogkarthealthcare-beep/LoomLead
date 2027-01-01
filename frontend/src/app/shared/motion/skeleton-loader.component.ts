@@ -31,17 +31,17 @@ import { CommonModule } from '@angular/common';
       </div>
 
       <!-- Table Rows Skeleton -->
-      <div *ngIf="variant === 'table'" class="p-3">
-        <div *ngFor="let i of items" class="d-flex align-items-center gap-3 py-2 border-bottom border-light">
+      <div *ngIf="variant === 'table'">
+        <div *ngFor="let i of items" class="d-flex align-items-center gap-3 px-3 border-bottom border-light" style="height: 48px;">
           <div class="ll-skel-bar flex-shrink-0" style="width: 16px; height: 16px; border-radius: 4px;"></div>
           <div class="flex-grow-1">
             <div class="ll-skel-bar mb-1" style="width: 38%; height: 13px;"></div>
             <div class="ll-skel-bar" style="width: 24%; height: 10px;"></div>
           </div>
           <div class="ll-skel-bar d-none d-md-block" style="width: 115px; height: 14px;"></div>
-          <div class="ll-skel-bar d-none d-lg-block" style="width: 90px; height: 22px; border-radius: 99px;"></div>
-          <div class="ll-skel-bar" style="width: 78px; height: 24px; border-radius: 99px;"></div>
-          <div class="ll-skel-bar" style="width: 96px; height: 28px; border-radius: 8px;"></div>
+          <div class="ll-skel-bar d-none d-lg-block" style="width: 90px; height: 22px; border-radius: 6px;"></div>
+          <div class="ll-skel-bar" style="width: 78px; height: 24px; border-radius: 6px;"></div>
+          <div class="ll-skel-bar" style="width: 96px; height: 28px; border-radius: 6px;"></div>
         </div>
       </div>
 

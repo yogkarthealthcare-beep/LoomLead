@@ -665,7 +665,7 @@
 
             <!-- Footer: Quick Stage Select & Call / WhatsApp Actions -->
             <div class="d-flex align-items-center justify-content-between gap-1 pt-2 border-top">
-              <select class="form-select form-select-sm py-0 px-1" style="min-height: 26px; font-size: 0.7rem; max-width: 105px;"
+              <select class="form-select" style="max-width: 112px;"
                 [ngModel]="lead.status" (ngModelChange)="moveLeadStage(lead, $event)" aria-label="Change pipeline stage">
                 <option *ngFor="let st of kanbanStages" [value]="st">{{ st }}</option>
               </select>
@@ -713,57 +713,57 @@
 <!-- ========================================== -->
 <!-- ADD LEAD MODAL                             -->
 <!-- ========================================== -->
-<div class="modal fade show d-block" *ngIf="showAddModal" style="background: rgba(0,0,0,0.5);">
-  <div class="modal-dialog modal-dialog-centered modal-sm" style="max-width: 440px;">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header py-2 px-3">
-        <h6 class="modal-title fw-bold mb-0" style="font-size: 0.9rem;"><i class="bi bi-person-plus text-primary me-1"></i> Add New Lead</h6>
-        <button type="button" class="btn-close py-1" (click)="showAddModal = false"></button>
+<div class="modal fade show d-block" *ngIf="showAddModal" style="background: rgba(15, 23, 42, 0.55); z-index: 1085;">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 460px;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title"><i class="bi bi-person-plus text-primary me-2"></i>Add New Lead</h6>
+        <button type="button" class="btn-close" (click)="showAddModal = false" aria-label="Close"></button>
       </div>
-      <div class="modal-body p-3">
-        <div *ngIf="leadFormError" class="alert alert-danger py-2 px-3 mb-2 d-flex align-items-center gap-2" role="alert" style="font-size: 0.8rem;">
+      <div class="modal-body">
+        <div *ngIf="leadFormError" class="alert alert-danger py-2 px-3 mb-2 d-flex align-items-center gap-2" role="alert">
           <i class="bi bi-exclamation-circle-fill"></i>
           <span>{{ leadFormError }}</span>
         </div>
         <div class="row g-2">
           <div class="col-12 col-sm-6">
-            <label class="form-label small fw-semibold mb-1" style="font-size: 0.74rem;">Full Name *</label>
-            <input type="text" class="form-control form-control-sm" [(ngModel)]="newLead.name" placeholder="Client Name">
+            <label class="form-label">Full Name *</label>
+            <input type="text" class="form-control" [(ngModel)]="newLead.name" placeholder="Client Name">
           </div>
           <div class="col-12 col-sm-6">
-            <label class="form-label small fw-semibold mb-1" style="font-size: 0.74rem;">Phone / WhatsApp *</label>
-            <input type="tel" class="form-control form-control-sm" [(ngModel)]="newLead.phone" placeholder="+91 98765 43210">
+            <label class="form-label">Phone / WhatsApp *</label>
+            <input type="tel" class="form-control" [(ngModel)]="newLead.phone" placeholder="+91 98765 43210">
           </div>
           <div class="col-6">
-            <label class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">Email Address</label>
-            <input type="email" class="form-control form-control-sm" [(ngModel)]="newLead.email" placeholder="client@company.com">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-control" [(ngModel)]="newLead.email" placeholder="client@company.com">
           </div>
           <div class="col-6">
-            <label class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">Company Name</label>
-            <input type="text" class="form-control form-control-sm" [(ngModel)]="newLead.company_name" placeholder="Business Name">
+            <label class="form-label">Company Name</label>
+            <input type="text" class="form-control" [(ngModel)]="newLead.company_name" placeholder="Business Name">
           </div>
           <div class="col-6">
-            <label class="form-label small fw-semibold mb-1">Lead Score</label>
-            <select class="form-select form-select-sm" [(ngModel)]="newLead.score">
+            <label class="form-label">Lead Score</label>
+            <select class="form-select" [(ngModel)]="newLead.score">
               <option value="Hot">Hot</option>
               <option value="Warm">Warm</option>
               <option value="Cold">Cold</option>
             </select>
           </div>
           <div class="col-6">
-            <label class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">Deal Value (₹)</label>
-            <input type="number" class="form-control form-control-sm" [(ngModel)]="newLead.budget_value" placeholder="e.g. 500000">
+            <label class="form-label">Deal Value (₹)</label>
+            <input type="number" class="form-control" [(ngModel)]="newLead.budget_value" placeholder="500000">
           </div>
           <div class="col-12">
-            <label class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">Category / Industry</label>
-            <input type="text" class="form-control form-control-sm" [(ngModel)]="newLead.category" placeholder="e.g. Coaching Institute, Hospital, Gym, Real Estate">
+            <label class="form-label">Category / Industry</label>
+            <input type="text" class="form-control" [(ngModel)]="newLead.category" placeholder="Coaching Institute, Hospital, Gym, Real Estate">
           </div>
         </div>
       </div>
-      <div class="modal-footer py-2 px-3">
-        <button type="button" class="btn btn-secondary btn-sm" (click)="showAddModal = false">Cancel</button>
-        <button type="button" class="btn btn-gradient-primary btn-sm px-3" [disabled]="isSavingLead" (click)="saveLead()">
-          <span *ngIf="isSavingLead" class="spinner-border spinner-border-sm me-1"></span>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary bg-white" (click)="showAddModal = false">Cancel</button>
+        <button type="button" class="btn btn-primary" [disabled]="isSavingLead" (click)="saveLead()">
+          <span *ngIf="isSavingLead" class="spinner-border spinner-border-sm"></span>
           {{ isSavingLead ? 'Saving...' : 'Save Lead' }}
         </button>
       </div>

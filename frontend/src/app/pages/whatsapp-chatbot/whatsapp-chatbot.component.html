@@ -1,43 +1,35 @@
-<div class="container-fluid py-3 px-3">
-  <!-- Header -->
-  <div class="ll-page-header d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3">
-    <div class="d-flex align-items-start align-items-sm-center gap-3">
-      <div class="ll-page-icon bg-gradient-emerald text-white">
-        <i class="bi bi-whatsapp"></i>
-      </div>
-      <div>
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <h5 class="ll-page-title mb-0">WhatsApp Chatbot &amp; Communities</h5>
-          <span class="badge bg-success-subtle text-success" style="font-size: 0.68rem; border-radius: 7px;">Zero-API Engine</span>
-        </div>
-        <div class="ll-page-subtitle mt-1">
-          Group leads into niche Communities and send tailored Website &amp; AMC pitches directly via WhatsApp Web.
-        </div>
-      </div>
+<div class="ll-dense-crm">
+  <!-- Single 40px Flat Header -->
+  <header class="ll-dense-header">
+    <div class="d-flex align-items-baseline gap-2" style="min-width: 0; flex: 1 1 auto;">
+      <h1 class="ll-dense-title">WhatsApp Chatbot &amp; Communities</h1>
+      <span class="badge bg-success-subtle text-success badge-tag">Zero-API Engine</span>
     </div>
 
-    <div class="d-grid d-sm-flex gap-2 align-items-center flex-shrink-0" style="grid-template-columns: 1fr 1fr;">
-      <a routerLink="/google-maps-leads" [llMagnetic]="4" class="btn btn-gradient-primary btn-sm px-3 shadow-xs text-nowrap">
-        <i class="bi bi-geo-alt-fill"></i> <span>Maps Finder</span>
+    <div class="ll-dense-header-actions">
+      <a routerLink="/leads" class="btn btn-outline-secondary bg-white text-nowrap">
+        <i class="bi bi-people"></i>
+        <span>CRM Leads</span>
       </a>
-      <a routerLink="/leads" class="btn btn-outline-dark btn-sm bg-white px-3 text-nowrap">
-        <i class="bi bi-people-fill text-primary"></i> <span>CRM Leads</span>
+      <a routerLink="/google-maps-leads" [llMagnetic]="4" class="btn btn-primary text-nowrap">
+        <i class="bi bi-geo-alt"></i>
+        <span>Maps Finder</span>
       </a>
     </div>
-  </div>
+  </header>
 
   <!-- Toast -->
-  <div *ngIf="toastMessage" class="alert alert-success alert-dismissible fade show py-2 px-3 mb-3 border-0 shadow-sm" style="font-size: 0.8rem;">
+  <div *ngIf="toastMessage" class="alert alert-success alert-dismissible fade show py-2 px-3 mb-0 border-0">
     {{ toastMessage }}
     <button type="button" class="btn-close py-2" (click)="toastMessage = ''"></button>
   </div>
 
-  <!-- Segmented Navigation Tabs (Scrollable Rail - Never balloons on mobile) -->
-  <div class="ll-h-scroll-fade mb-3">
-    <ul class="nav nav-pills ll-segmented" llTabGlide role="tablist" aria-label="WhatsApp studio views">
+  <!-- Segmented Tabs -->
+  <div class="ll-h-scroll-fade">
+    <ul class="nav nav-pills ll-dense-tabs" llTabGlide role="tablist" aria-label="WhatsApp studio views">
       <li class="nav-item">
         <button type="button" role="tab" [attr.aria-selected]="activeTab === 'communities'" class="nav-link" [class.active]="activeTab === 'communities'" (click)="activeTab = 'communities'">
-          <i class="bi bi-collection-fill me-1"></i> Communities ({{ communities.length }})
+          <i class="bi bi-collection me-1"></i> Communities ({{ communities.length }})
         </button>
       </li>
       <li class="nav-item">
@@ -54,65 +46,64 @@
   </div>
 
   <!-- ================================================================== -->
-  <!-- TAB 1: WHATSAPP COMMUNITIES (Pharma, Medical, Coaching, Custom)    -->
+  <!-- TAB 1: WHATSAPP COMMUNITIES                                        -->
   <!-- ================================================================== -->
   <div *ngIf="activeTab === 'communities'" class="row g-3">
     <!-- Left: Create Community + Communities List -->
-    <div class="col-12 col-lg-4">
-      <!-- Create Card -->
-      <div class="card border-0 shadow-sm card-accent-emerald mb-3">
-        <div class="card-header bg-white fw-bold py-2 px-3" style="font-size: 0.82rem;">
-          <i class="bi bi-plus-circle-fill text-success me-1"></i> Create New Community
+    <div class="col-12 col-lg-4 d-flex flex-column gap-3">
+      <div class="card">
+        <div class="card-header d-flex align-items-center gap-2">
+          <span class="ll-card-title text-dark"><i class="bi bi-plus-circle text-success me-2"></i>Create Community</span>
         </div>
-        <div class="card-body p-3">
-          <div class="mb-2">
-            <label class="form-label fw-semibold mb-1" style="font-size: 0.73rem;">Community Name *</label>
-            <input type="text" class="form-control form-control-sm" [(ngModel)]="newCommunity.name"
+        <div class="card-body">
+          <div>
+            <label class="form-label">Community Name *</label>
+            <input type="text" class="form-control" [(ngModel)]="newCommunity.name"
               placeholder="e.g. Pharma Community, Medical Community">
           </div>
-          <div class="mb-2">
-            <label class="form-label fw-semibold mb-1" style="font-size: 0.73rem;">Target Category</label>
-            <input type="text" class="form-control form-control-sm" [(ngModel)]="newCommunity.category_tag"
+          <div>
+            <label class="form-label">Target Category</label>
+            <input type="text" class="form-control" [(ngModel)]="newCommunity.category_tag"
               placeholder="e.g. Pharma & Medical">
           </div>
-          <div class="mb-2">
-            <label class="form-label fw-semibold mb-1" style="font-size: 0.73rem;">Pitch Description</label>
-            <input type="text" class="form-control form-control-sm" [(ngModel)]="newCommunity.description"
+          <div>
+            <label class="form-label">Pitch Description</label>
+            <input type="text" class="form-control" [(ngModel)]="newCommunity.description"
               placeholder="e.g. Website architecture & online order bot">
           </div>
-          <button type="button" class="btn btn-gradient-emerald btn-sm w-100 fw-bold rounded-2" (click)="createCommunity()">
-            <i class="bi bi-collection-fill me-1"></i> Create Community
+          <button type="button" class="btn btn-success w-100" (click)="createCommunity()">
+            <i class="bi bi-collection"></i>
+            <span>Create Community</span>
           </button>
         </div>
       </div>
 
-      <!-- Communities List -->
-      <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white fw-bold py-2 px-3" style="font-size: 0.82rem;">
-          <i class="bi bi-people-fill text-primary me-1"></i> Your Business Communities
+      <div class="card">
+        <div class="card-header d-flex align-items-center justify-content-between gap-2">
+          <span class="ll-card-title text-dark"><i class="bi bi-people text-primary me-2"></i>Business Communities</span>
+          <span class="badge bg-light text-secondary border badge-tag">{{ communities.length }}</span>
         </div>
         <div class="list-group list-group-flush">
-          <div *ngIf="communities.length === 0" class="p-4 text-center text-muted small">
-            No communities yet. Create one like "Pharma Community" or select businesses from Google Maps Finder!
+          <div *ngIf="communities.length === 0" class="p-3 text-center text-muted" style="font-size: 13px;">
+            No communities yet. Create one above or select businesses from Maps Finder.
           </div>
           <button
             type="button"
             *ngFor="let comm of communities"
             (click)="selectCommunity(comm)"
-            class="list-group-item list-group-item-action p-2 px-3 d-flex align-items-center justify-content-between"
+            class="list-group-item list-group-item-action px-3 py-2 d-flex align-items-center justify-content-between gap-2"
             [class.bg-primary-subtle]="selectedCommunity?.id === comm.id">
-            <div class="text-start overflow-hidden">
-              <div class="fw-bold text-dark text-truncate" style="font-size: 0.82rem;">{{ comm.name }}</div>
-              <div class="text-muted text-truncate" style="font-size: 0.68rem;">
-                <span class="badge bg-light text-secondary border me-1">{{ comm.category_tag }}</span>
-                {{ comm.member_count || 0 }} members
+            <div class="text-start overflow-hidden" style="min-width: 0;">
+              <div class="fw-semibold text-dark text-truncate" style="font-size: 13px;">{{ comm.name }}</div>
+              <div class="text-muted text-truncate" style="font-size: 12px;">
+                {{ comm.category_tag }} &middot; {{ comm.member_count || 0 }} members
               </div>
             </div>
             <app-hold-confirm-button
               idleLabel=""
               holdLabel=""
               iconClass="bi bi-trash"
-              btnClass="btn btn-sm btn-link text-danger p-1"
+              btnClass="btn btn-outline-danger btn-action-icon bg-white"
               ariaLabel="Hold to delete community"
               title="Hold to Delete Community"
               (confirmed)="deleteCommunity(comm)">
@@ -124,15 +115,14 @@
 
     <!-- Right: Selected Community Members & Broadcast Launch -->
     <div class="col-12 col-lg-8">
-      <div class="card border-0 shadow-sm h-100">
-        <div class="card-header bg-white py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <div>
-            <h6 class="fw-bold mb-0 text-dark" style="font-size: 0.9rem;">
-              <i class="bi bi-broadcast text-success me-1"></i>
-              {{ selectedCommunity ? selectedCommunity.name : 'Select a Community' }}
+      <div class="card h-100">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div style="min-width: 0;">
+            <h6 class="ll-card-title text-dark mb-0 text-truncate">
+              <i class="bi bi-broadcast text-success me-2"></i>{{ selectedCommunity ? selectedCommunity.name : 'Select a Community' }}
             </h6>
-            <div class="text-muted" style="font-size: 0.7rem;" *ngIf="selectedCommunity">
-              {{ selectedCommunity.description || 'Selected business numbers ready for WhatsApp Chatbot & Website Flow outreach.' }}
+            <div class="text-muted text-truncate" style="font-size: 12px;" *ngIf="selectedCommunity">
+              {{ selectedCommunity.description || 'Selected contacts ready for WhatsApp Chatbot outreach.' }}
             </div>
           </div>
 
@@ -140,49 +130,49 @@
             *ngIf="selectedCommunity"
             type="button"
             [llMagnetic]="5"
-            class="btn btn-gradient-emerald btn-sm rounded-pill px-3 fw-bold shadow-sm"
+            class="btn btn-success flex-shrink-0"
             [disabled]="communityMembers.length === 0"
             (click)="launchCommunityCampaign()">
-            <i class="bi bi-whatsapp me-1"></i> Send Community Message ({{ communityMembers.length }})
+            <i class="bi bi-whatsapp"></i>
+            <span>Send Message ({{ communityMembers.length }})</span>
           </button>
         </div>
 
         <div class="card-body p-0">
           <app-skeleton-loader *ngIf="isLoadingMembers" variant="table" [count]="4" ariaLabel="Loading community contacts..."></app-skeleton-loader>
 
-          <div *ngIf="!isLoadingMembers && (!selectedCommunity || communityMembers.length === 0)" class="text-center py-5 px-3">
-            <div class="rounded-circle bg-success-subtle text-success d-inline-flex align-items-center justify-content-center mb-2" style="width: 48px; height: 48px;">
-              <i class="bi bi-people-fill fs-4"></i>
+          <div *ngIf="!isLoadingMembers && (!selectedCommunity || communityMembers.length === 0)" class="p-3">
+            <div class="ll-empty-studio">
+              <div class="ll-page-icon bg-success-subtle text-success mx-auto mb-2">
+                <i class="bi bi-people"></i>
+              </div>
+              <div class="fw-bold text-dark mb-1" style="font-size: 14px;">No Contacts Added Yet</div>
+              <p class="text-muted mb-3" style="font-size: 13px;">Search businesses in Maps Finder, select checkboxes, and click "Community".</p>
+              <a routerLink="/google-maps-leads" class="btn btn-primary">
+                <i class="bi bi-geo-alt"></i> Open Maps Finder
+              </a>
             </div>
-            <h6 class="fw-bold text-dark mb-1">No Numbers Added Yet</h6>
-            <p class="text-muted small mb-3">Search businesses by keyword & city on Google Maps Finder, select checkboxes, and click "Add to Community".</p>
-            <a routerLink="/google-maps-leads" class="btn btn-sm btn-gradient-primary rounded-pill px-3">
-              <i class="bi bi-geo-alt-fill me-1"></i> Open Google Maps Finder
-            </a>
           </div>
 
           <div *ngIf="!isLoadingMembers && communityMembers.length > 0">
-            <!-- Mobile Community Member Cards (Zero horizontal table clipping) -->
+            <!-- Mobile Cards (< 768px) -->
             <div class="d-block d-md-none p-3">
               <div *ngFor="let m of communityMembers | paginate:membersPage:10" class="ll-lead-card">
                 <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
-                  <div class="d-flex align-items-center gap-2 min-w-0">
-                    <div class="ll-avatar-badge">{{ (m.business_name || 'BM').trim().slice(0, 2).toUpperCase() }}</div>
-                    <div class="min-w-0">
-                      <div class="fw-bold text-dark ll-line-clamp-2" style="font-size: 0.9rem; line-height: 1.25;">{{ m.business_name }}</div>
-                      <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
-                        <span class="badge bg-primary-subtle text-primary badge-tag" style="border-radius: 6px;">{{ m.category || 'Business' }}</span>
-                        <span *ngIf="m.city" class="text-muted small">{{ m.city }}</span>
-                      </div>
+                  <div style="min-width: 0; flex: 1;">
+                    <div class="fw-bold text-dark ll-line-clamp-2" style="font-size: 14px;">{{ m.business_name }}</div>
+                    <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                      <span class="badge bg-primary-subtle text-primary badge-tag">{{ m.category || 'Business' }}</span>
+                      <span *ngIf="m.city" class="text-muted" style="font-size: 12px;">{{ m.city }}</span>
                     </div>
                   </div>
-                  <button type="button" class="btn btn-outline-danger btn-action-icon flex-shrink-0" (click)="removeMember(m.id)" aria-label="Remove member">
+                  <button type="button" class="btn btn-outline-danger btn-action-icon bg-white flex-shrink-0" (click)="removeMember(m.id)" aria-label="Remove member">
                     <i class="bi bi-x-lg"></i>
                   </button>
                 </div>
                 <div class="d-flex align-items-center justify-content-between gap-2 pt-2 border-top border-light">
                   <a [href]="'tel:' + m.phone" class="ll-phone-chip font-monospace">
-                    <i class="bi bi-telephone-fill text-primary"></i>
+                    <i class="bi bi-telephone text-primary"></i>
                     <span>{{ m.phone }}</span>
                   </a>
                   <a *ngIf="m.website" [href]="m.website" target="_blank" class="badge bg-info-subtle text-primary text-decoration-none badge-tag">Has Website</a>
@@ -191,31 +181,32 @@
               </div>
             </div>
 
-            <!-- Desktop Table View -->
-            <div class="table-responsive d-none d-md-block">
-              <table class="table table-hover align-middle mb-0 table-sm">
-                <thead class="table-light">
+            <!-- Desktop Table -->
+            <div class="ll-dense-table-wrap d-none d-md-block">
+              <table class="ll-dense-table">
+                <thead>
                   <tr>
                     <th>BUSINESS NAME</th>
-                    <th>PHONE NUMBER</th>
-                    <th>CATEGORY</th>
-                    <th>CITY</th>
+                    <th>PHONE</th>
+                    <th>CITY &amp; CATEGORY</th>
                     <th>WEBSITE</th>
-                    <th class="text-end">REMOVE</th>
+                    <th style="width: 72px;" class="text-end">REMOVE</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr *ngFor="let m of communityMembers | paginate:membersPage:10">
-                    <td class="fw-semibold text-dark">{{ m.business_name }}</td>
-                    <td class="font-monospace text-primary fw-semibold">{{ m.phone }}</td>
-                    <td><span class="badge bg-primary-subtle text-primary">{{ m.category }}</span></td>
-                    <td class="text-muted">{{ m.city || '-' }}</td>
-                    <td>
-                      <a *ngIf="m.website" [href]="m.website" target="_blank" class="text-primary text-truncate d-inline-block" style="max-width: 140px;">{{ m.website }}</a>
-                      <span *ngIf="!m.website" class="badge bg-danger-subtle text-danger">No Website</span>
+                    <td class="fw-semibold text-dark text-truncate" style="max-width: 210px;">{{ m.business_name }}</td>
+                    <td class="font-monospace text-dark text-nowrap">{{ m.phone }}</td>
+                    <td class="text-truncate" style="max-width: 170px;">
+                      <span class="text-dark">{{ m.city || '-' }}</span>
+                      <span *ngIf="m.category" class="text-muted"> &middot; {{ m.category }}</span>
+                    </td>
+                    <td class="text-truncate" style="max-width: 150px;">
+                      <a *ngIf="m.website" [href]="m.website" target="_blank" class="text-primary text-decoration-none">{{ m.website }}</a>
+                      <span *ngIf="!m.website" class="badge bg-danger-subtle text-danger badge-tag">No Site</span>
                     </td>
                     <td class="text-end">
-                      <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" (click)="removeMember(m.id)">
+                      <button type="button" class="btn btn-outline-danger btn-action-icon bg-white" (click)="removeMember(m.id)" aria-label="Remove member">
                         <i class="bi bi-x-lg"></i>
                       </button>
                     </td>
@@ -236,11 +227,11 @@
   <div *ngIf="activeTab === 'builder'" class="row g-3">
     <!-- Left: Presets List -->
     <div class="col-12 col-lg-3">
-      <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white py-2 px-3 d-flex align-items-center justify-content-between">
-          <span class="fw-bold" style="font-size: 0.8rem;">Saved Pitch Presets</span>
-          <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.7rem;" (click)="createNewBlankTemplate()">
-            + New
+      <div class="card">
+        <div class="card-header d-flex align-items-center justify-content-between gap-2">
+          <span class="ll-card-title text-dark">Saved Presets</span>
+          <button type="button" class="btn btn-outline-primary bg-white" (click)="createNewBlankTemplate()">
+            <i class="bi bi-plus-lg"></i> New
           </button>
         </div>
         <div class="list-group list-group-flush">
@@ -248,14 +239,12 @@
             type="button"
             *ngFor="let tpl of templates"
             (click)="selectTemplate(tpl)"
-            class="list-group-item list-group-item-action p-2 px-3 text-start"
+            class="list-group-item list-group-item-action px-3 py-2 text-start"
             [class.bg-primary-subtle]="activeTemplate?.id === tpl.id">
-            <div class="d-flex align-items-center justify-content-between gap-1">
-              <div class="fw-bold text-dark text-truncate" style="font-size: 0.78rem;">{{ tpl.name }}</div>
-            </div>
-            <div class="d-flex align-items-center gap-1 mt-1" style="font-size: 0.65rem;">
-              <span *ngIf="tpl.target_website_mode === 'has_website'" class="badge bg-primary-subtle text-primary border"><i class="bi bi-tools me-1"></i> Has Website (AMC/Domain)</span>
-              <span *ngIf="tpl.target_website_mode !== 'has_website'" class="badge bg-success-subtle text-success border"><i class="bi bi-globe me-1"></i> No Website (New Build)</span>
+            <div class="fw-semibold text-dark text-truncate" style="font-size: 13px;">{{ tpl.name }}</div>
+            <div class="d-flex align-items-center gap-1 mt-1" style="font-size: 12px;">
+              <span *ngIf="tpl.target_website_mode === 'has_website'" class="badge bg-primary-subtle text-primary badge-tag">Has Site (AMC)</span>
+              <span *ngIf="tpl.target_website_mode !== 'has_website'" class="badge bg-success-subtle text-success badge-tag">No Site (New)</span>
               <span class="text-muted text-truncate">{{ tpl.category_match }}</span>
             </div>
           </button>
@@ -265,40 +254,40 @@
 
     <!-- Middle: Editor -->
     <div class="col-12 col-lg-5">
-      <div class="card border-0 shadow-sm card-accent-indigo">
-        <div class="card-header bg-white py-2 px-3 d-flex align-items-center justify-content-between">
-          <span class="fw-bold" style="font-size: 0.82rem;">Customize Website Flow & Chatbot Message</span>
-          <button type="button" class="btn btn-gradient-primary btn-sm rounded-pill px-3" style="font-size: 0.74rem;" (click)="saveTemplate()">
-            <i class="bi bi-save me-1"></i> Save Template
+      <div class="card">
+        <div class="card-header d-flex align-items-center justify-content-between gap-2">
+          <span class="ll-card-title text-dark">Flow &amp; Pitch Editor</span>
+          <button type="button" class="btn btn-primary" (click)="saveTemplate()">
+            <i class="bi bi-save"></i> Save Template
           </button>
         </div>
-        <div class="card-body p-3">
+        <div class="card-body">
           <!-- AI Auto-Customize Prompt -->
-          <div class="mb-2 p-2 rounded-2 bg-primary-subtle border border-primary-subtle">
-            <label class="form-label fw-bold text-primary mb-1" style="font-size: 0.7rem;">
-              <i class="bi bi-stars me-1"></i> AI Pitch Generator ({{ simSampleMode === 'has_website' ? 'Existing Site Maintenance / Domain / Renewal' : 'New Website Build' }})
+          <div class="ll-subpanel">
+            <label class="form-label text-primary">
+              <i class="bi bi-stars me-1"></i>AI Pitch Generator ({{ simSampleMode === 'has_website' ? 'AMC / Domain' : 'New Site' }})
             </label>
-            <div class="input-group input-group-sm">
+            <div class="input-group">
               <input type="text" class="form-control" [(ngModel)]="aiTemplatePrompt"
                 placeholder="e.g. Domain renewal + server error fix + monthly AMC">
-              <button type="button" class="btn btn-primary fw-semibold" [disabled]="isAiBuildingTemplate" (click)="aiGenerateEditForm()">
+              <button type="button" class="btn btn-primary" [disabled]="isAiBuildingTemplate" (click)="aiGenerateEditForm()">
                 {{ isAiBuildingTemplate ? 'Writing...' : 'AI Generate' }}
               </button>
             </div>
           </div>
 
-          <div class="row g-2 mb-2">
-            <div class="col-5">
-              <label class="form-label fw-semibold mb-1" style="font-size: 0.72rem;">Template Name</label>
-              <input type="text" class="form-control form-control-sm" [(ngModel)]="editForm.name">
+          <div class="row g-2">
+            <div class="col-12 col-sm-5">
+              <label class="form-label">Template Name</label>
+              <input type="text" class="form-control" [(ngModel)]="editForm.name">
             </div>
-            <div class="col-3">
-              <label class="form-label fw-semibold mb-1" style="font-size: 0.72rem;">Category</label>
-              <input type="text" class="form-control form-control-sm" [(ngModel)]="editForm.category_match" placeholder="Pharma">
+            <div class="col-6 col-sm-3">
+              <label class="form-label">Category</label>
+              <input type="text" class="form-control" [(ngModel)]="editForm.category_match" placeholder="Pharma">
             </div>
-            <div class="col-4">
-              <label class="form-label fw-semibold mb-1" style="font-size: 0.72rem;">Target Mode</label>
-              <select class="form-select form-select-sm" [(ngModel)]="editForm.target_website_mode">
+            <div class="col-6 col-sm-4">
+              <label class="form-label">Target Mode</label>
+              <select class="form-select" [(ngModel)]="editForm.target_website_mode">
                 <option value="has_website">Has Website</option>
                 <option value="no_website">No Website</option>
                 <option value="any">Both</option>
@@ -306,33 +295,29 @@
             </div>
           </div>
 
-          <div class="mb-2">
-            <label class="form-label fw-semibold mb-1" style="font-size: 0.72rem;">
-              Website Architecture Blueprint (<code ngNonBindable>{{website_flow}}</code>)
-            </label>
-            <textarea class="form-control form-control-sm" rows="4" [(ngModel)]="editForm.website_flow_blueprint" (ngModelChange)="resetSimulator()"></textarea>
+          <div>
+            <label class="form-label">Website Blueprint (<code ngNonBindable>{{website_flow}}</code>)</label>
+            <textarea class="form-control" rows="3" [(ngModel)]="editForm.website_flow_blueprint" (ngModelChange)="resetSimulator()"></textarea>
           </div>
 
-          <div class="mb-2">
-            <label class="form-label fw-semibold mb-1" style="font-size: 0.72rem;">
-              Opening WhatsApp Pitch Template
-            </label>
-            <textarea class="form-control form-control-sm" rows="5" [(ngModel)]="editForm.message_template" (ngModelChange)="resetSimulator()"></textarea>
+          <div>
+            <label class="form-label">Opening WhatsApp Pitch</label>
+            <textarea class="form-control" rows="4" [(ngModel)]="editForm.message_template" (ngModelChange)="resetSimulator()"></textarea>
           </div>
 
           <div>
             <div class="d-flex align-items-center justify-content-between mb-1">
-              <label class="form-label fw-semibold mb-0" style="font-size: 0.72rem;">Interactive Chatbot Options & Auto-Replies</label>
-              <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 0.72rem;" (click)="addMenuOption()">+ Add Option</button>
+              <label class="form-label mb-0">Interactive Options</label>
+              <button type="button" class="btn btn-outline-primary bg-white" (click)="addMenuOption()">+ Add Option</button>
             </div>
-            <div *ngFor="let opt of editForm.chatbot_menu_json; let i = index" class="border rounded-2 p-2 mb-2 bg-light">
-              <div class="input-group input-group-sm mb-1">
-                <span class="input-group-text fw-bold">Key</span>
-                <input type="text" class="form-control" style="max-width: 55px;" [(ngModel)]="opt.key" (ngModelChange)="resetSimulator()">
+            <div *ngFor="let opt of editForm.chatbot_menu_json; let i = index" class="ll-subpanel mb-2">
+              <div class="input-group mb-2">
+                <span class="input-group-text">Key</span>
+                <input type="text" class="form-control" style="max-width: 64px;" [(ngModel)]="opt.key" (ngModelChange)="resetSimulator()">
                 <input type="text" class="form-control" [(ngModel)]="opt.label" (ngModelChange)="resetSimulator()" placeholder="Menu Option Text">
-                <button type="button" class="btn btn-outline-danger" (click)="removeMenuOption(i)"><i class="bi bi-trash"></i></button>
+                <button type="button" class="btn btn-outline-danger bg-white" (click)="removeMenuOption(i)" aria-label="Remove option"><i class="bi bi-trash"></i></button>
               </div>
-              <input type="text" class="form-control form-control-sm" [(ngModel)]="opt.reply" placeholder="Auto-reply text when user sends this number">
+              <input type="text" class="form-control" [(ngModel)]="opt.reply" placeholder="Auto-reply text when user sends this number">
             </div>
           </div>
         </div>
@@ -341,71 +326,66 @@
 
     <!-- Right: Live Interactive WhatsApp Chatbot Simulator -->
     <div class="col-12 col-lg-4">
-      <div class="card border-0 shadow-sm h-100 d-flex flex-column">
-        <div class="card-header bg-success text-white py-2 px-3 d-flex align-items-center justify-content-between">
-          <div>
-            <div class="fw-bold" style="font-size: 0.82rem;"><i class="bi bi-whatsapp me-1"></i> Live Chatbot Simulator</div>
-            <div style="font-size: 0.66rem; opacity: 0.9;">Test how your Website Pitch & Bot replies work</div>
-          </div>
-          <button type="button" class="btn btn-light btn-sm py-0 px-2" style="font-size: 0.68rem;" (click)="resetSimulator()">Reset</button>
+      <div class="card h-100 d-flex flex-column">
+        <div class="card-header d-flex align-items-center justify-content-between gap-2">
+          <span class="ll-card-title text-dark"><i class="bi bi-whatsapp text-success me-2"></i>Live Simulator</span>
+          <button type="button" class="btn btn-outline-secondary bg-white" (click)="resetSimulator()">Reset</button>
         </div>
 
-        <div class="p-2 bg-white border-bottom">
-          <div class="btn-group btn-group-sm w-100 mb-2">
+        <div class="p-3 border-bottom d-flex flex-column gap-2">
+          <div class="btn-group w-100">
             <button type="button" class="btn" [class.btn-primary]="simSampleMode === 'has_website'" [class.btn-outline-secondary]="simSampleMode !== 'has_website'" (click)="setSimSampleMode('has_website')">
-              <i class="bi bi-tools me-1"></i> Has Website (AMC)
+              Has Website (AMC)
             </button>
             <button type="button" class="btn" [class.btn-success]="simSampleMode === 'no_website'" [class.btn-outline-secondary]="simSampleMode !== 'no_website'" (click)="setSimSampleMode('no_website')">
-              <i class="bi bi-globe me-1"></i> No Website (New)
+              No Website (New)
             </button>
           </div>
-          <div class="row g-1">
+          <div class="row g-2">
             <div class="col-4">
-              <input type="text" class="form-control form-control-sm" style="font-size: 0.68rem;" [(ngModel)]="simSampleContact.business_name" (ngModelChange)="resetSimulator()" placeholder="Business">
+              <input type="text" class="form-control" [(ngModel)]="simSampleContact.business_name" (ngModelChange)="resetSimulator()" placeholder="Business">
             </div>
             <div class="col-4">
-              <input type="text" class="form-control form-control-sm" style="font-size: 0.68rem;" [(ngModel)]="simSampleContact.website" (ngModelChange)="resetSimulator()" placeholder="Website URL">
+              <input type="text" class="form-control" [(ngModel)]="simSampleContact.website" (ngModelChange)="resetSimulator()" placeholder="Website">
             </div>
             <div class="col-4">
-              <input type="text" class="form-control form-control-sm" style="font-size: 0.68rem;" [(ngModel)]="simSampleContact.city" (ngModelChange)="resetSimulator()" placeholder="City">
+              <input type="text" class="form-control" [(ngModel)]="simSampleContact.city" (ngModelChange)="resetSimulator()" placeholder="City">
             </div>
           </div>
         </div>
 
-        <div class="card-body p-2 px-3 flex-grow-1 overflow-auto" style="background: #efeae2; min-height: 290px; max-height: 360px;">
-          <div *ngFor="let m of simulatorChat" class="mb-2 d-flex" [class.justify-content-end]="m.from === 'user'">
+        <div class="card-body flex-grow-1 overflow-auto" style="background: #efeae2; min-height: 260px; max-height: 360px;">
+          <div *ngFor="let m of simulatorChat" class="d-flex" [class.justify-content-end]="m.from === 'user'">
             <div
-              class="p-2 px-3 rounded-3 shadow-sm"
-              [class.bg-white]="m.from === 'bot'"
+              class="p-2 px-3 rounded-2 border"
               [style.background-color]="m.from === 'user' ? '#d9fdd3' : '#ffffff'"
-              style="max-width: 90%; font-size: 0.74rem; white-space: pre-wrap; line-height: 1.4;">{{ m.text }}</div>
+              style="max-width: 90%; font-size: 13px; white-space: pre-wrap; line-height: 1.4;">{{ m.text }}</div>
           </div>
-          <div *ngIf="isSimThinking" class="text-muted small fst-italic">AI Chatbot typing...</div>
+          <div *ngIf="isSimThinking" class="text-muted fst-italic" style="font-size: 12px;">AI Chatbot typing...</div>
         </div>
 
-        <!-- Customer Agreed Banner -->
-        <div *ngIf="simAgreedDetected" class="bg-primary-subtle border-top border-primary p-2 px-3 d-flex align-items-center justify-content-between gap-2">
-          <div style="font-size: 0.72rem;">
-            <strong class="text-primary"><i class="bi bi-check-circle-fill me-1"></i> Customer Agreed!</strong>
+        <div *ngIf="simAgreedDetected" class="bg-primary-subtle border-top p-2 px-3 d-flex align-items-center justify-content-between gap-2">
+          <div style="font-size: 12px;">
+            <strong class="text-primary"><i class="bi bi-check-circle-fill me-1"></i>Customer Agreed!</strong>
             <div class="text-muted">{{ simSuggestedProjectType }} (₹{{ simSuggestedBudget }})</div>
           </div>
-          <button type="button" class="btn btn-primary btn-sm rounded-pill fw-bold" style="font-size: 0.7rem;" (click)="convertSimulatorLeadToProject()">
+          <button type="button" class="btn btn-primary" (click)="convertSimulatorLeadToProject()">
             Cover Project →
           </button>
         </div>
 
-        <div class="card-footer bg-white p-2 border-top">
-          <div class="d-flex flex-wrap gap-1 mb-2">
-            <button *ngFor="let opt of editForm.chatbot_menu_json" type="button" class="btn btn-outline-success btn-sm py-0 px-2 rounded-pill" style="font-size: 0.66rem;" (click)="simulateUserReply(opt.key)">
+        <div class="card-footer d-flex flex-column gap-2">
+          <div class="d-flex flex-wrap gap-1">
+            <button *ngFor="let opt of editForm.chatbot_menu_json" type="button" class="btn btn-outline-success bg-white" (click)="simulateUserReply(opt.key)">
               Reply "{{ opt.key }}"
             </button>
-            <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 rounded-pill" style="font-size: 0.66rem;" (click)="simulateUserReply('Domain renewal aur server fix karwana hai, agree!')">
+            <button type="button" class="btn btn-outline-primary bg-white" (click)="simulateUserReply('Domain renewal aur server fix karwana hai, agree!')">
               Test: "Domain fix, Agree"
             </button>
           </div>
-          <div class="input-group input-group-sm">
-            <input type="text" class="form-control" [(ngModel)]="simulatorInput" (keyup.enter)="simulateUserReply()" placeholder="Ask about domain, server, changes, price, or 'agree'...">
-            <button type="button" class="btn btn-success" (click)="simulateUserReply()"><i class="bi bi-send-fill"></i></button>
+          <div class="input-group">
+            <input type="text" class="form-control" [(ngModel)]="simulatorInput" (keyup.enter)="simulateUserReply()" placeholder="Ask domain, server, price, or 'agree'...">
+            <button type="button" class="btn btn-success" (click)="simulateUserReply()" aria-label="Send test reply"><i class="bi bi-send-fill"></i></button>
           </div>
         </div>
       </div>
@@ -415,76 +395,78 @@
   <!-- ================================================================== -->
   <!-- TAB 3: OUTREACH LOGS                                               -->
   <!-- ================================================================== -->
-  <div *ngIf="activeTab === 'logs'" class="card">
-    <div class="card-header bg-transparent fw-bold py-3 px-3" style="font-size: 0.88rem;">
-      <i class="bi bi-clock-history text-primary me-1"></i> Zero-API WhatsApp Outreach History
+  <div *ngIf="activeTab === 'logs'" class="ll-dense-table-card">
+    <div class="card-header d-flex align-items-center justify-content-between gap-2">
+      <span class="ll-card-title text-dark"><i class="bi bi-clock-history text-primary me-2"></i>Zero-API WhatsApp Outreach History</span>
+      <span class="badge bg-light text-secondary border badge-tag">{{ logs.length }} Logs</span>
     </div>
 
-    <div *ngIf="logs.length === 0" class="p-4">
+    <div *ngIf="logs.length === 0" class="p-3">
       <div class="ll-empty-studio">
-        <i class="bi bi-chat-dots fs-2 text-success opacity-75 d-block mb-2"></i>
-        <div class="fw-bold text-dark mb-1">No WhatsApp messages launched yet</div>
-        <div class="text-muted small">Select contacts in Google Maps Finder or Leads to start outreach.</div>
+        <i class="bi bi-chat-dots fs-4 text-success d-block mb-2"></i>
+        <div class="fw-bold text-dark mb-1" style="font-size: 14px;">No WhatsApp messages launched yet</div>
+        <div class="text-muted" style="font-size: 13px;">Select contacts in Maps Finder or Leads to start outreach.</div>
       </div>
     </div>
 
     <div *ngIf="logs.length > 0">
-      <!-- Mobile Cards for Logs -->
+      <!-- Mobile Cards -->
       <div class="d-block d-md-none p-3">
         <div *ngFor="let l of logs | paginate:logsPage:10" class="ll-lead-card">
           <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
-            <div class="fw-bold text-dark ll-line-clamp-2" style="font-size: 0.9rem;">{{ l.business_name }}</div>
-            <span *ngIf="l.status === 'converted_project'" class="badge bg-primary flex-shrink-0" style="font-size: 0.65rem;">{{ l.project_type || 'Project' }}</span>
-            <span *ngIf="l.status !== 'converted_project'" class="badge bg-success-subtle text-success flex-shrink-0" style="font-size: 0.65rem;">{{ l.launch_method }}</span>
+            <div class="fw-bold text-dark ll-line-clamp-2" style="font-size: 14px;">{{ l.business_name }}</div>
+            <span *ngIf="l.status === 'converted_project'" class="badge bg-primary text-white badge-tag flex-shrink-0">{{ l.project_type || 'Project' }}</span>
+            <span *ngIf="l.status !== 'converted_project'" class="badge bg-success-subtle text-success badge-tag flex-shrink-0">{{ l.launch_method }}</span>
           </div>
           <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-            <span class="font-monospace text-primary fw-semibold" style="font-size: 0.78rem;">{{ l.phone }}</span>
-            <span class="badge bg-light text-secondary border" style="font-size: 0.66rem;">{{ l.category }}</span>
-            <span *ngIf="l.community_name" class="badge bg-primary-subtle text-primary" style="font-size: 0.66rem;">{{ l.community_name }}</span>
+            <span class="font-monospace text-dark fw-medium" style="font-size: 13px;">{{ l.phone }}</span>
+            <span class="badge bg-light text-secondary border badge-tag">{{ l.category }}</span>
+            <span *ngIf="l.community_name" class="badge bg-primary-subtle text-primary badge-tag">{{ l.community_name }}</span>
           </div>
-          <p class="text-muted small mb-2 ll-line-clamp-2" style="font-size: 0.74rem;">{{ l.rendered_message }}</p>
+          <p class="text-muted mb-2 ll-line-clamp-2" style="font-size: 12.5px;">{{ l.rendered_message }}</p>
           <div class="d-flex align-items-center justify-content-between pt-2 border-top border-light">
-            <span class="text-muted" style="font-size: 0.68rem;">{{ l.created_at | date:'short' }}</span>
-            <button *ngIf="l.status !== 'converted_project'" type="button" class="btn btn-outline-primary btn-sm px-2" (click)="convertLogToProject(l)">
+            <span class="text-muted" style="font-size: 12px;">{{ l.created_at | date:'short' }}</span>
+            <button *ngIf="l.status !== 'converted_project'" type="button" class="btn btn-outline-primary bg-white" (click)="convertLogToProject(l)">
               Agreed → Project
             </button>
-            <span *ngIf="l.status === 'converted_project'" class="badge bg-success-subtle text-success" style="font-size: 0.68rem;">✓ Lead Created</span>
+            <span *ngIf="l.status === 'converted_project'" class="badge bg-success-subtle text-success badge-tag">Lead Created</span>
           </div>
         </div>
       </div>
 
-      <!-- Desktop Logs Table -->
-      <div class="table-responsive d-none d-md-block">
-        <table class="table table-hover align-middle mb-0 table-sm">
-          <thead class="table-light">
+      <!-- Desktop Table -->
+      <div class="ll-dense-table-wrap d-none d-md-block">
+        <table class="ll-dense-table">
+          <thead>
             <tr>
               <th>BUSINESS NAME</th>
               <th>PHONE</th>
-              <th>CATEGORY</th>
-              <th>COMMUNITY</th>
-              <th>STATUS / PROJECT</th>
+              <th>CATEGORY &amp; COMMUNITY</th>
+              <th>STATUS</th>
               <th>MESSAGE PREVIEW</th>
               <th>TIME</th>
-              <th class="text-end">ACTION</th>
+              <th style="width: 140px;" class="text-end">ACTION</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let l of logs | paginate:logsPage:10">
-              <td class="fw-semibold">{{ l.business_name }}</td>
-              <td class="font-monospace text-primary">{{ l.phone }}</td>
-              <td><span class="badge bg-light text-dark border">{{ l.category }}</span></td>
-              <td><span *ngIf="l.community_name" class="badge bg-primary-subtle text-primary">{{ l.community_name }}</span><span *ngIf="!l.community_name">-</span></td>
-              <td>
-                <span *ngIf="l.status === 'converted_project'" class="badge bg-primary">{{ l.project_type || 'Project Covered' }}</span>
-                <span *ngIf="l.status !== 'converted_project'" class="badge bg-success-subtle text-success">{{ l.launch_method }}</span>
+              <td class="fw-semibold text-dark text-truncate" style="max-width: 170px;">{{ l.business_name }}</td>
+              <td class="font-monospace text-dark text-nowrap">{{ l.phone }}</td>
+              <td class="text-truncate" style="max-width: 150px;">
+                <span class="text-dark">{{ l.category }}</span>
+                <span *ngIf="l.community_name" class="text-muted"> &middot; {{ l.community_name }}</span>
               </td>
-              <td class="text-muted text-truncate" style="max-width: 240px;">{{ l.rendered_message }}</td>
-              <td class="text-muted" style="font-size: 0.7rem;">{{ l.created_at | date:'short' }}</td>
-              <td class="text-end">
-                <button *ngIf="l.status !== 'converted_project'" type="button" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size: 0.68rem;" (click)="convertLogToProject(l)">
+              <td class="text-nowrap">
+                <span *ngIf="l.status === 'converted_project'" class="badge bg-primary text-white badge-tag">{{ l.project_type || 'Project' }}</span>
+                <span *ngIf="l.status !== 'converted_project'" class="badge bg-success-subtle text-success badge-tag">{{ l.launch_method }}</span>
+              </td>
+              <td class="text-muted text-truncate" style="max-width: 210px;">{{ l.rendered_message }}</td>
+              <td class="text-muted text-nowrap" style="font-size: 12px;">{{ l.created_at | date:'short' }}</td>
+              <td class="text-end text-nowrap">
+                <button *ngIf="l.status !== 'converted_project'" type="button" class="btn btn-outline-primary bg-white" (click)="convertLogToProject(l)">
                   Agreed → Project
                 </button>
-                <span *ngIf="l.status === 'converted_project'" class="badge bg-success-subtle text-success" style="font-size: 0.65rem;">✓ Lead &amp; Task Created</span>
+                <span *ngIf="l.status === 'converted_project'" class="badge bg-success-subtle text-success badge-tag">Lead Created</span>
               </td>
             </tr>
           </tbody>

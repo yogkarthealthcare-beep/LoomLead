@@ -1,101 +1,88 @@
-<div class="container-fluid py-3 px-3">
-  <!-- Header -->
-  <div class="text-center max-w-3xl mx-auto mb-4">
-    <div class="mb-2">
-      <img src="assets/logo-full.png" alt="LoomLead" style="height: 38px; object-fit: contain;">
+<div class="ll-dense-crm">
+  <!-- Single 40px Flat Header -->
+  <header class="ll-dense-header">
+    <div class="d-flex align-items-baseline gap-2" style="min-width: 0; flex: 1 1 auto;">
+      <h1 class="ll-dense-title">Plans &amp; Billing</h1>
+      <span class="badge bg-success-subtle text-success badge-tag">₹99 / month + 18% GST</span>
+      <span class="ll-dense-counts d-none d-md-inline">Full all-access CRM &bull; Monthly or Annual</span>
     </div>
-    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill fw-bold mb-1" style="font-size: 0.72rem;">
-      Simple Pricing • Only ₹99 / Month
-    </span>
-    <h4 class="fw-bold mb-1" style="font-size: 1.3rem;">Affordable All-Access CRM for Every Business</h4>
-    <p class="text-muted mb-2" style="font-size: 0.78rem;">
-      Use LoomLead for just <strong>₹99/month</strong> (or <strong>₹1,188/year</strong>, approx. ₹1,200) + <strong>18% GST</strong>. Full access, no hidden fees.
-    </p>
 
-    <!-- Monthly / Annual Toggle -->
-    <div class="d-inline-flex align-items-center gap-2 bg-white px-3 py-1 rounded-pill shadow-sm border mt-1">
-      <span class="fw-semibold" style="font-size: 0.74rem;" [class.text-primary]="!isYearly" [class.text-muted]="isYearly">
-        Monthly (₹99 + 18% GST)
-      </span>
-      <div class="form-check form-switch mb-0">
-        <input class="form-check-input" type="checkbox" role="switch" id="billingToggle" [(ngModel)]="isYearly" style="cursor: pointer; width: 36px; height: 18px;">
+    <div class="ll-dense-header-actions">
+      <div class="d-inline-flex align-items-center gap-2 bg-white border px-3" style="height: 32px; border-radius: 6px; font-size: 13px;">
+        <span [class.fw-semibold]="!isYearly" [class.text-primary]="!isYearly" [class.text-muted]="isYearly">Monthly</span>
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input" type="checkbox" role="switch" id="billingToggle" [(ngModel)]="isYearly" aria-label="Toggle yearly billing">
+        </div>
+        <span [class.fw-semibold]="isYearly" [class.text-primary]="isYearly" [class.text-muted]="!isYearly">Annual (12 Mo)</span>
       </div>
-      <span class="fw-semibold" style="font-size: 0.74rem;" [class.text-primary]="isYearly" [class.text-muted]="!isYearly">
-        Annual (₹99 × 12 = ₹1,188 + 18% GST)
-        <span class="badge bg-success-subtle text-success rounded-pill ms-1" style="font-size: 0.65rem;">1 Year Pack</span>
-      </span>
     </div>
-  </div>
+  </header>
 
-  <!-- 2 Clean Plans Centered -->
-  <div class="row g-3 justify-content-center mb-4">
-    <div *ngFor="let plan of plans" class="col-12 col-md-6 col-lg-5">
-      <div class="card h-100 border-0 shadow-sm position-relative"
-        [class.border-primary]="plan.popular"
-        [class.border-2]="plan.popular"
-        style="border-radius: 12px;">
-        <div *ngIf="plan.popular" class="position-absolute top-0 start-50 translate-middle badge bg-primary px-3 py-1 rounded-pill shadow">
-          <i class="bi bi-star-fill me-1"></i> {{ plan.badge }}
+  <!-- 2 Plans Equal-Height Grid -->
+  <div class="row g-3">
+    <div *ngFor="let plan of plans" class="col-12 col-md-6">
+      <div class="card h-100" [style.border-color]="plan.popular ? 'var(--accent) !important' : null">
+        <div class="card-header d-flex align-items-center justify-content-between gap-2">
+          <span class="ll-card-title text-dark">{{ plan.name }}</span>
+          <span class="badge badge-tag" [class.bg-primary]="plan.popular" [class.text-white]="plan.popular"
+            [class.bg-light]="!plan.popular" [class.text-secondary]="!plan.popular" [class.border]="!plan.popular">
+            {{ plan.badge }}
+          </span>
         </div>
 
-        <div class="card-body p-4 d-flex flex-column">
-          <div class="d-flex justify-content-between align-items-center mb-1">
-            <h5 class="fw-bold mb-0">{{ plan.name }}</h5>
-            <span *ngIf="!plan.popular" class="badge bg-light text-muted border">{{ plan.badge }}</span>
-          </div>
-          <p class="text-muted mb-3" style="font-size: 0.75rem;">{{ plan.tagline }}</p>
+        <div class="card-body d-flex flex-column justify-content-between gap-3">
+          <div class="d-flex flex-column gap-2">
+            <div class="text-muted" style="font-size: 13px;">{{ plan.tagline }}</div>
 
-          <!-- Price + GST Breakdown -->
-          <div class="p-3 rounded-3 mb-3" [class.bg-primary-subtle]="plan.popular" [class.bg-light]="!plan.popular">
-            <div class="d-flex align-items-baseline gap-1">
-              <span class="fw-bold text-dark" style="font-size: 1.75rem;">
-                ₹{{ plan.monthlyPrice === 0 ? 0 : (isYearly ? plan.yearlyPrice : plan.monthlyPrice) }}
-              </span>
-              <span class="text-muted fw-semibold" style="font-size: 0.78rem;">
-                {{ plan.monthlyPrice === 0 ? '/ forever' : (isYearly ? '/ year (₹99 × 12)' : '/ month') }}
-              </span>
-            </div>
+            <!-- Price + GST Breakdown -->
+            <div class="ll-subpanel">
+              <div class="d-flex align-items-baseline gap-1">
+                <span class="fw-bold text-dark font-monospace" style="font-size: 20px;">
+                  ₹{{ plan.monthlyPrice === 0 ? 0 : (isYearly ? plan.yearlyPrice : plan.monthlyPrice) }}
+                </span>
+                <span class="text-muted" style="font-size: 13px;">
+                  {{ plan.monthlyPrice === 0 ? '/ forever' : (isYearly ? '/ year (₹99 × 12)' : '/ month') }}
+                </span>
+              </div>
 
-            <div *ngIf="plan.monthlyPrice > 0" class="mt-2 pt-2 border-top border-secondary border-opacity-25" style="font-size: 0.74rem;">
-              <div class="d-flex justify-content-between">
-                <span>Base Plan ({{ isYearly ? '12 Months @ ₹99/mo' : '1 Month' }})</span>
-                <strong>₹{{ getBaseAmount(plan) | number:'1.2-2' }}</strong>
-              </div>
-              <div class="d-flex justify-content-between text-muted">
-                <span>GST (18%)</span>
-                <span>+ ₹{{ getGstAmount(plan) | number:'1.2-2' }}</span>
-              </div>
-              <div class="d-flex justify-content-between fw-bold text-success mt-1 pt-1 border-top border-secondary border-opacity-25">
-                <span>Total Payable (incl. 18% GST)</span>
-                <span>₹{{ getTotalPayable(plan) | number:'1.2-2' }}</span>
+              <div *ngIf="plan.monthlyPrice > 0" class="mt-2 pt-2 border-top d-flex flex-column gap-1" style="font-size: 12.5px;">
+                <div class="d-flex justify-content-between">
+                  <span class="text-muted">Base Plan ({{ isYearly ? '12 Months @ ₹99/mo' : '1 Month' }})</span>
+                  <strong class="font-monospace">₹{{ getBaseAmount(plan) | number:'1.2-2' }}</strong>
+                </div>
+                <div class="d-flex justify-content-between text-muted">
+                  <span>GST (18%)</span>
+                  <span class="font-monospace">+ ₹{{ getGstAmount(plan) | number:'1.2-2' }}</span>
+                </div>
+                <div class="d-flex justify-content-between fw-bold text-success pt-1 border-top">
+                  <span>Total Payable</span>
+                  <span class="font-monospace">₹{{ getTotalPayable(plan) | number:'1.2-2' }}</span>
+                </div>
               </div>
             </div>
-          </div>
 
-          <!-- Quick Limits Pills -->
-          <ul class="list-unstyled mb-3 pb-2 border-bottom" style="font-size: 0.76rem;">
-            <li class="mb-1"><i class="bi bi-person-check text-primary me-2"></i><strong>{{ plan.users }}</strong></li>
-            <li class="mb-1"><i class="bi bi-database text-primary me-2"></i><strong>{{ plan.leads }}</strong></li>
-            <li class="mb-1"><i class="bi bi-geo-alt-fill text-danger me-2"></i><strong>{{ plan.gmaps }}</strong></li>
-          </ul>
+            <!-- Quotas -->
+            <ul class="list-unstyled mb-0 pb-2 border-bottom d-flex flex-column gap-1" style="font-size: 13px;">
+              <li><i class="bi bi-person-check text-primary me-2"></i><strong>{{ plan.users }}</strong></li>
+              <li><i class="bi bi-database text-primary me-2"></i><strong>{{ plan.leads }}</strong></li>
+              <li><i class="bi bi-geo-alt text-danger me-2"></i><strong>{{ plan.gmaps }}</strong></li>
+            </ul>
 
-          <!-- Features List -->
-          <div class="flex-grow-1">
-            <div class="fw-bold text-uppercase text-muted mb-2" style="font-size: 0.66rem;">Included Features:</div>
-            <ul class="list-unstyled mb-3" style="font-size: 0.75rem;">
-              <li *ngFor="let feat of plan.features" class="mb-1 d-flex align-items-center gap-2">
+            <!-- Features -->
+            <ul class="list-unstyled mb-0 d-flex flex-column gap-1" style="font-size: 13px;">
+              <li *ngFor="let feat of plan.features" class="d-flex align-items-center gap-2">
                 <i class="bi bi-check-circle-fill text-success"></i>
                 <span>{{ feat.name }}</span>
               </li>
             </ul>
           </div>
 
-          <!-- CTA -->
           <button
             type="button"
-            class="btn w-100 py-2 fw-bold rounded-3 shadow-sm"
-            [class.btn-gradient-primary]="plan.popular"
-            [class.btn-outline-dark]="!plan.popular"
+            class="btn w-100"
+            [class.btn-primary]="plan.popular"
+            [class.btn-outline-secondary]="!plan.popular"
+            [class.bg-white]="!plan.popular"
             (click)="selectPlan(plan)">
             {{ plan.monthlyPrice === 0 ? 'Activate Free Starter' : (isYearly ? 'Buy Yearly Pack (₹' + getTotalPayable(plan) + ' incl. GST)' : 'Subscribe Monthly (₹' + getTotalPayable(plan) + ' incl. GST)') }}
           </button>
@@ -105,20 +92,36 @@
   </div>
 
   <!-- Recent Billing & GST Receipts -->
-  <div *ngIf="billingOrders.length > 0" class="card border-0 shadow-sm mt-3">
-    <div class="card-header bg-white py-2 px-3">
-      <h6 class="fw-bold mb-0" style="font-size: 0.85rem;">
-        <i class="bi bi-receipt text-primary me-1"></i> Your Subscription &amp; GST Invoices
-      </h6>
+  <div *ngIf="billingOrders.length > 0" class="ll-dense-table-card">
+    <div class="card-header d-flex align-items-center justify-content-between gap-2">
+      <h6 class="ll-card-title text-dark mb-0"><i class="bi bi-receipt text-primary me-2"></i>Subscription &amp; GST Invoices</h6>
+      <span class="badge bg-light text-secondary border badge-tag">{{ billingOrders.length }} Invoices</span>
     </div>
-    <div class="table-responsive">
-      <table class="table table-sm align-middle mb-0" style="font-size: 0.76rem;">
-        <thead class="table-light">
+
+    <!-- Mobile Invoice Cards -->
+    <div class="d-block d-md-none p-3">
+      <div *ngFor="let o of billingOrders | paginate:ordersPage:10" class="ll-lead-card">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+          <span class="fw-bold font-monospace text-dark">{{ o.invoice_number }}</span>
+          <span class="badge bg-primary-subtle text-primary text-uppercase badge-tag">{{ o.billing_cycle }}</span>
+        </div>
+        <div class="text-muted mb-2" style="font-size: 12.5px;">{{ o.plan_code }} &bull; {{ o.created_at | date:'mediumDate' }}</div>
+        <div class="d-flex justify-content-between pt-2 border-top border-light" style="font-size: 13px;">
+          <span class="text-muted">Base: ₹{{ o.base_amount }} + GST ₹{{ o.gst_amount }}</span>
+          <strong class="text-success font-monospace">₹{{ o.total_amount }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop Dense Table -->
+    <div class="ll-dense-table-wrap d-none d-md-block">
+      <table class="ll-dense-table">
+        <thead>
           <tr>
             <th>INVOICE #</th>
             <th>PLAN</th>
             <th>CYCLE</th>
-            <th>BASE AMOUNT</th>
+            <th>BASE</th>
             <th>GST (18%)</th>
             <th>TOTAL PAID</th>
             <th>DATE</th>
@@ -126,12 +129,12 @@
         </thead>
         <tbody>
           <tr *ngFor="let o of billingOrders | paginate:ordersPage:10">
-            <td class="fw-bold font-monospace">{{ o.invoice_number }}</td>
+            <td class="fw-semibold font-monospace text-dark">{{ o.invoice_number }}</td>
             <td>{{ o.plan_code }}</td>
-            <td><span class="badge bg-primary-subtle text-primary text-uppercase">{{ o.billing_cycle }}</span></td>
-            <td>₹{{ o.base_amount }}</td>
-            <td>₹{{ o.gst_amount }} ({{ o.gst_rate }}%)</td>
-            <td class="fw-bold text-success">₹{{ o.total_amount }}</td>
+            <td><span class="badge bg-primary-subtle text-primary text-uppercase badge-tag">{{ o.billing_cycle }}</span></td>
+            <td class="font-monospace">₹{{ o.base_amount }}</td>
+            <td class="font-monospace">₹{{ o.gst_amount }} ({{ o.gst_rate }}%)</td>
+            <td class="fw-bold text-success font-monospace">₹{{ o.total_amount }}</td>
             <td class="text-muted">{{ o.created_at | date:'mediumDate' }}</td>
           </tr>
         </tbody>
@@ -142,70 +145,68 @@
 </div>
 
 <!-- Checkout Confirmation & GST Invoice Modal -->
-<div class="modal fade show d-block" *ngIf="showCheckoutModal" style="background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(3px); z-index: 1088;">
-  <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
-    <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-      <div class="modal-header py-2 px-3 bg-white border-bottom">
-        <h6 class="modal-title fw-bold mb-0 d-flex align-items-center gap-2" style="font-size: 0.92rem;">
+<div class="modal fade show d-block" *ngIf="showCheckoutModal" style="background: rgba(15, 23, 42, 0.65); z-index: 1088;">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title d-flex align-items-center gap-2">
           <img src="assets/logo-icon.png" alt="LoomLead" style="width: 20px; height: 20px; object-fit: contain;">
-          <span>{{ completedOrder ? 'Subscription Activated!' : 'Confirm Plan & 18% GST Summary' }}</span>
+          <span>{{ completedOrder ? 'Subscription Activated' : 'Confirm Plan & GST Summary' }}</span>
         </h6>
-        <button type="button" class="btn-close py-1" (click)="showCheckoutModal = false"></button>
+        <button type="button" class="btn-close" (click)="showCheckoutModal = false" aria-label="Close"></button>
       </div>
 
-      <div class="modal-body p-3">
-        <div *ngIf="checkoutError" class="alert alert-danger py-2 px-3 small mb-2">{{ checkoutError }}</div>
+      <div class="modal-body">
+        <div *ngIf="checkoutError" class="alert alert-danger py-2 px-3 mb-2">{{ checkoutError }}</div>
 
-        <!-- Success Receipt -->
         <div *ngIf="completedOrder" class="text-center py-2">
-          <div class="rounded-circle bg-success-subtle text-success d-inline-flex align-items-center justify-content-center mb-2" style="width: 50px; height: 50px;">
-            <i class="bi bi-check-lg fs-3"></i>
+          <div class="rounded-circle bg-success-subtle text-success d-inline-flex align-items-center justify-content-center mb-2" style="width: 44px; height: 44px;">
+            <i class="bi bi-check-lg fs-5"></i>
           </div>
-          <h6 class="fw-bold text-dark mb-1">Plan Activated Successfully!</h6>
-          <div class="badge bg-light text-dark border mb-3">Invoice: {{ completedOrder.invoice_number }}</div>
-          <div class="p-2 px-3 bg-light rounded text-start small">
-            <div class="d-flex justify-content-between"><span>Base Amount:</span><strong>₹{{ completedOrder.base_amount }}</strong></div>
-            <div class="d-flex justify-content-between"><span>GST (18%):</span><strong>₹{{ completedOrder.gst_amount }}</strong></div>
-            <div class="d-flex justify-content-between border-top mt-1 pt-1 text-success fw-bold">
-              <span>Total Paid:</span><span>₹{{ completedOrder.total_amount }}</span>
+          <div class="fw-bold text-dark mb-1" style="font-size: 15px;">Plan Activated Successfully</div>
+          <div class="badge bg-light text-dark border badge-tag mb-3">Invoice: {{ completedOrder.invoice_number }}</div>
+          <div class="ll-subpanel text-start d-flex flex-column gap-1">
+            <div class="d-flex justify-content-between"><span>Base Amount:</span><strong class="font-monospace">₹{{ completedOrder.base_amount }}</strong></div>
+            <div class="d-flex justify-content-between"><span>GST (18%):</span><strong class="font-monospace">₹{{ completedOrder.gst_amount }}</strong></div>
+            <div class="d-flex justify-content-between border-top pt-1 text-success fw-bold">
+              <span>Total Paid:</span><span class="font-monospace">₹{{ completedOrder.total_amount }}</span>
             </div>
           </div>
         </div>
 
-        <!-- Order Summary Before Confirm -->
-        <div *ngIf="!completedOrder && selectedPlanForUpgrade">
-          <div class="p-2 px-3 bg-light rounded mb-3">
+        <div *ngIf="!completedOrder && selectedPlanForUpgrade" class="d-flex flex-column gap-2">
+          <div class="ll-subpanel">
             <div class="d-flex justify-content-between align-items-center">
-              <span class="fw-bold" style="font-size: 0.85rem;">{{ selectedPlanForUpgrade.name }}</span>
-              <span class="badge bg-primary text-uppercase">{{ isYearly ? 'Yearly (12 Mo)' : 'Monthly (1 Mo)' }}</span>
+              <span class="fw-bold text-dark">{{ selectedPlanForUpgrade.name }}</span>
+              <span class="badge bg-primary text-white badge-tag text-uppercase">{{ isYearly ? 'Yearly' : 'Monthly' }}</span>
             </div>
-            <small class="text-muted">₹99/month standard rate • Instant activation</small>
+            <small class="text-muted">₹99/month standard rate &bull; Instant activation</small>
           </div>
 
-          <div class="border rounded p-2 px-3 mb-2" style="font-size: 0.78rem;">
-            <div class="d-flex justify-content-between mb-1">
-              <span>Plan Subtotal</span>
-              <span>₹{{ getBaseAmount(selectedPlanForUpgrade) | number:'1.2-2' }}</span>
+          <div class="border rounded-2 p-3 d-flex flex-column gap-1" style="border-radius: 6px !important;">
+            <div class="d-flex justify-content-between">
+              <span class="text-muted">Plan Subtotal</span>
+              <span class="font-monospace">₹{{ getBaseAmount(selectedPlanForUpgrade) | number:'1.2-2' }}</span>
             </div>
-            <div class="d-flex justify-content-between mb-1 text-muted">
+            <div class="d-flex justify-content-between text-muted">
               <span>GST (18%)</span>
-              <span>₹{{ getGstAmount(selectedPlanForUpgrade) | number:'1.2-2' }}</span>
+              <span class="font-monospace">₹{{ getGstAmount(selectedPlanForUpgrade) | number:'1.2-2' }}</span>
             </div>
-            <div class="d-flex justify-content-between fw-bold mt-1 border-top pt-2 text-success" style="font-size: 0.9rem;">
+            <div class="d-flex justify-content-between fw-bold border-top pt-2 text-success">
               <span>Total Payable</span>
-              <span>₹{{ getTotalPayable(selectedPlanForUpgrade) | number:'1.2-2' }}</span>
+              <span class="font-monospace">₹{{ getTotalPayable(selectedPlanForUpgrade) | number:'1.2-2' }}</span>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="modal-footer py-2 px-3 bg-white border-top">
-        <button *ngIf="completedOrder" type="button" class="btn btn-primary btn-sm w-100 fw-bold" (click)="showCheckoutModal = false">Done</button>
+      <div class="modal-footer">
+        <button *ngIf="completedOrder" type="button" class="btn btn-primary w-100" (click)="showCheckoutModal = false">Done</button>
         <ng-container *ngIf="!completedOrder">
-          <button type="button" class="btn btn-secondary btn-sm" (click)="showCheckoutModal = false">Cancel</button>
-          <button type="button" class="btn btn-gradient-primary btn-sm fw-bold px-3" [disabled]="isProcessingOrder" (click)="confirmSubscription()">
-            <span *ngIf="isProcessingOrder" class="spinner-border spinner-border-sm me-1"></span>
-            Confirm &amp; Activate (₹{{ getTotalPayable(selectedPlanForUpgrade) | number:'1.2-2' }})
+          <button type="button" class="btn btn-outline-secondary bg-white" (click)="showCheckoutModal = false">Cancel</button>
+          <button type="button" class="btn btn-primary" [disabled]="isProcessingOrder" (click)="confirmSubscription()">
+            <span *ngIf="isProcessingOrder" class="spinner-border spinner-border-sm"></span>
+            Confirm (₹{{ getTotalPayable(selectedPlanForUpgrade) | number:'1.2-2' }})
           </button>
         </ng-container>
       </div>

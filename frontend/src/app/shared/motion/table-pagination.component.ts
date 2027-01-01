@@ -29,18 +29,16 @@ export class PaginatePipe implements PipeTransform {
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div
-      *ngIf="totalItems > 0"
-      class="bg-white border-top p-3 p-md-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-      <div class="text-muted ll-caption">
-        Showing <strong>{{ startIndex }}–{{ endIndex }}</strong> of <strong>{{ totalItems }}</strong> records
+    <div *ngIf="totalItems > 0" class="ll-dense-pagination">
+      <div class="text-muted" style="font-size: 13px;">
+        Showing <strong>{{ startIndex }}–{{ endIndex }}</strong> of <strong>{{ totalItems }}</strong>
       </div>
 
       <nav *ngIf="totalPages > 1" aria-label="Table pagination">
-        <div class="d-flex flex-wrap align-items-center gap-1" role="group">
+        <div class="d-inline-flex flex-wrap align-items-center gap-1" role="group">
           <button
             type="button"
-            class="btn btn-outline-secondary"
+            class="btn btn-outline-secondary bg-white"
             [disabled]="safePage <= 1"
             (click)="goTo(safePage - 1)"
             aria-label="Previous page">
@@ -51,7 +49,7 @@ export class PaginatePipe implements PipeTransform {
             <button
               *ngIf="item === -1"
               type="button"
-              class="btn btn-outline-secondary disabled"
+              class="btn btn-outline-secondary bg-white disabled"
               tabindex="-1"
               aria-hidden="true">
               &hellip;
@@ -62,6 +60,7 @@ export class PaginatePipe implements PipeTransform {
               class="btn"
               [class.btn-primary]="item === safePage"
               [class.btn-outline-secondary]="item !== safePage"
+              [class.bg-white]="item !== safePage"
               [attr.aria-current]="item === safePage ? 'page' : null"
               (click)="goTo(item)">
               {{ item }}
@@ -70,7 +69,7 @@ export class PaginatePipe implements PipeTransform {
 
           <button
             type="button"
-            class="btn btn-outline-secondary"
+            class="btn btn-outline-secondary bg-white"
             [disabled]="safePage >= totalPages"
             (click)="goTo(safePage + 1)"
             aria-label="Next page">
