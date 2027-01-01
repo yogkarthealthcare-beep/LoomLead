@@ -1,55 +1,61 @@
 <div class="container-fluid py-3 px-3">
-  <!-- Page Header & Clean Primary Actions -->
-  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <div>
-      <h5 class="fw-bold mb-0 text-dark" style="font-size: 1.15rem; letter-spacing: -0.01em;">
-        <i class="bi bi-people-fill text-primary me-1"></i> Leads & Contacts
-      </h5>
-      <span class="text-muted" style="font-size: 0.78rem;">
-        Showing {{ filteredLeads.length }} of {{ leads.length }} leads &bull; {{ pendingCount }} Pending &bull; {{ contactedCount }} Contacted
-      </span>
+  <!-- SaaS Workspace Header & Clean Structured Toolbar -->
+  <div class="ll-page-header d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3">
+    <div class="d-flex align-items-start align-items-sm-center gap-3">
+      <div class="ll-page-icon bg-gradient-primary text-white">
+        <i class="bi bi-people-fill"></i>
+      </div>
+      <div>
+        <h5 class="ll-page-title mb-0">Leads &amp; Contacts</h5>
+        <div class="ll-page-subtitle">
+          {{ filteredLeads.length }} of {{ leads.length }} total &bull;
+          <span class="text-primary fw-semibold">{{ pendingCount }} Pending</span> &bull;
+          <span class="text-success fw-semibold">{{ contactedCount }} Contacted</span>
+        </div>
+      </div>
     </div>
 
-    <div class="d-flex align-items-center gap-2 flex-wrap">
-      <!-- View Switcher (Table / Kanban) with Tab Glide -->
-      <div class="nav nav-pills bg-white border rounded-pill p-1 shadow-xs gap-1" llTabGlide role="tablist" aria-label="Lead view mode">
-        <button type="button" role="tab" [attr.aria-selected]="viewMode === 'table'" class="nav-link btn-sm px-3 rounded-pill" [class.active]="viewMode === 'table'" (click)="viewMode = 'table'" title="Table View">
-          <i class="bi bi-table me-1"></i> <span>Table</span>
-        </button>
-        <button type="button" role="tab" [attr.aria-selected]="viewMode === 'kanban'" class="nav-link btn-sm px-3 rounded-pill" [class.active]="viewMode === 'kanban'" (click)="viewMode = 'kanban'" title="Kanban Pipeline View">
-          <i class="bi bi-kanban-fill me-1"></i> <span>Pipeline</span>
+    <!-- Structured 2-Row Mobile / Single-Row Desktop Actions -->
+    <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <!-- View Mode Segmented Switcher -->
+        <div class="nav nav-pills ll-segmented" llTabGlide role="tablist" aria-label="Lead view mode">
+          <button type="button" role="tab" [attr.aria-selected]="viewMode === 'table'" class="nav-link" [class.active]="viewMode === 'table'" (click)="viewMode = 'table'" title="Table View">
+            <i class="bi bi-list-ul me-1"></i> List
+          </button>
+          <button type="button" role="tab" [attr.aria-selected]="viewMode === 'kanban'" class="nav-link" [class.active]="viewMode === 'kanban'" (click)="viewMode = 'kanban'" title="Kanban Pipeline View">
+            <i class="bi bi-kanban-fill me-1"></i> Pipeline
+          </button>
+        </div>
+
+        <!-- Primary CTA directly visible on top row -->
+        <button [llMagnetic]="4" class="btn btn-gradient-primary btn-sm px-3 shadow-xs text-nowrap flex-grow-1 flex-sm-grow-0" (click)="openAddLeadModal()">
+          <i class="bi bi-plus-lg"></i> <span>New Lead</span>
         </button>
       </div>
 
-      <!-- Import Excel CTA -->
-      <button type="button" [llMagnetic]="5" class="btn btn-gradient-emerald btn-sm rounded-pill px-3 shadow-sm text-nowrap fw-semibold" (click)="openExcelImport()">
-        <i class="bi bi-file-earmark-spreadsheet-fill me-1"></i> Import Excel / CSV
-      </button>
-
-      <!-- Google Maps Finder -->
-      <a routerLink="/google-maps-leads" class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-xs text-nowrap fw-semibold">
-        <i class="bi bi-geo-alt-fill text-danger me-1"></i> Google Maps
-      </a>
-
-      <!-- Prominent Primary Action: Add Lead -->
-      <button [llMagnetic]="5" class="btn btn-gradient-primary btn-sm rounded-pill px-3 shadow-sm text-nowrap fw-semibold" (click)="openAddLeadModal()">
-        <i class="bi bi-person-plus-fill me-1"></i> + New Lead
-      </button>
-
-      <!-- Origin-Aware More Tools Menu (Decluttered) -->
-      <app-origin-menu
-        label="Tools"
-        iconClass="bi bi-sliders"
-        triggerClass="btn btn-outline-secondary btn-sm rounded-pill px-3"
-        [showCaret]="true"
-        align="right"
-        minWidth="215px"
-        ariaLabel="More lead tools">
-        <button type="button" class="dropdown-item" (click)="exportFilteredCsv()"><i class="bi bi-download text-primary"></i> Export Filtered CSV</button>
-        <button type="button" class="dropdown-item" (click)="downloadExtension()"><i class="bi bi-puzzle-fill text-success"></i> Sync Chrome Extension</button>
-        <button type="button" class="dropdown-item" (click)="openScoringSettings()"><i class="bi bi-speedometer2 text-warning"></i> Lead Scoring Rules</button>
-        <button type="button" class="dropdown-item" (click)="triggerPlanGating('Automated Workflow Rules')"><i class="bi bi-gear-fill text-secondary"></i> Automations (Pro)</button>
-      </app-origin-menu>
+      <!-- Secondary Actions Strip (Even 3-part alignment on mobile, zero orphan buttons) -->
+      <div class="d-grid d-sm-flex gap-2 align-items-center" style="grid-template-columns: 1fr 1fr auto;">
+        <button type="button" [llMagnetic]="4" class="btn btn-outline-success btn-sm px-3 bg-white text-nowrap" (click)="openExcelImport()">
+          <i class="bi bi-file-earmark-spreadsheet-fill"></i> <span>Import CSV</span>
+        </button>
+        <a routerLink="/google-maps-leads" class="btn btn-outline-dark btn-sm px-3 bg-white text-nowrap">
+          <i class="bi bi-geo-alt-fill text-danger"></i> <span>Maps Finder</span>
+        </a>
+        <app-origin-menu
+          label="Tools"
+          iconClass="bi bi-sliders"
+          triggerClass="btn btn-outline-secondary btn-sm bg-white px-3"
+          [showCaret]="true"
+          align="right"
+          minWidth="215px"
+          ariaLabel="More lead tools">
+          <button type="button" class="dropdown-item" (click)="exportFilteredCsv()"><i class="bi bi-download text-primary"></i> Export Filtered CSV</button>
+          <button type="button" class="dropdown-item" (click)="downloadExtension()"><i class="bi bi-puzzle-fill text-success"></i> Sync Chrome Extension</button>
+          <button type="button" class="dropdown-item" (click)="openScoringSettings()"><i class="bi bi-speedometer2 text-warning"></i> Lead Scoring Rules</button>
+          <button type="button" class="dropdown-item" (click)="triggerPlanGating('Automated Workflow Rules')"><i class="bi bi-gear-fill text-secondary"></i> Automations (Pro)</button>
+        </app-origin-menu>
+      </div>
     </div>
   </div>
 
@@ -70,59 +76,58 @@
     <button type="button" class="btn-close py-2" (click)="scoringToast = ''"></button>
   </div>
 
-  <!-- Unified Tabs, Source Pills & Filter Bar (Clean & Compact) -->
-  <div class="card border-0 shadow-sm mb-3 card-accent-indigo">
-    <div class="card-body p-2 px-3">
-      <!-- Row 1: Stage Tabs + Source Filter Pills (Scrollable cleanly on 375px mobile with edge fade) -->
-      <div class="d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-2 pb-2 mb-2 border-bottom">
+  <!-- Unified Filter Bar (Segmented Scrollable Rails + Balanced Symmetrical Grid) -->
+  <div class="card mb-3">
+    <div class="card-body p-3">
+      <!-- Row 1: Stage Tabs + Source Filter Pills -->
+      <div class="d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
         <div class="ll-h-scroll-fade">
-          <div class="scroll-actions-bar">
-            <ul class="nav nav-pills gap-1 bg-light p-1 rounded-pill mb-0 flex-nowrap" llTabGlide role="tablist" aria-label="Lead status stage tabs">
-              <li class="nav-item">
-                <button type="button" role="tab" [attr.aria-selected]="activeTab === 'all'" class="nav-link py-1 px-3 rounded-pill fw-semibold text-nowrap" [class.active]="activeTab === 'all'" (click)="setActiveTab('all')">
-                  All ({{ leads.length }})
-                </button>
-              </li>
-              <li class="nav-item">
-                <button type="button" role="tab" [attr.aria-selected]="activeTab === 'pending'" class="nav-link py-1 px-3 rounded-pill fw-semibold text-nowrap" [class.active]="activeTab === 'pending'" (click)="setActiveTab('pending')">
-                  Pending ({{ pendingCount }})
-                </button>
-              </li>
-              <li class="nav-item">
-                <button type="button" role="tab" [attr.aria-selected]="activeTab === 'contacted'" class="nav-link py-1 px-3 rounded-pill fw-semibold text-nowrap" [class.active]="activeTab === 'contacted'" (click)="setActiveTab('contacted')">
-                  Contacted ({{ contactedCount }})
-                </button>
-              </li>
-              <li class="nav-item">
-                <button type="button" role="tab" [attr.aria-selected]="activeTab === 'qualified'" class="nav-link py-1 px-3 rounded-pill fw-semibold text-nowrap" [class.active]="activeTab === 'qualified'" (click)="setActiveTab('qualified')">
-                  Qualified / Won
-                </button>
-              </li>
-            </ul>
-          </div>
+          <ul class="nav nav-pills ll-segmented mb-0" llTabGlide role="tablist" aria-label="Lead status stage tabs">
+            <li class="nav-item">
+              <button type="button" role="tab" [attr.aria-selected]="activeTab === 'all'" class="nav-link" [class.active]="activeTab === 'all'" (click)="setActiveTab('all')">
+                All ({{ leads.length }})
+              </button>
+            </li>
+            <li class="nav-item">
+              <button type="button" role="tab" [attr.aria-selected]="activeTab === 'pending'" class="nav-link" [class.active]="activeTab === 'pending'" (click)="setActiveTab('pending')">
+                Pending ({{ pendingCount }})
+              </button>
+            </li>
+            <li class="nav-item">
+              <button type="button" role="tab" [attr.aria-selected]="activeTab === 'contacted'" class="nav-link" [class.active]="activeTab === 'contacted'" (click)="setActiveTab('contacted')">
+                Contacted ({{ contactedCount }})
+              </button>
+            </li>
+            <li class="nav-item">
+              <button type="button" role="tab" [attr.aria-selected]="activeTab === 'qualified'" class="nav-link" [class.active]="activeTab === 'qualified'" (click)="setActiveTab('qualified')">
+                Qualified / Won
+              </button>
+            </li>
+          </ul>
         </div>
 
         <div class="ll-h-scroll-fade">
-          <div class="scroll-actions-bar">
-            <div class="nav nav-pills gap-1 bg-light p-1 rounded-pill flex-nowrap" llTabGlide role="tablist" aria-label="Filter leads by source">
-              <button type="button" role="tab" [attr.aria-selected]="selectedSource === 'All'" class="nav-link btn-sm rounded-pill px-3 py-1 text-nowrap"
+          <div class="d-flex align-items-center gap-2 flex-nowrap" style="overflow-x: auto; scrollbar-width: none; padding-right: 22px;">
+            <div class="nav nav-pills ll-segmented" llTabGlide role="tablist" aria-label="Filter leads by source">
+              <button type="button" role="tab" [attr.aria-selected]="selectedSource === 'All'" class="nav-link"
                 [class.active]="selectedSource === 'All'"
                 (click)="filterBySourceChip('All')">
                 All Sources
               </button>
-              <button type="button" role="tab" [attr.aria-selected]="selectedSource === 'Google Maps'" class="nav-link btn-sm rounded-pill px-3 py-1 text-nowrap"
+              <button type="button" role="tab" [attr.aria-selected]="selectedSource === 'Google Maps'" class="nav-link"
                 [class.active]="selectedSource === 'Google Maps'"
                 (click)="filterBySourceChip('Google Maps')">
-                <i class="bi bi-geo-alt-fill me-1"></i> Google Maps ({{ googleMapsCount }})
+                <i class="bi bi-geo-alt-fill text-danger me-1"></i> Maps ({{ googleMapsCount }})
               </button>
-              <button type="button" role="tab" [attr.aria-selected]="selectedSource === 'Excel Import'" class="nav-link btn-sm rounded-pill px-3 py-1 text-nowrap"
+              <button type="button" role="tab" [attr.aria-selected]="selectedSource === 'Excel Import'" class="nav-link"
                 [class.active]="selectedSource === 'Excel Import'"
                 (click)="filterBySourceChip('Excel Import')">
-                <i class="bi bi-file-earmark-spreadsheet-fill me-1"></i> Excel / CSV ({{ excelImportCount }})
+                <i class="bi bi-file-earmark-spreadsheet-fill me-1"></i> Excel ({{ excelImportCount }})
               </button>
             </div>
             <button type="button" llToggleSquash
-              class="btn btn-sm rounded-pill px-3 text-nowrap"
+              class="btn btn-sm text-nowrap flex-shrink-0"
+              style="border-radius: 10px;"
               [class.btn-danger]="onlyFavorites"
               [class.btn-outline-danger]="!onlyFavorites"
               (click)="onlyFavorites = !onlyFavorites; applyFilters()">
@@ -133,9 +138,9 @@
         </div>
       </div>
 
-      <!-- Row 2: Search, Dropdown Filters, Sort & Columns -->
+      <!-- Row 2: Search + Clean 3-Col Selectors + Balanced Action Controls -->
       <div class="row g-2 align-items-center">
-        <div class="col-12 col-md-4 col-lg-3">
+        <div class="col-12 col-xl-4">
           <app-search-expand
             [(query)]="searchTerm"
             (queryChange)="applyFilters()"
@@ -174,38 +179,38 @@
           </app-search-expand>
         </div>
 
-        <div class="col-6 col-md-3 col-lg-2">
+        <div class="col-4 col-md-2 col-xl-2">
           <select class="form-select form-select-sm" [(ngModel)]="selectedCity" (change)="applyFilters()" aria-label="Filter by city">
             <option value="All">All Cities</option>
             <option *ngFor="let c of availableCities" [value]="c">{{ c }}</option>
           </select>
         </div>
 
-        <div class="col-6 col-md-2 col-lg-2">
+        <div class="col-4 col-md-2 col-xl-2">
           <select class="form-select form-select-sm" [(ngModel)]="selectedDateRange" (change)="applyFilters()" aria-label="Filter by date">
             <option value="all">All Dates</option>
             <option value="today">Today</option>
-            <option value="7d">Last 7 Days</option>
-            <option value="30d">Last 30 Days</option>
+            <option value="7d">7 Days</option>
+            <option value="30d">30 Days</option>
           </select>
         </div>
 
-        <div class="col-6 col-md-3 col-lg-2">
+        <div class="col-4 col-md-2 col-xl-1">
           <select class="form-select form-select-sm" [(ngModel)]="selectedScore" (change)="applyFilters()" aria-label="Filter by score">
-            <option value="All">All Scores</option>
-            <option value="Hot">🔥 Hot Leads</option>
-            <option value="Warm">☀️ Warm Leads</option>
-            <option value="Cold">❄️ Cold Leads</option>
+            <option value="All">Score</option>
+            <option value="Hot">Hot</option>
+            <option value="Warm">Warm</option>
+            <option value="Cold">Cold</option>
           </select>
         </div>
 
-        <div class="col-6 col-md-12 col-lg-3 d-flex align-items-center justify-content-lg-end gap-2 flex-wrap">
+        <div class="col-12 col-md-6 col-xl-3 d-flex align-items-center justify-content-between justify-content-xl-end gap-2">
           <app-origin-menu
             label="Sort"
             iconClass="bi bi-sort-down"
-            triggerClass="btn btn-outline-secondary btn-sm rounded-pill px-3"
+            triggerClass="btn btn-outline-secondary btn-sm bg-white px-3"
             [showCaret]="true"
-            align="right"
+            align="left"
             ariaLabel="Sort leads">
             <button type="button" class="dropdown-item" (click)="setSortBy('newest')"><i class="bi bi-clock"></i> Newest First <i *ngIf="sortBy === 'newest'" class="bi bi-check ms-auto text-primary"></i></button>
             <button type="button" class="dropdown-item" (click)="setSortBy('score_desc')"><i class="bi bi-fire text-danger"></i> Score: High to Low <i *ngIf="sortBy === 'score_desc'" class="bi bi-check ms-auto text-primary"></i></button>
@@ -217,7 +222,7 @@
             *ngIf="viewMode === 'table'"
             label="Columns"
             iconClass="bi bi-layout-three-columns"
-            triggerClass="btn btn-outline-secondary btn-sm rounded-pill px-3"
+            triggerClass="btn btn-outline-secondary btn-sm bg-white px-3"
             [showCaret]="true"
             [closeOnItemClick]="false"
             align="right"
@@ -235,7 +240,7 @@
             holdLabel="Hold..."
             confirmedLabel="Reset!"
             iconClass="bi bi-arrow-counterclockwise"
-            btnClass="btn btn-outline-secondary btn-sm rounded-pill px-3"
+            btnClass="btn btn-outline-secondary btn-sm bg-white px-3"
             title="Hold to reset all active filters"
             (confirmed)="resetFilters()">
           </app-hold-confirm-button>
@@ -325,79 +330,91 @@
         </div>
       </div>
 
-      <!-- Mobile Lead Cards (Progressive Disclosure & Scannable) -->
-      <div *ngFor="let lead of paginatedLeads" llVelocityTilt class="mobile-lead-card" [class.selected]="selectedLeadIds.has(lead.id)">
-        <!-- Upfront Key Info: Name, Score, Source, Status -->
+      <!-- Mobile Lead Cards (High-Craft Scannable SaaS Cards) -->
+      <div *ngFor="let lead of paginatedLeads" llVelocityTilt class="ll-lead-card" [class.selected]="selectedLeadIds.has(lead.id)">
+        <!-- Top Row: Checkbox + Avatar + Name + Heart + Score -->
         <div class="d-flex align-items-start gap-2 mb-2">
-          <input class="form-check-input mt-1 flex-shrink-0" llToggleSquash type="checkbox" [checked]="selectedLeadIds.has(lead.id)" (change)="toggleLeadSelect(lead.id)" [attr.aria-label]="'Select ' + lead.name">
+          <input class="form-check-input mt-2 flex-shrink-0" llToggleSquash type="checkbox" [checked]="selectedLeadIds.has(lead.id)" (change)="toggleLeadSelect(lead.id)" [attr.aria-label]="'Select ' + lead.name">
+          <div class="ll-avatar-badge mt-1">
+            {{ (lead.name || 'LL').trim().slice(0, 2).toUpperCase() }}
+          </div>
           <div style="min-width: 0; flex: 1;">
             <div class="d-flex align-items-start justify-content-between gap-2">
-              <h6 class="fw-bold text-dark mb-0 ll-line-clamp-2" [title]="lead.name" style="font-size: 0.94rem; line-height: 1.3;">{{ lead.name }}</h6>
+              <h6 class="fw-bold text-dark mb-0 ll-line-clamp-2" [title]="lead.name" style="font-size: 0.94rem; line-height: 1.28;">{{ lead.name }}</h6>
               <div class="d-flex align-items-center gap-1 flex-shrink-0">
                 <app-liquid-heart [active]="isLeadFavorite(lead.id)" ariaLabel="Bookmark priority lead" (toggled)="toggleLeadFavorite(lead)"></app-liquid-heart>
-                <button type="button" class="btn btn-sm p-0 border-0" style="min-height: 28px !important;" (click)="openScoreBreakdown(lead)" aria-label="View score breakdown">
-                  <span class="badge badge-tag rounded-pill"
-                        [class.bg-danger]="lead.score === 'Hot'" 
-                        [class.bg-warning]="lead.score === 'Warm'" 
-                        [class.text-dark]="lead.score === 'Warm'" 
-                        [class.bg-secondary]="lead.score === 'Cold'">
+                <button type="button" class="btn btn-sm p-0 border-0 bg-transparent" style="min-height: 28px !important;" (click)="openScoreBreakdown(lead)" aria-label="View score breakdown">
+                  <span class="badge badge-tag"
+                        style="border-radius: 7px;"
+                        [class.bg-danger-subtle]="lead.score === 'Hot'"
+                        [class.text-danger]="lead.score === 'Hot'"
+                        [class.bg-warning-subtle]="lead.score === 'Warm'"
+                        [class.text-dark]="lead.score === 'Warm'"
+                        [class.bg-light]="lead.score === 'Cold'"
+                        [class.text-secondary]="lead.score === 'Cold'">
                     {{ lead.score }} &bull; {{ lead.score_value !== undefined ? lead.score_value : 50 }}
                   </span>
                 </button>
               </div>
             </div>
+
+            <!-- Metadata Row: Source + Stage + Phone -->
             <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
-              <span *ngIf="isExcelSource(lead.source)" class="badge bg-success-subtle text-success border border-success-subtle badge-tag">
+              <span *ngIf="isExcelSource(lead.source)" class="badge bg-success-subtle text-success badge-tag" style="border-radius: 6px;">
                 <i class="bi bi-file-earmark-spreadsheet-fill me-1"></i>Excel / CSV
               </span>
-              <span *ngIf="isGoogleMapsSource(lead.source)" class="badge bg-primary-subtle text-primary border border-primary-subtle badge-tag">
+              <span *ngIf="isGoogleMapsSource(lead.source)" class="badge bg-primary-subtle text-primary badge-tag" style="border-radius: 6px;">
                 <i class="bi bi-geo-alt-fill text-danger me-1"></i>Google Maps
               </span>
-              <span *ngIf="!isExcelSource(lead.source) && !isGoogleMapsSource(lead.source)" class="badge bg-light text-dark border badge-tag">
+              <span *ngIf="!isExcelSource(lead.source) && !isGoogleMapsSource(lead.source)" class="badge bg-light text-secondary border badge-tag" style="border-radius: 6px;">
                 {{ getSourceDisplayLabel(lead.source) }}
               </span>
               <span class="badge badge-tag"
+                    style="border-radius: 6px;"
                     [class.bg-primary-subtle]="lead.status === 'New'"
                     [class.text-primary]="lead.status === 'New'"
                     [class.bg-info-subtle]="lead.status === 'Contacted'"
                     [class.text-info]="lead.status === 'Contacted'"
                     [class.bg-success-subtle]="lead.status === 'Won'"
                     [class.text-success]="lead.status === 'Won'">
-                Stage: {{ lead.status === 'New' ? 'Pending' : lead.status }}
+                {{ lead.status === 'New' ? 'Pending' : lead.status }}
               </span>
-              <span *ngIf="lead.is_dnd" class="badge bg-danger text-white badge-tag">DND</span>
+              <span *ngIf="lead.is_dnd" class="badge bg-danger text-white badge-tag" style="border-radius: 6px;">DND</span>
             </div>
           </div>
         </div>
 
-        <!-- Primary Contact Summary -->
-        <div class="bg-light px-3 py-2 rounded-3 mb-2 d-flex align-items-center justify-content-between gap-2">
-          <div class="d-flex align-items-center gap-2 text-truncate">
+        <!-- Inline Phone & Value Row -->
+        <div class="d-flex align-items-center justify-content-between gap-2 py-2 my-1 border-top border-bottom border-light">
+          <a *ngIf="lead.phone" [href]="'tel:' + lead.phone" class="ll-phone-chip font-monospace">
             <i class="bi bi-telephone-fill text-primary"></i>
-            <span class="fw-bold font-monospace text-dark">{{ lead.phone || 'No Phone' }}</span>
-          </div>
-          <span *ngIf="lead.budget_value" class="fw-bold text-dark flex-shrink-0">₹{{ lead.budget_value | number }}</span>
+            <span>{{ lead.phone }}</span>
+          </a>
+          <span *ngIf="!lead.phone" class="text-muted small">No Phone</span>
+          <span *ngIf="lead.budget_value" class="fw-bold text-dark font-monospace" style="font-size: 0.82rem;">₹{{ lead.budget_value | number }}</span>
+          <span *ngIf="!lead.budget_value && lead.city" class="text-muted small text-truncate">{{ lead.city }}</span>
         </div>
 
-        <!-- Primary Thumb Actions + Progressive Details Toggle -->
-        <div class="d-flex align-items-center gap-2">
-          <a *ngIf="lead.phone" [href]="'tel:' + lead.phone" class="btn btn-outline-primary btn-sm rounded-pill px-3" aria-label="Call lead">
-            <i class="bi bi-telephone-fill me-1"></i> Call
+        <!-- Crisp Action Bar -->
+        <div class="d-flex align-items-center gap-2 pt-1">
+          <a *ngIf="lead.phone" [href]="'tel:' + lead.phone" class="btn btn-outline-primary btn-sm px-3 bg-white" aria-label="Call lead">
+            <i class="bi bi-telephone-fill"></i> <span>Call</span>
           </a>
           <ng-container *ngIf="!lead.is_dnd; else dndWaMob">
-            <button type="button" (click)="launchWhatsappChatbotSingle(lead)" class="btn btn-whatsapp-color btn-sm flex-grow-1 rounded-pill fw-semibold">
-              <i class="bi bi-whatsapp me-1"></i> WhatsApp
+            <button type="button" (click)="launchWhatsappChatbotSingle(lead)" class="btn btn-whatsapp-color btn-sm flex-grow-1 fw-semibold">
+              <i class="bi bi-whatsapp"></i> <span>WhatsApp</span>
             </button>
           </ng-container>
           <ng-template #dndWaMob>
-            <button class="btn btn-outline-secondary btn-sm flex-grow-1 rounded-pill opacity-50" (click)="alertDnd(lead)">
-              <i class="bi bi-slash-circle text-danger me-1"></i> Blocked (DND)
+            <button class="btn btn-outline-secondary btn-sm flex-grow-1 opacity-50" (click)="alertDnd(lead)">
+              <i class="bi bi-slash-circle text-danger"></i> <span>Blocked (DND)</span>
             </button>
           </ng-template>
           <button
             type="button"
-            class="btn btn-outline-secondary btn-sm rounded-pill px-3"
+            class="btn btn-outline-secondary btn-sm bg-white px-3"
             [attr.aria-expanded]="isLeadExpanded(lead.id)"
+            aria-label="Toggle lead details"
             (click)="toggleLeadDetails(lead.id)">
             <i class="bi" [class.bi-chevron-up]="isLeadExpanded(lead.id)" [class.bi-chevron-down]="!isLeadExpanded(lead.id)"></i>
           </button>
@@ -413,10 +430,10 @@
             <div *ngIf="lead.notes" class="mt-1 p-2 bg-light rounded-2 text-dark"><i class="bi bi-journal-text me-1"></i> {{ lead.notes }}</div>
           </div>
           <div class="d-flex flex-wrap gap-2">
-            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill flex-grow-1" (click)="openNotesModal(lead)">
+            <button type="button" class="btn btn-outline-secondary btn-sm flex-grow-1" (click)="openNotesModal(lead)">
               <i class="bi bi-journal-text me-1"></i> Notes
             </button>
-            <button *ngIf="lead.status !== 'Contacted'" type="button" class="btn btn-outline-info btn-sm rounded-pill flex-grow-1" (click)="markAsContacted(lead)">
+            <button *ngIf="lead.status !== 'Contacted'" type="button" class="btn btn-outline-info btn-sm flex-grow-1" (click)="markAsContacted(lead)">
               <i class="bi bi-check2-circle me-1"></i> Mark Contacted
             </button>
             <app-hold-confirm-button
@@ -424,7 +441,7 @@
               holdLabel="Deleting..."
               confirmedLabel="Deleted!"
               iconClass="bi bi-trash"
-              btnClass="btn btn-outline-danger btn-sm rounded-pill px-3"
+              btnClass="btn btn-outline-danger btn-sm px-3"
               (confirmed)="deleteLead(lead.id)">
             </app-hold-confirm-button>
           </div>

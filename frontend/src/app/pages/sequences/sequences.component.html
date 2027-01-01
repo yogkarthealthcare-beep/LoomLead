@@ -1,35 +1,40 @@
 <div class="container-fluid py-3 px-3">
   <!-- Top Header -->
-  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <div>
-      <div class="d-flex align-items-center gap-2">
-        <h5 class="fw-bold mb-0" style="font-size: 1.15rem;">Automated Sequences & Drip Outreach</h5>
-        <span class="badge bg-primary text-white rounded-pill px-2 py-1" style="font-size: 0.68rem;">Multi-Channel Engine</span>
+  <div class="ll-page-header d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3">
+    <div class="d-flex align-items-start align-items-sm-center gap-3">
+      <div class="ll-page-icon bg-gradient-primary text-white">
+        <i class="bi bi-diagram-3-fill"></i>
       </div>
-      <span class="text-muted" style="font-size: 0.72rem;">
-        Orchestrate multi-step personalized email & WhatsApp drip campaigns with smart reply detection, sender rotation, and suppression compliance.
-      </span>
+      <div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <h5 class="ll-page-title mb-0">Automated Sequences</h5>
+          <span class="badge bg-primary-subtle text-primary" style="font-size: 0.68rem; border-radius: 7px;">Multi-Channel Drip</span>
+        </div>
+        <div class="ll-page-subtitle mt-1">
+          Build personalized email &amp; WhatsApp follow-up cadences with automatic reply detection.
+        </div>
+      </div>
     </div>
-    <div class="d-flex align-items-center gap-2 flex-wrap">
-      <!-- Trigger Worker Button-to-Progress -->
-      <app-progress-button
-        [state]="workerBtnState"
-        idleLabel="Run Worker"
-        loadingLabel="Running..."
-        successLabel="Processed!"
-        errorLabel="Failed"
-        idleIcon="bi bi-play-circle-fill"
-        btnClass="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm"
-        [disabled]="isLoading"
-        (action)="triggerWorkerNow()">
-      </app-progress-button>
-      <!-- Sender Accounts -->
-      <button class="btn btn-outline-secondary btn-sm rounded-pill px-3 shadow-sm" (click)="showSendersModal = true">
-        <i class="bi bi-envelope-at-fill me-1"></i> Senders ({{ senders.length }})
-      </button>
-      <!-- New Sequence -->
-      <button [llMagnetic]="5" class="btn btn-gradient-primary btn-sm rounded-pill px-3 shadow-sm" (click)="openCreateSequenceModal()">
-        <i class="bi bi-plus-circle-fill me-1"></i> + New Sequence
+
+    <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2 flex-shrink-0">
+      <div class="d-grid d-sm-flex gap-2" style="grid-template-columns: 1fr 1fr;">
+        <app-progress-button
+          [state]="workerBtnState"
+          idleLabel="Run Worker"
+          loadingLabel="Running..."
+          successLabel="Processed!"
+          errorLabel="Failed"
+          idleIcon="bi bi-play-circle-fill"
+          btnClass="btn btn-outline-primary btn-sm bg-white px-3 w-100"
+          [disabled]="isLoading"
+          (action)="triggerWorkerNow()">
+        </app-progress-button>
+        <button class="btn btn-outline-secondary btn-sm bg-white px-3" (click)="showSendersModal = true">
+          <i class="bi bi-envelope-at-fill"></i> <span>Senders ({{ senders.length }})</span>
+        </button>
+      </div>
+      <button [llMagnetic]="4" class="btn btn-gradient-primary btn-sm px-3 shadow-xs" (click)="openCreateSequenceModal()">
+        <i class="bi bi-plus-lg"></i> <span>New Sequence</span>
       </button>
     </div>
   </div>
@@ -83,6 +88,48 @@
               <span><i class="bi bi-chat-dots me-1"></i>{{ seq.replied_count || 0 }} replies</span>
             </div>
           </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty Sequence Studio Guide (when no sequence selected / created yet) -->
+    <div class="col-lg-9 col-md-8" *ngIf="!selectedSequence && !isLoading">
+      <div class="card p-4">
+        <div class="ll-empty-studio mb-4">
+          <div class="ll-page-icon bg-gradient-primary text-white mx-auto mb-3">
+            <i class="bi bi-diagram-3-fill"></i>
+          </div>
+          <h6 class="fw-bold text-dark mb-1" style="font-size: 1.05rem;">Automate Your Follow-Ups on Autopilot</h6>
+          <p class="text-muted small mx-auto mb-3" style="max-width: 460px;">
+            Stop losing warm prospects after the first message. Create multi-day WhatsApp &amp; Email sequences that pause automatically as soon as a client replies.
+          </p>
+          <button type="button" class="btn btn-gradient-primary btn-sm px-4 shadow-xs" (click)="openCreateSequenceModal()">
+            <i class="bi bi-plus-lg me-1"></i> Create Your First Sequence
+          </button>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="p-3 rounded-3 border bg-light bg-opacity-50 h-100">
+              <span class="badge bg-primary-subtle text-primary mb-2" style="font-size: 0.68rem;">Step 1 &bull; Day 1</span>
+              <div class="fw-bold text-dark mb-1" style="font-size: 0.85rem;">Instant Intro Pitch</div>
+              <div class="text-muted" style="font-size: 0.74rem;">Greet new Google Maps or CSV leads with a tailored business offer.</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-3 rounded-3 border bg-light bg-opacity-50 h-100">
+              <span class="badge bg-success-subtle text-success mb-2" style="font-size: 0.68rem;">Step 2 &bull; Day 3</span>
+              <div class="fw-bold text-dark mb-1" style="font-size: 0.85rem;">Value Nudge</div>
+              <div class="text-muted" style="font-size: 0.74rem;">Follow up with portfolio proof &amp; pricing if no reply was received.</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-3 rounded-3 border bg-light bg-opacity-50 h-100">
+              <span class="badge bg-warning-subtle text-dark mb-2" style="font-size: 0.68rem;">Auto-Guard</span>
+              <div class="fw-bold text-dark mb-1" style="font-size: 0.85rem;">Smart Reply &amp; DND Stop</div>
+              <div class="text-muted" style="font-size: 0.74rem;">Replies or opt-outs immediately halt remaining scheduled steps.</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -165,24 +212,26 @@
         </div>
       </div>
 
-      <!-- Navigation Tabs with Tab Pill Glide: Builder / Enrollments / Message Logs -->
-      <ul class="nav nav-pills mb-3 gap-1 bg-white p-1 rounded-pill border d-inline-flex shadow-xs" llTabGlide role="tablist">
-        <li class="nav-item">
-          <button type="button" role="tab" [attr.aria-selected]="activeTab === 'builder'" class="nav-link py-1 px-3 rounded-pill" [class.active]="activeTab === 'builder'" (click)="setTab('builder')">
-            <i class="bi bi-diagram-3 me-1"></i> Sequence Builder & Steps ({{ selectedSequence.steps?.length || 0 }})
-          </button>
-        </li>
-        <li class="nav-item">
-          <button type="button" role="tab" [attr.aria-selected]="activeTab === 'enrollments'" class="nav-link py-1 px-3 rounded-pill" [class.active]="activeTab === 'enrollments'" (click)="setTab('enrollments')">
-            <i class="bi bi-people me-1"></i> Active Enrollments ({{ enrollments.length }})
-          </button>
-        </li>
-        <li class="nav-item">
-          <button type="button" role="tab" [attr.aria-selected]="activeTab === 'logs'" class="nav-link py-1 px-3 rounded-pill" [class.active]="activeTab === 'logs'" (click)="setTab('logs')">
-            <i class="bi bi-journal-text me-1"></i> Message Audit Logs
-          </button>
-        </li>
-      </ul>
+      <!-- Segmented Tabs: Builder / Enrollments / Message Logs -->
+      <div class="ll-h-scroll-fade mb-3">
+        <ul class="nav nav-pills ll-segmented" llTabGlide role="tablist">
+          <li class="nav-item">
+            <button type="button" role="tab" [attr.aria-selected]="activeTab === 'builder'" class="nav-link" [class.active]="activeTab === 'builder'" (click)="setTab('builder')">
+              <i class="bi bi-diagram-3 me-1"></i> Steps ({{ selectedSequence.steps?.length || 0 }})
+            </button>
+          </li>
+          <li class="nav-item">
+            <button type="button" role="tab" [attr.aria-selected]="activeTab === 'enrollments'" class="nav-link" [class.active]="activeTab === 'enrollments'" (click)="setTab('enrollments')">
+              <i class="bi bi-people me-1"></i> Enrollments ({{ enrollments.length }})
+            </button>
+          </li>
+          <li class="nav-item">
+            <button type="button" role="tab" [attr.aria-selected]="activeTab === 'logs'" class="nav-link" [class.active]="activeTab === 'logs'" (click)="setTab('logs')">
+              <i class="bi bi-journal-text me-1"></i> Audit Logs
+            </button>
+          </li>
+        </ul>
+      </div>
 
       <!-- TAB 1: SEQUENCE BUILDER TIMELINE -->
       <div *ngIf="activeTab === 'builder'">

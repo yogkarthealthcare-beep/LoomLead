@@ -226,9 +226,10 @@
             </button>
 
             <!-- Quick AI Assistant Button in Navbar -->
-            <button type="button" [llMagnetic]="4" class="btn btn-gradient-primary btn-sm rounded-pill shadow-sm d-inline-flex align-items-center gap-1 flex-shrink-0"
+            <button type="button" [llMagnetic]="4" class="btn btn-gradient-primary btn-sm rounded-pill shadow-sm d-inline-flex align-items-center gap-1 flex-shrink-0 px-2 px-sm-3"
               (click)="toggleAiChat()" title="AI Copilot Assistant" aria-label="Toggle AI Copilot Assistant">
-              <img src="assets/logo-icon.png" alt="AI" style="width: 14px; height: 14px; object-fit: contain; background: white; border-radius: 3px; padding: 1px;">
+              <i class="bi bi-stars" style="font-size: 0.78rem;"></i>
+              <span class="d-inline d-sm-none">AI</span>
               <span class="d-none d-sm-inline">AI Copilot</span>
             </button>
 

@@ -1,23 +1,26 @@
 <div class="container-fluid py-3 px-3">
   <!-- Header -->
-  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <div>
-      <h5 class="fw-bold mb-0" style="font-size: 1.15rem;">
-        <i class="bi bi-puzzle-fill text-warning me-1"></i> Integrations, Public API & Outgoing Webhooks
-      </h5>
-      <span class="text-muted" style="font-size: 0.72rem;">
-        Connect LoomLead CRM to Zapier, Make.com, Pabbly, custom servers, and the Manifest V3 Chrome Extension.
-      </span>
+  <div class="ll-page-header d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3">
+    <div class="d-flex align-items-start align-items-sm-center gap-3">
+      <div class="ll-page-icon text-white" style="background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); box-shadow: 0 6px 14px -6px rgba(245, 158, 11, 0.45);">
+        <i class="bi bi-puzzle-fill"></i>
+      </div>
+      <div>
+        <h5 class="ll-page-title mb-0">Integrations, API &amp; Webhooks</h5>
+        <div class="ll-page-subtitle mt-1">
+          Connect LoomLead CRM to Zapier, Make.com, Pabbly, custom apps, and Chrome Extension.
+        </div>
+      </div>
     </div>
-    <div class="d-flex align-items-center gap-2">
-      <button class="btn btn-outline-primary btn-sm shadow-sm" (click)="triggerTestWebhook()" style="font-size: 0.75rem;">
-        <i class="bi bi-broadcast me-1"></i> Send Test Webhook
+    <div class="d-grid d-sm-flex gap-2 align-items-center flex-shrink-0" style="grid-template-columns: 1fr 1fr;">
+      <button class="btn btn-outline-primary btn-sm bg-white px-3" (click)="triggerTestWebhook()">
+        <i class="bi bi-broadcast"></i> <span>Test Webhook</span>
       </button>
-      <button [llMagnetic]="4" class="btn btn-gradient-primary btn-sm rounded-pill px-3 shadow-sm" *ngIf="activeTab === 'api_keys'" (click)="openCreateKeyModal()">
-        <i class="bi bi-key-fill me-1"></i> Generate API Key
+      <button [llMagnetic]="4" class="btn btn-gradient-primary btn-sm px-3 shadow-xs" *ngIf="activeTab === 'api_keys'" (click)="openCreateKeyModal()">
+        <i class="bi bi-key-fill"></i> <span>New API Key</span>
       </button>
-      <button [llMagnetic]="4" class="btn btn-gradient-emerald btn-sm rounded-pill px-3 shadow-sm" *ngIf="activeTab === 'webhooks'" (click)="openAddWebhookModal()">
-        <i class="bi bi-plus-lg me-1"></i> Add Webhook Endpoint
+      <button [llMagnetic]="4" class="btn btn-gradient-emerald btn-sm px-3 shadow-xs" *ngIf="activeTab === 'webhooks'" (click)="openAddWebhookModal()">
+        <i class="bi bi-plus-lg"></i> <span>Add Webhook</span>
       </button>
     </div>
   </div>
@@ -29,29 +32,31 @@
     <button type="button" class="btn-close py-2" (click)="toastMessage = ''"></button>
   </div>
 
-  <!-- Tab Navigation with Tab Pill Glide -->
-  <ul class="nav nav-pills mb-3 gap-1 bg-white p-1 rounded-pill border d-inline-flex shadow-xs flex-wrap" llTabGlide role="tablist">
-    <li class="nav-item">
-      <button type="button" role="tab" [attr.aria-selected]="activeTab === 'api_keys'" class="nav-link py-1 px-3 rounded-pill fw-semibold" [class.active]="activeTab === 'api_keys'" (click)="activeTab = 'api_keys'">
-        <i class="bi bi-key me-1"></i> 1. Public API Keys ({{ apiKeys.length }})
-      </button>
-    </li>
-    <li class="nav-item">
-      <button type="button" role="tab" [attr.aria-selected]="activeTab === 'webhooks'" class="nav-link py-1 px-3 rounded-pill fw-semibold" [class.active]="activeTab === 'webhooks'" (click)="activeTab = 'webhooks'">
-        <i class="bi bi-lightning-charge me-1"></i> 2. Outgoing Webhooks ({{ subscriptions.length }})
-      </button>
-    </li>
-    <li class="nav-item">
-      <button type="button" role="tab" [attr.aria-selected]="activeTab === 'deliveries'" class="nav-link py-1 px-3 rounded-pill fw-semibold" [class.active]="activeTab === 'deliveries'" (click)="activeTab = 'deliveries'; loadDeliveries()">
-        <i class="bi bi-clock-history me-1"></i> 3. Delivery Logs & Retries
-      </button>
-    </li>
-    <li class="nav-item">
-      <button type="button" role="tab" [attr.aria-selected]="activeTab === 'extension'" class="nav-link py-1 px-3 rounded-pill fw-semibold" [class.active]="activeTab === 'extension'" (click)="activeTab = 'extension'">
-        <i class="bi bi-browser-chrome me-1"></i> 4. Chrome Extension (Manifest V3)
-      </button>
-    </li>
-  </ul>
+  <!-- Segmented Tab Navigation -->
+  <div class="ll-h-scroll-fade mb-3">
+    <ul class="nav nav-pills ll-segmented" llTabGlide role="tablist">
+      <li class="nav-item">
+        <button type="button" role="tab" [attr.aria-selected]="activeTab === 'api_keys'" class="nav-link" [class.active]="activeTab === 'api_keys'" (click)="activeTab = 'api_keys'">
+          <i class="bi bi-key me-1"></i> API Keys ({{ apiKeys.length }})
+        </button>
+      </li>
+      <li class="nav-item">
+        <button type="button" role="tab" [attr.aria-selected]="activeTab === 'webhooks'" class="nav-link" [class.active]="activeTab === 'webhooks'" (click)="activeTab = 'webhooks'">
+          <i class="bi bi-lightning-charge me-1"></i> Webhooks ({{ subscriptions.length }})
+        </button>
+      </li>
+      <li class="nav-item">
+        <button type="button" role="tab" [attr.aria-selected]="activeTab === 'deliveries'" class="nav-link" [class.active]="activeTab === 'deliveries'" (click)="activeTab = 'deliveries'; loadDeliveries()">
+          <i class="bi bi-clock-history me-1"></i> Delivery Logs
+        </button>
+      </li>
+      <li class="nav-item">
+        <button type="button" role="tab" [attr.aria-selected]="activeTab === 'extension'" class="nav-link" [class.active]="activeTab === 'extension'" (click)="activeTab = 'extension'">
+          <i class="bi bi-browser-chrome me-1"></i> Chrome Extension
+        </button>
+      </li>
+    </ul>
+  </div>
 
   <!-- ========================================================================= -->
   <!-- TAB 1: API KEYS                                                           -->

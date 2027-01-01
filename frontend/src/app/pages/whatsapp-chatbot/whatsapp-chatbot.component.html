@@ -1,26 +1,27 @@
 <div class="container-fluid py-3 px-3">
   <!-- Header -->
-  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <div class="d-flex align-items-center gap-2">
-      <div class="rounded-3 bg-success text-white p-2 d-flex align-items-center justify-content-center shadow-sm" style="width: 38px; height: 38px;">
-        <i class="bi bi-whatsapp fs-5"></i>
+  <div class="ll-page-header d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3">
+    <div class="d-flex align-items-start align-items-sm-center gap-3">
+      <div class="ll-page-icon bg-gradient-emerald text-white">
+        <i class="bi bi-whatsapp"></i>
       </div>
       <div>
-        <h5 class="fw-bold mb-0 text-dark" style="font-size: 1.15rem;">
-          WhatsApp Chatbot, Communities & Website Architect
-        </h5>
-        <div class="text-muted" style="font-size: 0.72rem;">
-          100% Zero-API Automation • Search leads from Google Maps, group into Communities (e.g. Pharma, Medical), and send custom Website Flow pitches via WhatsApp Web.
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <h5 class="ll-page-title mb-0">WhatsApp Chatbot &amp; Communities</h5>
+          <span class="badge bg-success-subtle text-success" style="font-size: 0.68rem; border-radius: 7px;">Zero-API Engine</span>
+        </div>
+        <div class="ll-page-subtitle mt-1">
+          Group leads into niche Communities and send tailored Website &amp; AMC pitches directly via WhatsApp Web.
         </div>
       </div>
     </div>
 
-    <div class="d-flex align-items-center gap-2 flex-wrap">
-      <a routerLink="/google-maps-leads" [llMagnetic]="5" class="btn btn-gradient-primary btn-sm rounded-pill px-3 shadow-sm">
-        <i class="bi bi-geo-alt-fill me-1"></i> Pick Numbers from Google Maps
+    <div class="d-grid d-sm-flex gap-2 align-items-center flex-shrink-0" style="grid-template-columns: 1fr 1fr;">
+      <a routerLink="/google-maps-leads" [llMagnetic]="4" class="btn btn-gradient-primary btn-sm px-3 shadow-xs text-nowrap">
+        <i class="bi bi-geo-alt-fill"></i> <span>Maps Finder</span>
       </a>
-      <a routerLink="/leads" class="btn btn-outline-primary btn-sm rounded-pill px-3">
-        <i class="bi bi-people-fill me-1"></i> Pick from CRM Leads
+      <a routerLink="/leads" class="btn btn-outline-dark btn-sm bg-white px-3 text-nowrap">
+        <i class="bi bi-people-fill text-primary"></i> <span>CRM Leads</span>
       </a>
     </div>
   </div>
@@ -31,24 +32,26 @@
     <button type="button" class="btn-close py-2" (click)="toastMessage = ''"></button>
   </div>
 
-  <!-- Navigation Tabs with Tab Pill Glide -->
-  <ul class="nav nav-pills mb-3 gap-1 bg-white p-1 rounded-pill border d-inline-flex shadow-xs" llTabGlide role="tablist">
-    <li class="nav-item">
-      <button type="button" role="tab" [attr.aria-selected]="activeTab === 'communities'" class="nav-link py-1 px-3 rounded-pill fw-semibold" [class.active]="activeTab === 'communities'" (click)="activeTab = 'communities'">
-        <i class="bi bi-collection-fill me-1"></i> WhatsApp Communities ({{ communities.length }})
-      </button>
-    </li>
-    <li class="nav-item">
-      <button type="button" role="tab" [attr.aria-selected]="activeTab === 'builder'" class="nav-link py-1 px-3 rounded-pill fw-semibold" [class.active]="activeTab === 'builder'" (click)="activeTab = 'builder'">
-        <i class="bi bi-robot me-1"></i> Chatbot & Website Flow Designer ({{ templates.length }})
-      </button>
-    </li>
-    <li class="nav-item">
-      <button type="button" role="tab" [attr.aria-selected]="activeTab === 'logs'" class="nav-link py-1 px-3 rounded-pill fw-semibold" [class.active]="activeTab === 'logs'" (click)="activeTab = 'logs'; loadAll()">
-        <i class="bi bi-clock-history me-1"></i> Outreach Logs ({{ logs.length }})
-      </button>
-    </li>
-  </ul>
+  <!-- Segmented Navigation Tabs (Scrollable Rail - Never balloons on mobile) -->
+  <div class="ll-h-scroll-fade mb-3">
+    <ul class="nav nav-pills ll-segmented" llTabGlide role="tablist" aria-label="WhatsApp studio views">
+      <li class="nav-item">
+        <button type="button" role="tab" [attr.aria-selected]="activeTab === 'communities'" class="nav-link" [class.active]="activeTab === 'communities'" (click)="activeTab = 'communities'">
+          <i class="bi bi-collection-fill me-1"></i> Communities ({{ communities.length }})
+        </button>
+      </li>
+      <li class="nav-item">
+        <button type="button" role="tab" [attr.aria-selected]="activeTab === 'builder'" class="nav-link" [class.active]="activeTab === 'builder'" (click)="activeTab = 'builder'">
+          <i class="bi bi-robot me-1"></i> Flow Designer ({{ templates.length }})
+        </button>
+      </li>
+      <li class="nav-item">
+        <button type="button" role="tab" [attr.aria-selected]="activeTab === 'logs'" class="nav-link" [class.active]="activeTab === 'logs'" (click)="activeTab = 'logs'; loadAll()">
+          <i class="bi bi-clock-history me-1"></i> Outreach Logs ({{ logs.length }})
+        </button>
+      </li>
+    </ul>
+  </div>
 
   <!-- ================================================================== -->
   <!-- TAB 1: WHATSAPP COMMUNITIES (Pharma, Medical, Coaching, Custom)    -->
@@ -158,36 +161,68 @@
             </a>
           </div>
 
-          <div *ngIf="!isLoadingMembers && communityMembers.length > 0" class="table-responsive">
-            <table class="table table-hover align-middle mb-0 table-sm">
-              <thead class="table-light">
-                <tr>
-                  <th>BUSINESS NAME</th>
-                  <th>PHONE NUMBER</th>
-                  <th>CATEGORY</th>
-                  <th>CITY</th>
-                  <th>WEBSITE</th>
-                  <th class="text-end">REMOVE</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let m of communityMembers | paginate:membersPage:10">
-                  <td class="fw-semibold text-dark">{{ m.business_name }}</td>
-                  <td class="font-monospace text-primary fw-semibold">{{ m.phone }}</td>
-                  <td><span class="badge bg-primary-subtle text-primary">{{ m.category }}</span></td>
-                  <td class="text-muted">{{ m.city || '-' }}</td>
-                  <td>
-                    <a *ngIf="m.website" [href]="m.website" target="_blank" class="text-primary text-truncate d-inline-block" style="max-width: 140px;">{{ m.website }}</a>
-                    <span *ngIf="!m.website" class="badge bg-danger-subtle text-danger">No Website</span>
-                  </td>
-                  <td class="text-end">
-                    <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" (click)="removeMember(m.id)">
-                      <i class="bi bi-x-lg"></i>
-                    </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+          <div *ngIf="!isLoadingMembers && communityMembers.length > 0">
+            <!-- Mobile Community Member Cards (Zero horizontal table clipping) -->
+            <div class="d-block d-md-none p-3">
+              <div *ngFor="let m of communityMembers | paginate:membersPage:10" class="ll-lead-card">
+                <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                  <div class="d-flex align-items-center gap-2 min-w-0">
+                    <div class="ll-avatar-badge">{{ (m.business_name || 'BM').trim().slice(0, 2).toUpperCase() }}</div>
+                    <div class="min-w-0">
+                      <div class="fw-bold text-dark ll-line-clamp-2" style="font-size: 0.9rem; line-height: 1.25;">{{ m.business_name }}</div>
+                      <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                        <span class="badge bg-primary-subtle text-primary badge-tag" style="border-radius: 6px;">{{ m.category || 'Business' }}</span>
+                        <span *ngIf="m.city" class="text-muted small">{{ m.city }}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-outline-danger btn-action-icon flex-shrink-0" (click)="removeMember(m.id)" aria-label="Remove member">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </div>
+                <div class="d-flex align-items-center justify-content-between gap-2 pt-2 border-top border-light">
+                  <a [href]="'tel:' + m.phone" class="ll-phone-chip font-monospace">
+                    <i class="bi bi-telephone-fill text-primary"></i>
+                    <span>{{ m.phone }}</span>
+                  </a>
+                  <a *ngIf="m.website" [href]="m.website" target="_blank" class="badge bg-info-subtle text-primary text-decoration-none badge-tag">Has Website</a>
+                  <span *ngIf="!m.website" class="badge bg-danger-subtle text-danger badge-tag">No Website</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Desktop Table View -->
+            <div class="table-responsive d-none d-md-block">
+              <table class="table table-hover align-middle mb-0 table-sm">
+                <thead class="table-light">
+                  <tr>
+                    <th>BUSINESS NAME</th>
+                    <th>PHONE NUMBER</th>
+                    <th>CATEGORY</th>
+                    <th>CITY</th>
+                    <th>WEBSITE</th>
+                    <th class="text-end">REMOVE</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let m of communityMembers | paginate:membersPage:10">
+                    <td class="fw-semibold text-dark">{{ m.business_name }}</td>
+                    <td class="font-monospace text-primary fw-semibold">{{ m.phone }}</td>
+                    <td><span class="badge bg-primary-subtle text-primary">{{ m.category }}</span></td>
+                    <td class="text-muted">{{ m.city || '-' }}</td>
+                    <td>
+                      <a *ngIf="m.website" [href]="m.website" target="_blank" class="text-primary text-truncate d-inline-block" style="max-width: 140px;">{{ m.website }}</a>
+                      <span *ngIf="!m.website" class="badge bg-danger-subtle text-danger">No Website</span>
+                    </td>
+                    <td class="text-end">
+                      <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" (click)="removeMember(m.id)">
+                        <i class="bi bi-x-lg"></i>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
             <app-table-pagination [totalItems]="communityMembers.length" [(page)]="membersPage" [pageSize]="10"></app-table-pagination>
           </div>
         </div>
@@ -380,49 +415,82 @@
   <!-- ================================================================== -->
   <!-- TAB 3: OUTREACH LOGS                                               -->
   <!-- ================================================================== -->
-  <div *ngIf="activeTab === 'logs'" class="card border-0 shadow-sm">
-    <div class="card-header bg-white fw-bold py-2 px-3" style="font-size: 0.84rem;">
+  <div *ngIf="activeTab === 'logs'" class="card">
+    <div class="card-header bg-transparent fw-bold py-3 px-3" style="font-size: 0.88rem;">
       <i class="bi bi-clock-history text-primary me-1"></i> Zero-API WhatsApp Outreach History
     </div>
-    <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0 table-sm">
-        <thead class="table-light">
-          <tr>
-            <th>BUSINESS NAME</th>
-            <th>PHONE</th>
-            <th>CATEGORY</th>
-            <th>COMMUNITY</th>
-            <th>STATUS / PROJECT</th>
-            <th>MESSAGE PREVIEW</th>
-            <th>TIME</th>
-            <th class="text-end">ACTION</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngIf="logs.length === 0">
-            <td colspan="8" class="text-center py-4 text-muted">No WhatsApp messages launched yet. Select contacts in Google Maps Finder or Leads to launch!</td>
-          </tr>
-          <tr *ngFor="let l of logs | paginate:logsPage:10">
-            <td class="fw-semibold">{{ l.business_name }}</td>
-            <td class="font-monospace text-primary">{{ l.phone }}</td>
-            <td><span class="badge bg-light text-dark border">{{ l.category }}</span></td>
-            <td><span *ngIf="l.community_name" class="badge bg-primary-subtle text-primary">{{ l.community_name }}</span><span *ngIf="!l.community_name">-</span></td>
-            <td>
-              <span *ngIf="l.status === 'converted_project'" class="badge bg-primary">{{ l.project_type || 'Project Covered' }}</span>
-              <span *ngIf="l.status !== 'converted_project'" class="badge bg-success-subtle text-success">{{ l.launch_method }}</span>
-            </td>
-            <td class="text-muted text-truncate" style="max-width: 240px;">{{ l.rendered_message }}</td>
-            <td class="text-muted" style="font-size: 0.7rem;">{{ l.created_at | date:'short' }}</td>
-            <td class="text-end">
-              <button *ngIf="l.status !== 'converted_project'" type="button" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size: 0.68rem;" (click)="convertLogToProject(l)">
-                Agreed → Project
-              </button>
-              <span *ngIf="l.status === 'converted_project'" class="badge bg-success-subtle text-success" style="font-size: 0.65rem;">✓ Lead &amp; Task Created</span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+
+    <div *ngIf="logs.length === 0" class="p-4">
+      <div class="ll-empty-studio">
+        <i class="bi bi-chat-dots fs-2 text-success opacity-75 d-block mb-2"></i>
+        <div class="fw-bold text-dark mb-1">No WhatsApp messages launched yet</div>
+        <div class="text-muted small">Select contacts in Google Maps Finder or Leads to start outreach.</div>
+      </div>
     </div>
-    <app-table-pagination [totalItems]="logs.length" [(page)]="logsPage" [pageSize]="10"></app-table-pagination>
+
+    <div *ngIf="logs.length > 0">
+      <!-- Mobile Cards for Logs -->
+      <div class="d-block d-md-none p-3">
+        <div *ngFor="let l of logs | paginate:logsPage:10" class="ll-lead-card">
+          <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
+            <div class="fw-bold text-dark ll-line-clamp-2" style="font-size: 0.9rem;">{{ l.business_name }}</div>
+            <span *ngIf="l.status === 'converted_project'" class="badge bg-primary flex-shrink-0" style="font-size: 0.65rem;">{{ l.project_type || 'Project' }}</span>
+            <span *ngIf="l.status !== 'converted_project'" class="badge bg-success-subtle text-success flex-shrink-0" style="font-size: 0.65rem;">{{ l.launch_method }}</span>
+          </div>
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <span class="font-monospace text-primary fw-semibold" style="font-size: 0.78rem;">{{ l.phone }}</span>
+            <span class="badge bg-light text-secondary border" style="font-size: 0.66rem;">{{ l.category }}</span>
+            <span *ngIf="l.community_name" class="badge bg-primary-subtle text-primary" style="font-size: 0.66rem;">{{ l.community_name }}</span>
+          </div>
+          <p class="text-muted small mb-2 ll-line-clamp-2" style="font-size: 0.74rem;">{{ l.rendered_message }}</p>
+          <div class="d-flex align-items-center justify-content-between pt-2 border-top border-light">
+            <span class="text-muted" style="font-size: 0.68rem;">{{ l.created_at | date:'short' }}</span>
+            <button *ngIf="l.status !== 'converted_project'" type="button" class="btn btn-outline-primary btn-sm px-2" (click)="convertLogToProject(l)">
+              Agreed → Project
+            </button>
+            <span *ngIf="l.status === 'converted_project'" class="badge bg-success-subtle text-success" style="font-size: 0.68rem;">✓ Lead Created</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop Logs Table -->
+      <div class="table-responsive d-none d-md-block">
+        <table class="table table-hover align-middle mb-0 table-sm">
+          <thead class="table-light">
+            <tr>
+              <th>BUSINESS NAME</th>
+              <th>PHONE</th>
+              <th>CATEGORY</th>
+              <th>COMMUNITY</th>
+              <th>STATUS / PROJECT</th>
+              <th>MESSAGE PREVIEW</th>
+              <th>TIME</th>
+              <th class="text-end">ACTION</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let l of logs | paginate:logsPage:10">
+              <td class="fw-semibold">{{ l.business_name }}</td>
+              <td class="font-monospace text-primary">{{ l.phone }}</td>
+              <td><span class="badge bg-light text-dark border">{{ l.category }}</span></td>
+              <td><span *ngIf="l.community_name" class="badge bg-primary-subtle text-primary">{{ l.community_name }}</span><span *ngIf="!l.community_name">-</span></td>
+              <td>
+                <span *ngIf="l.status === 'converted_project'" class="badge bg-primary">{{ l.project_type || 'Project Covered' }}</span>
+                <span *ngIf="l.status !== 'converted_project'" class="badge bg-success-subtle text-success">{{ l.launch_method }}</span>
+              </td>
+              <td class="text-muted text-truncate" style="max-width: 240px;">{{ l.rendered_message }}</td>
+              <td class="text-muted" style="font-size: 0.7rem;">{{ l.created_at | date:'short' }}</td>
+              <td class="text-end">
+                <button *ngIf="l.status !== 'converted_project'" type="button" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size: 0.68rem;" (click)="convertLogToProject(l)">
+                  Agreed → Project
+                </button>
+                <span *ngIf="l.status === 'converted_project'" class="badge bg-success-subtle text-success" style="font-size: 0.65rem;">✓ Lead &amp; Task Created</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <app-table-pagination [totalItems]="logs.length" [(page)]="logsPage" [pageSize]="10"></app-table-pagination>
+    </div>
   </div>
 </div>

@@ -1,33 +1,51 @@
-/* Global Typography & Palette - Modern Colorful Enterprise SaaS Density */
+/* Global Typography & Palette - High-Craft Enterprise SaaS Design System */
 :root {
-  --primary-color: #2563eb;
-  --primary-dark: #1d4ed8;
-  --primary-gradient: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
-  --indigo-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-  --sunset-gradient: linear-gradient(135deg, #ff5e62 0%, #ff9966 100%);
-  --emerald-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  --primary-color: #4f46e5;
+  --primary-dark: #4338ca;
+  --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%);
+  --indigo-gradient: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  --sunset-gradient: linear-gradient(135deg, #f97316 0%, #ec4899 100%);
+  --emerald-gradient: linear-gradient(135deg, #059669 0%, #0d9488 100%);
   --amber-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  --cyan-gradient: linear-gradient(135deg, #06b6d4 0%, #2563eb 100%);
-  --card-border: #e2e8f0;
+  --cyan-gradient: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+  --canvas-bg: #f4f6fb;
+  --surface-bg: #ffffff;
+  --card-border: rgba(15, 23, 42, 0.08);
   --secondary-color: #64748b;
-  --sidebar-bg: #0f172a;
-  --sidebar-hover: #1e293b;
-  --sidebar-active: #2563eb;
-  --card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
-  --card-shadow-hover: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+  --sidebar-bg: #0b1120;
+  --sidebar-hover: rgba(255, 255, 255, 0.06);
+  --sidebar-active: linear-gradient(135deg, rgba(79, 70, 229, 0.92) 0%, rgba(37, 99, 235, 0.92) 100%);
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -10px rgba(15, 23, 42, 0.07);
+  --card-shadow-hover: 0 10px 26px -8px rgba(15, 23, 42, 0.11), 0 4px 10px -4px rgba(15, 23, 42, 0.05);
 }
 
 html {
-  font-size: 15px; /* ~15% larger base typography scale for comfortable readability */
+  font-size: 14.5px;
 }
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  color: #1e293b;
-  background-color: #f8fafc;
+  color: #0f172a;
+  background-color: var(--canvas-bg);
+  background-image:
+    radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.055) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.045) 0px, transparent 45%);
+  background-attachment: fixed;
   font-size: 0.875rem;
   line-height: 1.5;
   overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6, .ll-page-title {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  letter-spacing: -0.025em;
+  color: #0f172a;
+}
+
+.font-monospace {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Slim & Readable Sidebar */
@@ -136,27 +154,30 @@ body {
   background-color: #eff6ff;
 }
 
-/* Touch & Small Screen Ergonomics (Minimum 44x44px Tap Targets & Zero Cutoff) */
+/* Touch & Small Screen Ergonomics (Sleek Balanced Proportions + Zero Cutoff) */
 @media (max-width: 767.98px) {
   .btn-sm,
-  .nav-pills .nav-link,
   .form-control,
   .form-select {
-    min-height: 44px !important;
+    min-height: 38px !important;
+  }
+
+  .nav-pills .nav-link {
+    min-height: 36px !important;
   }
 
   .btn-action-icon,
   .ll-heart-btn {
-    min-width: 44px !important;
-    min-height: 44px !important;
-    width: 44px !important;
-    height: 44px !important;
-    font-size: 0.95rem !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    width: 38px !important;
+    height: 38px !important;
+    font-size: 0.92rem !important;
   }
 
   .form-check-input {
-    width: 20px !important;
-    height: 20px !important;
+    width: 19px !important;
+    height: 19px !important;
   }
 
   .ll-origin-dropdown,
@@ -170,17 +191,14 @@ body {
   }
 
   .ai-copilot-pill {
-    bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
-    right: 12px !important;
-    min-height: 44px;
-    padding: 8px 14px !important;
+    display: none !important; /* Moved cleanly into top navbar on mobile so cards & pagination stay 100% unobstructed */
   }
 
   .ai-chat-window {
     width: calc(100vw - 24px) !important;
     right: 12px !important;
     bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
-    max-height: 65vh !important;
+    max-height: 68vh !important;
   }
 }
 
@@ -362,9 +380,138 @@ thead .sticky-action-col {
 
 /* Compact Card & Tables */
 .card {
-  border-radius: 10px !important;
-  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(15, 23, 42, 0.075) !important;
   box-shadow: var(--card-shadow) !important;
+  background-color: #ffffff;
+}
+
+.ll-page-header {
+  background: linear-gradient(135deg, #ffffff 0%, #f8faff 100%);
+  border: 1px solid rgba(15, 23, 42, 0.075);
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: var(--card-shadow);
+  margin-bottom: 16px;
+}
+
+.ll-page-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+  box-shadow: 0 6px 14px -6px rgba(79, 70, 229, 0.45);
+}
+
+.ll-page-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.22;
+  color: #0f172a;
+  margin-bottom: 2px;
+}
+
+.ll-page-subtitle {
+  font-size: 0.78rem;
+  color: #64748b;
+  line-height: 1.45;
+}
+
+/* Segmented Tabs (Scrollable Horizontal Rail - Never balloons into giant oval) */
+.ll-segmented {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap !important;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  background: #eef2f7;
+  padding: 4px;
+  border-radius: 12px !important;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  gap: 4px;
+}
+
+.ll-segmented::-webkit-scrollbar {
+  display: none;
+}
+
+.ll-segmented .nav-item {
+  flex-shrink: 0;
+}
+
+.ll-segmented .nav-link {
+  border-radius: 8px !important;
+  padding: 6px 13px !important;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #475569;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-height: 34px !important;
+}
+
+/* Refined Action Icon & Card Chips */
+.ll-lead-card {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 10px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 4px 12px -6px rgba(15, 23, 42, 0.06);
+}
+
+.ll-lead-card:hover {
+  border-color: rgba(79, 70, 229, 0.25);
+  box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.12);
+}
+
+.ll-lead-card.selected {
+  border-color: #4f46e5;
+  background: #f8faff;
+}
+
+.ll-avatar-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+  color: #4338ca;
+  font-weight: 700;
+  font-size: 0.76rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(79, 70, 229, 0.14);
+}
+
+.ll-phone-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ll-empty-studio {
+  background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
+  border: 1px dashed #cbd5e1;
+  border-radius: 16px;
+  padding: 36px 20px;
+  text-align: center;
 }
 
 .table {
@@ -652,18 +799,12 @@ thead .sticky-action-col {
   -webkit-text-fill-color: transparent;
 }
 
-/* Modern Card with Accent Borders */
-.card-accent-indigo {
-  border-top: 3px solid #6366f1 !important;
-  border-radius: 10px !important;
-}
-.card-accent-emerald {
-  border-top: 3px solid #10b981 !important;
-  border-radius: 10px !important;
-}
+/* Refined Clean Cards (Replace glaring neon top stripes with crisp border-radius) */
+.card-accent-indigo,
+.card-accent-emerald,
 .card-accent-sunset {
-  border-top: 3px solid #f97316 !important;
-  border-radius: 10px !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border-radius: 14px !important;
 }
 
 /* Horizontal Scroll Container with Edge Fade Affordance */
@@ -1073,9 +1214,9 @@ button[aria-disabled="true"] {
   top: 0;
   left: 0;
   z-index: 0;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+  border-radius: 8px;
+  background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%);
+  box-shadow: 0 3px 10px rgba(79, 70, 229, 0.28);
   pointer-events: none;
   will-change: transform, width, opacity;
 }
