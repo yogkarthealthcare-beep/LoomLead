@@ -2,9 +2,9 @@ import { Component, ElementRef, HostListener, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 /**
- * Pattern 5: Origin-Aware Menu
- * Row action menus, bulk-action dropdowns, sort menus, and column settings
- * that animate cleanly from their exact trigger button origin.
+ * Origin Menu
+ * Opens cleanly from trigger, clamps horizontally inside viewport on narrow mobile screens,
+ * and closes on outside click or Escape key.
  */
 @Component({
   selector: 'app-origin-menu',
@@ -22,14 +22,14 @@ import { CommonModule } from '@angular/common';
         (click)="toggle($event)">
         <i *ngIf="iconClass" [class]="iconClass" [class.me-1]="!!label"></i>
         <span *ngIf="label">{{ label }}</span>
-        <i *ngIf="showCaret" class="bi bi-chevron-down ms-1 ll-caret" [class.rotated]="isOpen" style="font-size: 0.68rem;"></i>
+        <i *ngIf="showCaret" class="bi bi-chevron-down ms-1 ll-caret" [class.rotated]="isOpen" style="font-size: 0.72rem;"></i>
       </button>
 
       <div
         *ngIf="isOpen"
         class="ll-origin-dropdown shadow-lg border rounded-3 bg-white p-1"
-        [class.ll-origin-left]="align === 'left'"
-        [class.ll-origin-right]="align === 'right'"
+        [class.ll-origin-left]="effectiveAlign === 'left'"
+        [class.ll-origin-right]="effectiveAlign === 'right'"
         [style.min-width]="minWidth"
         role="menu"
         (click)="onMenuClick($event)">
@@ -41,7 +41,7 @@ import { CommonModule } from '@angular/common';
 export class OriginMenuComponent {
   @Input() label: string = '';
   @Input() iconClass: string = 'bi bi-three-dots-vertical';
-  @Input() triggerClass: string = 'btn btn-outline-secondary btn-sm rounded-pill';
+  @Input() triggerClass: string = 'btn btn-outline-secondary btn-sm';
   @Input() align: 'left' | 'right' = 'right';
   @Input() minWidth: string = '210px';
   @Input() closeOnItemClick: boolean = true;
@@ -50,16 +50,39 @@ export class OriginMenuComponent {
   @Input() title: string = '';
 
   isOpen: boolean = false;
+  effectiveAlign: 'left' | 'right' = 'right';
 
   constructor(private hostRef: ElementRef<HTMLElement>) {}
 
   toggle(event: Event): void {
     event.stopPropagation();
+    if (!this.isOpen) {
+      this.computeSafeAlignment();
+    }
     this.isOpen = !this.isOpen;
   }
 
   close(): void {
     this.isOpen = false;
+  }
+
+  private computeSafeAlignment(): void {
+    if (typeof window === 'undefined') {
+      this.effectiveAlign = this.align;
+      return;
+    }
+    const rect = this.hostRef.nativeElement.getBoundingClientRect();
+    const numericWidth = parseInt(this.minWidth, 10) || 210;
+    const fitsLeft = rect.left + numericWidth <= window.innerWidth - 12;
+    const fitsRight = rect.right - numericWidth >= 12;
+
+    if (this.align === 'right' && !fitsRight && fitsLeft) {
+      this.effectiveAlign = 'left';
+    } else if (this.align === 'left' && !fitsLeft && fitsRight) {
+      this.effectiveAlign = 'right';
+    } else {
+      this.effectiveAlign = this.align;
+    }
   }
 
   onMenuClick(event: Event): void {

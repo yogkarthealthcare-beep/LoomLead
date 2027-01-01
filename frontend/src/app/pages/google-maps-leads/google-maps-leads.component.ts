@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, ActivatedRoute } from '@angular/router';
@@ -63,6 +63,24 @@ export class GoogleMapsLeadsComponent implements OnInit {
 
   searchBtnState: ProgressButtonState = 'idle';
   saveAllBtnState: ProgressButtonState = 'idle';
+
+  @ViewChild('trendingRail') trendingRailRef?: ElementRef<HTMLElement>;
+
+  scrollTrending(direction: number): void {
+    const el = this.trendingRailRef?.nativeElement;
+    if (!el) return;
+    el.scrollBy({ left: direction * 240, behavior: 'smooth' });
+  }
+
+  onTrendingKeydown(event: KeyboardEvent): void {
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.scrollTrending(1);
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.scrollTrending(-1);
+    }
+  }
 
   trendingKeywords = [
     { label: 'Coaching Institutes', city: 'Kanpur', icon: 'bi-mortarboard-fill', emoji: '🎓', color: '#6366f1' },

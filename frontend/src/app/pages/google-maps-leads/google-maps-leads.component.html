@@ -28,26 +28,40 @@
     </div>
   </div>
 
-  <!-- Trending Keywords Strip -->
+  <!-- Trending Keywords Carousel (Native Swipe + Mouse Arrows + Keyboard Arrow Support) -->
   <div class="card mb-3">
-    <div class="card-body py-2 px-3">
-      <div class="d-flex align-items-center gap-2">
-        <span class="badge bg-danger-subtle text-danger flex-shrink-0 d-inline-flex align-items-center gap-1" style="font-size: 0.7rem; border-radius: 7px; padding: 5px 8px;">
-          <i class="bi bi-fire"></i> Trending
+    <div class="card-body">
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+        <span class="badge bg-danger-subtle text-danger d-inline-flex align-items-center gap-1" style="padding: 6px 10px;">
+          <i class="bi bi-fire"></i> Trending Searches
         </span>
-        <div class="ll-h-scroll-fade flex-grow-1">
-          <div class="scroll-chips-container">
-            <button
-              *ngFor="let item of trendingKeywords"
-              type="button"
-              class="trending-chip"
-              [class.active]="searchQuery === item.label && selectedCity === item.city"
-              (click)="applyTrending(item)">
-              <span class="chip-icon">{{ item.emoji }}</span>
-              <span>{{ item.label }}</span>
-              <span class="badge bg-light text-secondary border" [class.bg-white]="searchQuery === item.label && selectedCity === item.city" [class.text-dark]="searchQuery === item.label && selectedCity === item.city" style="font-size: 0.62rem; padding: 1px 5px; border-radius: 6px;">{{ item.city }}</span>
-            </button>
-          </div>
+        <div class="d-flex align-items-center gap-1">
+          <button type="button" class="btn btn-outline-secondary btn-action-icon" (click)="scrollTrending(-1)" aria-label="Scroll trending keywords left" title="Previous">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-action-icon" (click)="scrollTrending(1)" aria-label="Scroll trending keywords right" title="Next">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+      <div class="ll-h-scroll-fade">
+        <div
+          #trendingRail
+          class="scroll-chips-container"
+          tabindex="0"
+          role="region"
+          aria-label="Trending keywords carousel. Use left and right arrow keys or swipe horizontally."
+          (keydown)="onTrendingKeydown($event)">
+          <button
+            *ngFor="let item of trendingKeywords"
+            type="button"
+            class="trending-chip"
+            [class.active]="searchQuery === item.label && selectedCity === item.city"
+            (click)="applyTrending(item)">
+            <i class="bi" [ngClass]="item.icon" aria-hidden="true"></i>
+            <span>{{ item.label }}</span>
+            <span class="badge bg-light text-secondary border" [class.bg-white]="searchQuery === item.label && selectedCity === item.city" [class.text-dark]="searchQuery === item.label && selectedCity === item.city">{{ item.city }}</span>
+          </button>
         </div>
       </div>
     </div>
@@ -303,7 +317,7 @@
             type="button"
             class="btn btn-outline-primary btn-sm bg-white px-3"
             (click)="applyTrending(item)">
-            {{ item.emoji }} {{ item.label }}
+            <i class="bi me-1" [ngClass]="item.icon" aria-hidden="true"></i> {{ item.label }}
           </button>
         </div>
       </div>

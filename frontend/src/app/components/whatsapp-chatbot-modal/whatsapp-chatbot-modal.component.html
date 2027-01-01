@@ -2,9 +2,6 @@
   style="background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px); z-index: 1085;">
   <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-      <!-- Colorful Top Bar -->
-      <div style="height: 5px; background: linear-gradient(90deg, #10b981 0%, #06b6d4 50%, #4f46e5 100%);"></div>
-
       <!-- Modal Header -->
       <div class="modal-header bg-white border-bottom py-2 px-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
         <div class="d-flex align-items-center gap-2">
@@ -112,12 +109,12 @@
               <div class="card-body p-2 px-3 overflow-auto" style="max-height: 450px;">
                 <div class="mb-2">
                   <label class="form-label fw-bold text-dark mb-1" style="font-size: 0.72rem;">Industry / Website Status Blueprint</label>
-                  <select class="form-select form-select-sm" style="font-size: 0.75rem;" [(ngModel)]="selectedTemplateId" (change)="onTemplateSelectChange()">
+                  <select class="form-select form-select-sm" [(ngModel)]="selectedTemplateId" (change)="onTemplateSelectChange()">
                     <option value="auto">
-                      ✨ Smart Auto-Match ({{ currentHasWebsite ? 'Has Site: ' + currentDomainName : 'No Site: New Build' }})
+                      Smart Auto-Match ({{ currentHasWebsite ? 'Has Site: ' + currentDomainName : 'No Site: New Build' }})
                     </option>
                     <option *ngFor="let tpl of templates" [value]="tpl.id">
-                      {{ tpl.target_website_mode === 'has_website' ? '🛠️' : '🌐' }} {{ tpl.name }}
+                      {{ tpl.target_website_mode === 'has_website' ? '[AMC]' : '[New]' }} {{ tpl.name }}
                     </option>
                   </select>
                 </div>

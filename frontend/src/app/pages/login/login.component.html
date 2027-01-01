@@ -1,4 +1,4 @@
-<div class="min-vh-100 d-flex flex-column justify-content-center py-4 px-3" style="background: radial-gradient(circle at top left, rgba(79, 70, 229, 0.32), transparent 45%), radial-gradient(circle at bottom right, rgba(14, 165, 233, 0.22), transparent 45%), #090d1a;">
+<div class="min-vh-100 d-flex flex-column justify-content-center py-4 px-3" style="background-color: #0b1120;">
   <div class="container" style="max-width: 480px;">
     
     <!-- Brand Logo Header -->
@@ -6,19 +6,17 @@
       <div class="d-inline-flex align-items-center gap-2 mb-2">
         <img src="assets/logo-icon.png" alt="LoomLead" style="width: 36px; height: 36px; object-fit: contain;">
         <span class="fw-bold tracking-tight text-white fs-3" style="letter-spacing: -0.02em;">
-          loom<span style="color: #f97316;">Lead</span>
+          loom<span style="color: #93c5fd;">Lead</span>
         </span>
-        <span class="badge bg-primary px-2 py-1 rounded-pill" style="font-size: 0.65rem;">SAAS</span>
+        <span class="badge bg-primary px-2 py-1 rounded-pill">SAAS</span>
       </div>
-      <p class="text-slate-300 small mb-0" style="color: #cbd5e1; font-size: 0.85rem;">
-        B2B Lead Generation, Google Maps Extraction & Sales CRM
+      <p class="mb-0" style="color: #cbd5e1;">
+        B2B Lead Generation, Google Maps Extraction &amp; Sales CRM
       </p>
     </div>
 
     <!-- Main Auth Card -->
     <div class="card border-0 shadow-lg rounded-4 overflow-hidden" style="background: #ffffff;">
-      <!-- Top Colorful Accent Bar -->
-      <div style="height: 4px; background: linear-gradient(90deg, #2563eb 0%, #7c3aed 50%, #f97316 100%);"></div>
 
       <div class="card-body p-4">
         <!-- Form Header -->
@@ -245,24 +243,24 @@
           [disabled]="isDemoLoading">
           <span *ngIf="isDemoLoading" class="spinner-border spinner-border-sm me-1"></span>
           <i *ngIf="!isDemoLoading" class="bi bi-play-circle-fill me-1"></i>
-          {{ isDemoLoading ? 'Launching Demo...' : '⚡ Explore Live Demo (Try Demo)' }}
+          {{ isDemoLoading ? 'Launching Demo...' : 'Explore Live Demo (Try Demo)' }}
         </button>
 
-        <div class="mt-2 text-muted" style="font-size: 0.68rem;">
-          <i class="bi bi-shield-check text-success me-1"></i> No registration or credit card needed • Limited read-only mode
+        <div class="mt-2 text-muted small">
+          <i class="bi bi-shield-check text-success me-1"></i> No registration or credit card needed &bull; Limited read-only mode
         </div>
       </div>
     </div>
 
     <!-- Quick Seed Logins Helper for Testing -->
     <div class="mt-3 text-center">
-      <div class="text-white-50 small mb-1" style="font-size: 0.7rem;">Quick Login Credentials (Click to Fill):</div>
+      <div class="text-white-50 small mb-2">Quick Login Credentials (Click to Fill):</div>
       <div class="d-flex justify-content-center gap-2 flex-wrap">
-        <button type="button" class="btn btn-sm btn-dark text-slate-300 border border-secondary border-opacity-50 py-0 px-2 rounded-pill" style="font-size: 0.68rem;" (click)="fillQuickLogin('vikram@apexrealty.com')">
-          👤 Client Admin: vikram&#64;apexrealty.com
+        <button type="button" class="btn btn-sm btn-dark text-white border border-secondary px-3" (click)="fillQuickLogin('vikram@apexrealty.com')">
+          <i class="bi bi-person-fill me-1"></i> Client Admin: vikram&#64;apexrealty.com
         </button>
-        <button type="button" class="btn btn-sm btn-dark text-slate-300 border border-secondary border-opacity-50 py-0 px-2 rounded-pill" style="font-size: 0.68rem;" (click)="fillQuickLogin('admin@loomlead.com')">
-          🛡️ Super Admin: admin&#64;loomlead.com
+        <button type="button" class="btn btn-sm btn-dark text-white border border-secondary px-3" (click)="fillQuickLogin('admin@loomlead.com')">
+          <i class="bi bi-shield-lock-fill me-1"></i> Super Admin: admin&#64;loomlead.com
         </button>
       </div>
     </div>

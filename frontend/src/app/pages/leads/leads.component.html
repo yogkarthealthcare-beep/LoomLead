@@ -782,11 +782,11 @@
             <input type="text" class="form-control form-control-sm" [(ngModel)]="newLead.company_name" placeholder="Business Name">
           </div>
           <div class="col-6">
-            <label class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">Lead Score</label>
+            <label class="form-label small fw-semibold mb-1">Lead Score</label>
             <select class="form-select form-select-sm" [(ngModel)]="newLead.score">
-              <option value="Hot">🔥 Hot</option>
-              <option value="Warm">☀️ Warm</option>
-              <option value="Cold">❄️ Cold</option>
+              <option value="Hot">Hot</option>
+              <option value="Warm">Warm</option>
+              <option value="Cold">Cold</option>
             </select>
           </div>
           <div class="col-6">
@@ -826,13 +826,13 @@
           <input type="text" class="form-control form-control-sm bg-light" [value]="activeLeadForCall?.name + ' (' + activeLeadForCall?.phone + ')'" disabled>
         </div>
         <div class="mb-2">
-          <label class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">Call Outcome *</label>
+          <label class="form-label small fw-semibold mb-1">Call Outcome *</label>
           <select class="form-select form-select-sm" [(ngModel)]="callOutcome">
-            <option value="connected">✅ Connected & Pitched</option>
-            <option value="busy">⏳ Busy / Call Back Later</option>
-            <option value="no_answer">❌ No Answer / Ringing</option>
-            <option value="deal_discussed">🤝 Proposal Discussed</option>
-            <option value="wrong_number">🚫 Wrong Number</option>
+            <option value="connected">Connected &amp; Pitched</option>
+            <option value="busy">Busy / Call Back Later</option>
+            <option value="no_answer">No Answer / Ringing</option>
+            <option value="deal_discussed">Proposal Discussed</option>
+            <option value="wrong_number">Wrong Number</option>
           </select>
         </div>
         <div class="mb-2">
@@ -998,7 +998,7 @@
         <div class="alert alert-warning-subtle border border-warning-subtle py-2 px-3 mb-3 d-flex align-items-center gap-2" style="font-size: 0.75rem;">
           <i class="bi bi-lightbulb-fill text-warning fs-6"></i>
           <div>
-            <strong>Web Agency Rule Active:</strong> Leads with <em>no website</em>, high Google rating (≥4.0), and active reviews (≥20) earn compounding high scores (🔥 Hot).
+            <strong>Web Agency Rule Active:</strong> Leads with <em>no website</em>, high Google rating (&ge;4.0), and active reviews (&ge;20) earn compounding high scores (Hot).
           </div>
         </div>
 
@@ -1008,14 +1008,14 @@
             <h6 class="fw-bold text-dark border-bottom pb-1 mb-2" style="font-size: 0.78rem;">BUCKET THRESHOLDS</h6>
             <div class="row g-2">
               <div class="col-md-6" *ngIf="scoringConfig.thresholds">
-                <label class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">🔥 Hot Lead Threshold (Points)</label>
+                <label class="form-label small fw-semibold mb-1">Hot Lead Threshold (Points)</label>
                 <div class="input-group input-group-sm">
                   <span class="input-group-text bg-white py-0">≥</span>
                   <input type="number" class="form-control form-control-sm" [(ngModel)]="scoringConfig.thresholds.hot" min="1" max="100">
                 </div>
               </div>
               <div class="col-md-6" *ngIf="scoringConfig.thresholds">
-                <label class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">☀️ Warm Lead Threshold (Points)</label>
+                <label class="form-label small fw-semibold mb-1">Warm Lead Threshold (Points)</label>
                 <div class="input-group input-group-sm">
                   <span class="input-group-text bg-white py-0">≥</span>
                   <input type="number" class="form-control form-control-sm" [(ngModel)]="scoringConfig.thresholds.warm" min="1" max="100">

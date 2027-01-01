@@ -31,14 +31,13 @@ export class PaginatePipe implements PipeTransform {
   template: `
     <div
       *ngIf="totalItems > 0"
-      class="bg-white border-top py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2"
-      [class.py-1]="compact">
-      <div class="text-muted" style="font-size: 0.78rem;">
+      class="bg-white border-top p-3 p-md-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="text-muted ll-caption">
         Showing <strong>{{ startIndex }}–{{ endIndex }}</strong> of <strong>{{ totalItems }}</strong> records
       </div>
 
       <nav *ngIf="totalPages > 1" aria-label="Table pagination">
-        <div class="btn-group btn-group-sm" role="group">
+        <div class="d-flex flex-wrap align-items-center gap-1" role="group">
           <button
             type="button"
             class="btn btn-outline-secondary"

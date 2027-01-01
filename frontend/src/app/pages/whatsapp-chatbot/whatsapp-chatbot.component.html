@@ -254,8 +254,8 @@
               <div class="fw-bold text-dark text-truncate" style="font-size: 0.78rem;">{{ tpl.name }}</div>
             </div>
             <div class="d-flex align-items-center gap-1 mt-1" style="font-size: 0.65rem;">
-              <span *ngIf="tpl.target_website_mode === 'has_website'" class="badge bg-indigo-subtle text-primary border" style="font-size: 0.6rem;">🛠️ Has Website (AMC/Domain)</span>
-              <span *ngIf="tpl.target_website_mode !== 'has_website'" class="badge bg-success-subtle text-success border" style="font-size: 0.6rem;">🌐 No Website (New Build)</span>
+              <span *ngIf="tpl.target_website_mode === 'has_website'" class="badge bg-primary-subtle text-primary border"><i class="bi bi-tools me-1"></i> Has Website (AMC/Domain)</span>
+              <span *ngIf="tpl.target_website_mode !== 'has_website'" class="badge bg-success-subtle text-success border"><i class="bi bi-globe me-1"></i> No Website (New Build)</span>
               <span class="text-muted text-truncate">{{ tpl.category_match }}</span>
             </div>
           </button>
@@ -282,7 +282,7 @@
               <input type="text" class="form-control" [(ngModel)]="aiTemplatePrompt"
                 placeholder="e.g. Domain renewal + server error fix + monthly AMC">
               <button type="button" class="btn btn-primary fw-semibold" [disabled]="isAiBuildingTemplate" (click)="aiGenerateEditForm()">
-                {{ isAiBuildingTemplate ? 'Writing...' : '✨ AI Generate' }}
+                {{ isAiBuildingTemplate ? 'Writing...' : 'AI Generate' }}
               </button>
             </div>
           </div>
@@ -299,9 +299,9 @@
             <div class="col-4">
               <label class="form-label fw-semibold mb-1" style="font-size: 0.72rem;">Target Mode</label>
               <select class="form-select form-select-sm" [(ngModel)]="editForm.target_website_mode">
-                <option value="has_website">🛠️ Has Website</option>
-                <option value="no_website">🌐 No Website</option>
-                <option value="any">✨ Both</option>
+                <option value="has_website">Has Website</option>
+                <option value="no_website">No Website</option>
+                <option value="any">Both</option>
               </select>
             </div>
           </div>
@@ -352,11 +352,11 @@
 
         <div class="p-2 bg-white border-bottom">
           <div class="btn-group btn-group-sm w-100 mb-2">
-            <button type="button" class="btn" [class.btn-primary]="simSampleMode === 'has_website'" [class.btn-outline-secondary]="simSampleMode !== 'has_website'" (click)="setSimSampleMode('has_website')" style="font-size: 0.68rem;">
-              🛠️ Has Website (AMC / Domain)
+            <button type="button" class="btn" [class.btn-primary]="simSampleMode === 'has_website'" [class.btn-outline-secondary]="simSampleMode !== 'has_website'" (click)="setSimSampleMode('has_website')">
+              <i class="bi bi-tools me-1"></i> Has Website (AMC)
             </button>
-            <button type="button" class="btn" [class.btn-success]="simSampleMode === 'no_website'" [class.btn-outline-secondary]="simSampleMode !== 'no_website'" (click)="setSimSampleMode('no_website')" style="font-size: 0.68rem;">
-              🌐 No Website (New Build)
+            <button type="button" class="btn" [class.btn-success]="simSampleMode === 'no_website'" [class.btn-outline-secondary]="simSampleMode !== 'no_website'" (click)="setSimSampleMode('no_website')">
+              <i class="bi bi-globe me-1"></i> No Website (New)
             </button>
           </div>
           <div class="row g-1">
@@ -386,7 +386,7 @@
         <!-- Customer Agreed Banner -->
         <div *ngIf="simAgreedDetected" class="bg-primary-subtle border-top border-primary p-2 px-3 d-flex align-items-center justify-content-between gap-2">
           <div style="font-size: 0.72rem;">
-            <strong class="text-primary">🎉 Customer Agreed!</strong>
+            <strong class="text-primary"><i class="bi bi-check-circle-fill me-1"></i> Customer Agreed!</strong>
             <div class="text-muted">{{ simSuggestedProjectType }} (₹{{ simSuggestedBudget }})</div>
           </div>
           <button type="button" class="btn btn-primary btn-sm rounded-pill fw-bold" style="font-size: 0.7rem;" (click)="convertSimulatorLeadToProject()">
