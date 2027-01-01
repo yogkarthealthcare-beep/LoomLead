@@ -22,7 +22,9 @@ const whatsappChatbotRoutes = require('./routes/whatsappChatbotRoutes');
 const excelImportRoutes = require('./routes/excelImportRoutes');
 const billingRoutes = require('./routes/billingRoutes');
 const extensionRoutes = require('./routes/extensionRoutes');
+const emailCampaignRoutes = require('./routes/emailCampaignRoutes');
 const sequenceWorker = require('./services/sequenceWorker');
+const emailCampaignWorker = require('./services/emailCampaignWorker');
 const webhookService = require('./services/webhookService');
 const { getDashboardStats } = require('./controllers/dashboardController');
 
@@ -119,6 +121,9 @@ app.use('/api/v1/billing', billingRoutes);
 // Chrome Extension Zip Download
 app.use('/api/v1/extension', extensionRoutes);
 
+// Automated Email Outreach Campaigns (Multi-Sender + Website Conditional Routing)
+app.use('/api/v1/email-campaigns', emailCampaignRoutes);
+
 // Global Error Handler
 app.use((err, req, res, next) => {
   console.error('Unhandled Application Error:', err);
@@ -135,6 +140,9 @@ app.listen(PORT, () => {
 
   // Start Background Sequence Drip Worker
   sequenceWorker.start();
+
+  // Start Automated Email Outreach Campaign Worker
+  emailCampaignWorker.start();
 
   // Start Background Webhook Retry Worker (every 30 seconds)
   setInterval(() => {

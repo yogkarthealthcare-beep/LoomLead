@@ -118,6 +118,104 @@ export interface SequenceSender {
   is_active: boolean;
 }
 
+export interface EmailSenderAccount {
+  id: string;
+  sender_name: string;
+  email: string;
+  provider: 'smtp' | 'gmail_smtp' | 'resend' | 'sendgrid' | 'brevo' | 'custom_api';
+  smtp_host?: string;
+  smtp_port?: number;
+  smtp_secure?: boolean;
+  smtp_user?: string;
+  api_endpoint?: string;
+  secret_source: 'encrypted' | 'env_ref';
+  secret_env_key?: string;
+  secret_hint: string;
+  daily_limit: number;
+  sent_today: number;
+  is_active: boolean;
+  last_verified_at?: string;
+  last_error?: string;
+  created_at?: string;
+}
+
+export interface EmailCampaignTemplate {
+  id?: string;
+  branch_key: 'has_website' | 'no_website';
+  name: string;
+  subject: string;
+  body_html: string;
+  updated_at?: string;
+}
+
+export interface EmailDryRunItem {
+  lead_id: string;
+  recipient_email: string;
+  recipient_name: string;
+  company_name: string;
+  source: string;
+  detected_website: string | null;
+  website_status: 'valid_website' | 'unreachable_website' | 'no_website';
+  routing_branch: 'has_website' | 'no_website';
+  template_name: string;
+  sender_id: string;
+  sender_email: string;
+  sender_name: string;
+  subject: string;
+  rendered_body: string;
+  status: 'Queued' | 'Skipped';
+  error_reason: string | null;
+}
+
+export interface EmailCampaignItem {
+  id: string;
+  name: string;
+  sender_mode: 'explicit' | 'round_robin';
+  sender_id?: string;
+  sender_email?: string;
+  sender_name?: string;
+  fallback_enabled: boolean;
+  source_filter: string;
+  status_filter: string;
+  website_check_live: boolean;
+  allow_resend: boolean;
+  delay_seconds: number;
+  batch_limit: number;
+  status: 'draft' | 'scheduled' | 'queued' | 'running' | 'completed' | 'paused' | 'failed';
+  total_targets: number;
+  queued_count: number;
+  sent_count: number;
+  failed_count: number;
+  skipped_count: number;
+  scheduled_at?: string;
+  created_at: string;
+}
+
+export interface EmailOutreachLogItem {
+  id: string;
+  campaign_id: string;
+  campaign_name?: string;
+  lead_id?: string;
+  recipient_email: string;
+  recipient_name?: string;
+  company_name?: string;
+  detected_website?: string;
+  website_status: 'valid_website' | 'unreachable_website' | 'no_website';
+  routing_branch: 'has_website' | 'no_website';
+  template_name: string;
+  sender_id?: string;
+  sender_email?: string;
+  subject: string;
+  rendered_body?: string;
+  status: 'Queued' | 'Sent' | 'Failed' | 'Skipped';
+  retry_count: number;
+  max_retries: number;
+  provider_message_id?: string;
+  error_reason?: string;
+  sent_at?: string;
+  created_at: string;
+}
+
 export interface EnrollmentItem {
   id: string;
   lead_id: string;
@@ -739,5 +837,92 @@ export class CrmService {
 
   triggerTestWebhook(event?: string): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/integrations/webhooks/test`, { event });
+  }
+
+  // =========================================================================
+  // AUTOMATED EMAIL OUTREACH CAMPAIGNS (MULTI-SENDER + WEBSITE ROUTING)
+  // =========================================================================
+
+  getEmailSenders(): Observable<EmailSenderAccount[]> {
+    return this.http.get<any>(`${this.apiUrl}/email-campaigns/senders`).pipe(
+      map(res => (res && res.senders) ? res.senders : []),
+      catchError(() => of([]))
+    );
+  }
+
+  createEmailSender(payload: any): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/email-campaigns/senders`, payload);
+  }
+
+  updateEmailSender(id: string, payload: any): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/email-campaigns/senders/${id}`, payload);
+  }
+
+  deleteEmailSender(id: string): Observable<any> {
+    return this.http.delete<any>(`${this.apiUrl}/email-campaigns/senders/${id}`);
+  }
+
+  testEmailSender(id: string, testRecipient?: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/email-campaigns/senders/${id}/test`, {
+      test_recipient: testRecipient || ''
+    });
+  }
+
+  getEmailTemplates(): Observable<EmailCampaignTemplate[]> {
+    return this.http.get<any>(`${this.apiUrl}/email-campaigns/templates`).pipe(
+      map(res => (res && res.templates) ? res.templates : []),
+      catchError(() => of([]))
+    );
+  }
+
+  updateEmailTemplate(branchKey: 'has_website' | 'no_website', payload: { name: string; subject: string; body_html: string }): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/email-campaigns/templates/${branchKey}`, payload);
+  }
+
+  resetEmailTemplate(branchKey: 'has_website' | 'no_website'): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/email-campaigns/templates/${branchKey}/reset`, {});
+  }
+
+  dryRunEmailCampaign(payload: any): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/email-campaigns/dry-run`, payload);
+  }
+
+  launchEmailCampaign(payload: any): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/email-campaigns/launch`, payload);
+  }
+
+  getEmailCampaigns(): Observable<EmailCampaignItem[]> {
+    return this.http.get<any>(`${this.apiUrl}/email-campaigns/campaigns`).pipe(
+      map(res => (res && res.campaigns) ? res.campaigns : []),
+      catchError(() => of([]))
+    );
+  }
+
+  pauseEmailCampaign(id: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/email-campaigns/campaigns/${id}/pause`, {});
+  }
+
+  resumeEmailCampaign(id: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/email-campaigns/campaigns/${id}/resume`, {});
+  }
+
+  retryFailedEmailCampaign(id: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/email-campaigns/campaigns/${id}/retry-failed`, {});
+  }
+
+  runEmailWorkerNow(): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/email-campaigns/worker/run`, {});
+  }
+
+  getEmailOutreachLogs(filters: { campaign_id?: string; status?: string; branch?: string; search?: string } = {}): Observable<EmailOutreachLogItem[]> {
+    const params: any = {};
+    if (filters.campaign_id && filters.campaign_id !== 'All') params.campaign_id = filters.campaign_id;
+    if (filters.status && filters.status !== 'All') params.status = filters.status;
+    if (filters.branch && filters.branch !== 'All') params.branch = filters.branch;
+    if (filters.search && filters.search.trim()) params.search = filters.search.trim();
+    return this.http.get<any>(`${this.apiUrl}/email-campaigns/logs`, { params }).pipe(
+      map(res => (res && res.logs) ? res.logs : []),
+      catchError(() => of([]))
+    );
   }
 }

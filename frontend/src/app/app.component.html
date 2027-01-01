@@ -73,6 +73,12 @@
           </a>
         </li>
         <li class="nav-item">
+          <a routerLink="/email-campaigns" routerLinkActive="active" (click)="onNavLinkClick()" class="nav-link">
+            <i class="bi bi-envelope-paper-fill text-primary"></i> <span>Email Campaigns</span>
+            <span class="badge bg-primary ms-auto" style="font-size: 0.56rem;">New</span>
+          </a>
+        </li>
+        <li class="nav-item">
           <a routerLink="/suppression" routerLinkActive="active" (click)="onNavLinkClick()" class="nav-link">
             <i class="bi bi-slash-circle-fill text-danger"></i> <span>Suppression / DND</span>
           </a>
