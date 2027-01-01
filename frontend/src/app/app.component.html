@@ -222,8 +222,7 @@
             </span>
 
             <!-- Notification Bell -->
-            <button type="button" class="btn btn-light rounded-circle p-1 position-relative shadow-sm d-none d-sm-inline-flex align-items-center justify-content-center"
-              style="width: 32px; height: 32px;"
+            <button type="button" class="btn btn-light btn-action-icon rounded-circle position-relative shadow-sm d-none d-sm-inline-flex align-items-center justify-content-center"
               aria-label="Notifications"
               title="Notifications">
               <i class="bi bi-bell-fill text-secondary" style="font-size: 0.78rem;"></i>
@@ -286,7 +285,7 @@
   <!-- ======================================================== -->
   <!-- SLEEK FLOATING AI AGENT COPILOT CHAT DRAWER             -->
   <!-- ======================================================== -->
-  <div class="ai-copilot-pill" llVelocityTilt *ngIf="!isAiChatOpen" (click)="toggleAiChat()" role="button" tabindex="0" (keydown.enter)="toggleAiChat()" aria-label="Open AI Copilot">
+  <div class="ai-copilot-pill" llVelocityTilt *ngIf="!isAiChatOpen && !isLeadsPage" (click)="toggleAiChat()" role="button" tabindex="0" (keydown.enter)="toggleAiChat()" aria-label="Open AI Copilot">
     <img src="assets/logo-icon.png" alt="AI"
       style="width: 16px; height: 16px; object-fit: contain; background: white; border-radius: 4px; padding: 1px;">
     <span>AI Copilot</span>

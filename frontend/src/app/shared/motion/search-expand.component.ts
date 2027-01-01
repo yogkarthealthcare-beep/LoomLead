@@ -16,12 +16,11 @@ import { FormsModule } from '@angular/forms';
       class="ll-search-expand position-relative"
       [class.expanded]="isExpanded"
       role="search">
-      <div class="ll-search-input-shell d-flex align-items-center bg-white border rounded-3 px-2">
+      <div class="ll-search-input-shell d-flex align-items-center bg-white border">
         <i class="bi bi-search text-primary me-2 flex-shrink-0" aria-hidden="true"></i>
         <input
           type="text"
-          class="form-control border-0 shadow-none bg-transparent px-0"
-          style="min-height: 36px;"
+          class="form-control border-0 shadow-none bg-transparent"
           [placeholder]="placeholder"
           [attr.aria-label]="ariaLabel"
           [attr.aria-expanded]="isExpanded"

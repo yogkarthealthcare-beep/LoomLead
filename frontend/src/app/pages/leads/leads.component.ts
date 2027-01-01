@@ -11,7 +11,6 @@ import { ExtensionGuideService } from '../../services/extension-guide.service';
 import {
   HoldConfirmButtonComponent,
   LiquidHeartComponent,
-  MagneticDirective,
   OriginMenuComponent,
   ProgressButtonComponent,
   ProgressButtonState,
@@ -31,7 +30,6 @@ import {
     RouterModule,
     HoldConfirmButtonComponent,
     LiquidHeartComponent,
-    MagneticDirective,
     OriginMenuComponent,
     ProgressButtonComponent,
     SearchExpandComponent,

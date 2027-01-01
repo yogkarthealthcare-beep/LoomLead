@@ -82,6 +82,10 @@ export class AppComponent {
     return this.router.url.includes('/login');
   }
 
+  public get isLeadsPage(): boolean {
+    return this.router.url.startsWith('/leads');
+  }
+
   public get currentUser(): UserSession | null {
     return this.authService.currentUserValue;
   }

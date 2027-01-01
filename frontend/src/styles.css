@@ -260,21 +260,16 @@ small,
   font-weight: 700;
 }
 
-/* Sticky Top Navbar (Opaque solid surface — no blanket glass clutter) */
+/* Sticky Top Navbar (52px exact height) */
 .crm-navbar {
   position: sticky;
   top: 0;
   z-index: var(--z-navbar);
-  min-height: 60px;
+  height: 52px;
+  min-height: 52px;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
-  padding: var(--space-2) var(--space-4) !important;
-}
-
-@media (min-width: 768px) {
-  .crm-navbar {
-    padding: var(--space-2) var(--space-6) !important;
-  }
+  padding: 0 var(--space-4) !important;
 }
 
 /* Mobile Bottom Navigation */
@@ -492,7 +487,7 @@ small,
 }
 
 /* ========================================================================== */
-/* INTERACTIVE CONTROLS: >=44PX TOUCH TARGETS & EXPLICIT ALL-STATE FEEDBACK   */
+/* INTERACTIVE CONTROLS: 32px DENSE DESKTOP / >=44px TOUCH TAP TARGETS        */
 /* ========================================================================== */
 
 :focus-visible {
@@ -502,25 +497,40 @@ small,
 
 .btn,
 .btn-sm,
+.btn-lg,
 .form-control,
 .form-select,
 .nav-pills .nav-link,
-.ll-segmented .nav-link,
-.ll-heart-btn {
-  min-height: 44px !important;
+.ll-segmented .nav-link {
+  height: 32px;
+  min-height: 32px !important;
+  font-size: 13px !important;
+  padding: 0 12px;
+  border-radius: 6px !important;
+}
+
+textarea.form-control {
+  height: auto !important;
+  min-height: 84px !important;
+  padding: 8px 12px !important;
+}
+
+.btn .bi,
+.btn-sm .bi,
+.nav-link .bi,
+.ll-search-input-shell .bi {
+  font-size: 16px;
+  line-height: 1;
 }
 
 .btn,
 .btn-sm {
-  font-size: var(--text-caption);
   font-weight: 600;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  line-height: 1.25;
+  gap: 6px;
+  line-height: 1.2;
   transition: background-color var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast), transform var(--motion-fast), opacity var(--motion-fast);
 }
 
@@ -531,15 +541,240 @@ small,
 
 .btn-action-icon,
 .ll-heart-btn {
-  width: 44px !important;
-  min-width: 44px !important;
-  height: 44px !important;
-  min-height: 44px !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
   padding: 0 !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-sm);
+  border-radius: 6px !important;
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 767.98px) {
+  .btn,
+  .btn-sm,
+  .btn-lg,
+  .form-control,
+  .form-select,
+  .nav-pills .nav-link,
+  .ll-segmented .nav-link {
+    min-height: 44px !important;
+    height: auto;
+  }
+
+  textarea.form-control {
+    min-height: 88px !important;
+  }
+
+  .btn-action-icon,
+  .ll-heart-btn {
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+  }
+}
+
+/* ========================================================================== */
+/* DENSE LINEAR/ATTIO LEADS PAGE LAYOUT SYSTEM                                */
+/* ========================================================================== */
+
+.ll-dense-crm {
+  width: 100%;
+  max-width: none;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ll-dense-header {
+  min-height: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.ll-dense-title {
+  font-family: var(--font-display);
+  font-size: 20px !important;
+  line-height: 1.2 !important;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.ll-dense-counts {
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.ll-dense-filters {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ll-dense-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ll-dense-tabs {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-subtle);
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  gap: 2px;
+}
+
+.ll-dense-tabs .nav-link {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 12px !important;
+  font-size: 13px !important;
+  border-radius: 5px !important;
+  color: var(--text-secondary);
+}
+
+.ll-dense-table-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  overflow: visible;
+}
+
+.ll-dense-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+@media (min-width: 1280px) {
+  .ll-dense-table-wrap {
+    overflow-x: visible;
+  }
+}
+
+.ll-dense-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+}
+
+.ll-dense-table thead tr {
+  height: 36px;
+  background: var(--bg-canvas);
+}
+
+.ll-dense-table thead th {
+  height: 36px !important;
+  padding: 0 12px !important;
+  font-size: 12px !important;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.ll-dense-table tbody tr {
+  height: 48px;
+}
+
+.ll-dense-table tbody td {
+  height: 48px !important;
+  padding: 0 12px !important;
+  font-size: 13px !important;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.ll-dense-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ll-dense-table .form-check-input {
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 auto;
+  display: block;
+}
+
+.ll-dense-table .btn-action-icon,
+.ll-dense-table .ll-heart-btn {
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 767.98px) {
+  .ll-dense-table .btn-action-icon,
+  .ll-dense-table .ll-heart-btn {
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+  }
+}
+
+.ll-dense-pagination {
+  min-height: 44px;
+  padding: 6px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
+@media (min-width: 1024px) {
+  .ll-dense-pagination {
+    height: 44px;
+    padding: 0 12px;
+  }
+}
+
+.ll-search-input-shell {
+  height: 32px;
+  min-height: 32px;
+  border-radius: 6px !important;
+  padding: 0 10px !important;
+}
+
+.ll-search-input-shell .form-control {
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 767.98px) {
+  .ll-search-input-shell,
+  .ll-search-input-shell .form-control,
+  .ll-dense-tabs .nav-link {
+    min-height: 44px !important;
+    height: auto !important;
+  }
 }
 
 /* Primary & Solid Buttons (Accessible >=4.5:1 Contrast) */
