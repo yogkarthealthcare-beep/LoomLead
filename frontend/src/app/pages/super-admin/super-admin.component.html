@@ -1,18 +1,22 @@
 <div class="container-fluid py-3 px-3">
   <!-- Super Admin Header -->
-  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <div>
-      <div class="d-flex align-items-center gap-1 mb-1">
-        <img src="assets/logo-icon.png" alt="LoomLead" style="width: 18px; height: 18px; object-fit: contain;">
-        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-0 rounded-pill" style="font-size: 0.65rem;">
-          <i class="bi bi-shield-lock-fill me-1"></i> Super Admin Portal
-        </span>
+  <div class="ll-page-header d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3">
+    <div class="d-flex align-items-start align-items-sm-center gap-3">
+      <div class="ll-page-icon text-white" style="background: linear-gradient(135deg, #4f46e5 0%, #be123c 100%);">
+        <i class="bi bi-shield-lock-fill"></i>
       </div>
-      <h5 class="fw-bold mb-0" style="font-size: 1.15rem;">Platform SaaS Owner Dashboard</h5>
-      <span class="text-muted" style="font-size: 0.72rem;">Manage all tenant companies, platform subscription revenue, and system settings.</span>
+      <div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <h5 class="ll-page-title mb-0">Platform SaaS Owner</h5>
+          <span class="badge bg-danger-subtle text-danger" style="font-size: 0.68rem; border-radius: 7px;">Super Admin</span>
+        </div>
+        <div class="ll-page-subtitle mt-1">
+          Manage registered tenant companies, subscription revenue, and workspace access.
+        </div>
+      </div>
     </div>
-    <div class="d-flex align-items-center gap-1">
-      <button class="btn btn-primary btn-sm shadow-sm" style="font-size: 0.75rem; height: 28px;">
+    <div>
+      <button class="btn btn-gradient-primary btn-sm px-3 w-100 w-sm-auto shadow-xs">
         <i class="bi bi-megaphone-fill me-1"></i> Broadcast Announcement
       </button>
     </div>
@@ -25,75 +29,110 @@
   </div>
 
   <!-- Platform Financial KPIs -->
-  <div class="row g-2 mb-3">
-    <div class="col-md-3">
-      <div class="kpi-card">
-        <div class="text-muted fw-semibold text-uppercase" style="font-size: 0.65rem;">Monthly Recurring Revenue (MRR)</div>
-        <h4 class="fw-bold my-1 text-primary" style="font-size: 1.35rem;">₹{{ totalMrr | number }}</h4>
-        <span class="text-success fw-semibold" style="font-size: 0.68rem;"><i class="bi bi-arrow-up-short"></i> Live Platform MRR</span>
+  <div class="row g-3 mb-3">
+    <div class="col-md-3 col-6">
+      <div class="kpi-card h-100">
+        <div class="text-muted fw-bold text-uppercase" style="font-size: 0.64rem; letter-spacing: 0.05em;">Platform MRR</div>
+        <h4 class="fw-bold my-1 text-primary font-monospace" style="font-size: 1.35rem;">₹{{ totalMrr | number }}</h4>
+        <span class="text-success fw-semibold" style="font-size: 0.68rem;"><i class="bi bi-arrow-up-short"></i> Live MRR</span>
       </div>
     </div>
-    <div class="col-md-3">
-      <div class="kpi-card">
-        <div class="text-muted fw-semibold text-uppercase" style="font-size: 0.65rem;">Total Registered Companies</div>
-        <h4 class="fw-bold my-1 text-dark" style="font-size: 1.35rem;">{{ totalTenants }}</h4>
-        <span class="text-muted" style="font-size: 0.68rem;">Active tenant instances</span>
+    <div class="col-md-3 col-6">
+      <div class="kpi-card h-100">
+        <div class="text-muted fw-bold text-uppercase" style="font-size: 0.64rem; letter-spacing: 0.05em;">Total Companies</div>
+        <h4 class="fw-bold my-1 text-dark font-monospace" style="font-size: 1.35rem;">{{ totalTenants }}</h4>
+        <span class="text-muted" style="font-size: 0.68rem;">Active instances</span>
       </div>
     </div>
-    <div class="col-md-3">
-      <div class="kpi-card">
-        <div class="text-muted fw-semibold text-uppercase" style="font-size: 0.65rem;">Active Paying Subscribers</div>
-        <h4 class="fw-bold my-1 text-success" style="font-size: 1.35rem;">{{ activeSubscribers }}</h4>
+    <div class="col-md-3 col-6">
+      <div class="kpi-card h-100">
+        <div class="text-muted fw-bold text-uppercase" style="font-size: 0.64rem; letter-spacing: 0.05em;">Paying Subscribers</div>
+        <h4 class="fw-bold my-1 text-success font-monospace" style="font-size: 1.35rem;">{{ activeSubscribers }}</h4>
         <span class="text-success fw-semibold" style="font-size: 0.68rem;">Verified active</span>
       </div>
     </div>
-    <div class="col-md-3">
-      <div class="kpi-card">
-        <div class="text-muted fw-semibold text-uppercase" style="font-size: 0.65rem;">Total Platform Leads</div>
-        <h4 class="fw-bold my-1 text-dark" style="font-size: 1.35rem;">{{ totalPlatformLeads }}</h4>
-        <span class="text-primary fw-semibold" style="font-size: 0.68rem;">Stored in PostgreSQL</span>
+    <div class="col-md-3 col-6">
+      <div class="kpi-card h-100">
+        <div class="text-muted fw-bold text-uppercase" style="font-size: 0.64rem; letter-spacing: 0.05em;">Platform Leads</div>
+        <h4 class="fw-bold my-1 text-dark font-monospace" style="font-size: 1.35rem;">{{ totalPlatformLeads }}</h4>
+        <span class="text-primary fw-semibold" style="font-size: 0.68rem;">PostgreSQL DB</span>
       </div>
     </div>
   </div>
 
   <!-- Search & Filter Tenants -->
-  <div class="card border-0 shadow-sm mb-3">
-    <div class="card-body p-2">
+  <div class="card mb-3">
+    <div class="card-body p-3">
       <div class="row g-2 align-items-center">
-        <div class="col-md-7">
+        <div class="col-12 col-md-7">
           <div class="input-group input-group-sm">
-            <span class="input-group-text bg-white py-0"><i class="bi bi-search text-muted" style="font-size: 0.72rem;"></i></span>
-            <input type="text" class="form-control" style="height: 30px; font-size: 0.76rem;" placeholder="Search companies, owners, or email..." [(ngModel)]="searchTerm" (input)="filterTenants()">
+            <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" class="form-control border-start-0" placeholder="Search companies, owners, or email..." [(ngModel)]="searchTerm" (input)="filterTenants()">
           </div>
         </div>
-        <div class="col-md-3">
-          <select class="form-select form-select-sm" style="height: 30px; font-size: 0.76rem;" [(ngModel)]="selectedStatus" (change)="filterTenants()">
+        <div class="col-6 col-md-3">
+          <select class="form-select form-select-sm" [(ngModel)]="selectedStatus" (change)="filterTenants()" aria-label="Filter tenant status">
             <option value="All">All Statuses</option>
-            <option value="Active">Active Subscriptions</option>
+            <option value="Active">Active</option>
             <option value="Expired">Expired</option>
             <option value="Suspended">Suspended</option>
           </select>
         </div>
-        <div class="col-md-2">
-          <button class="btn btn-outline-secondary btn-sm w-100" style="height: 30px; font-size: 0.75rem;" (click)="searchTerm = ''; selectedStatus = 'All'; filterTenants()">
-            Reset
+        <div class="col-6 col-md-2">
+          <button class="btn btn-outline-secondary btn-sm bg-white w-100" (click)="searchTerm = ''; selectedStatus = 'All'; filterTenants()">
+            <i class="bi bi-arrow-counterclockwise"></i> <span>Reset</span>
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Tenants Table -->
-  <div class="card border-0 shadow-sm">
-    <div class="card-header bg-white border-bottom py-2 px-3">
-      <h6 class="fw-bold mb-0" style="font-size: 0.85rem;">Registered Tenant Accounts</h6>
+  <!-- Tenants Card -->
+  <div class="card">
+    <div class="card-header bg-transparent border-bottom py-3 px-3 d-flex justify-content-between align-items-center">
+      <h6 class="fw-bold mb-0" style="font-size: 0.9rem;">Registered Tenant Accounts</h6>
+      <span class="badge bg-light text-secondary border" style="font-size: 0.7rem;">{{ filteredTenants.length }} Total</span>
     </div>
-    <div class="table-responsive">
+
+    <!-- Mobile Tenant Cards -->
+    <div class="d-block d-md-none p-3">
+      <div *ngFor="let t of filteredTenants | paginate:currentPage:10" class="ll-lead-card">
+        <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+          <div class="d-flex align-items-center gap-2 min-w-0">
+            <div class="ll-avatar-badge">{{ (t.name || 'CO').trim().slice(0, 2).toUpperCase() }}</div>
+            <div class="min-w-0">
+              <div class="fw-bold text-dark text-truncate" style="font-size: 0.9rem;">{{ t.name }}</div>
+              <div class="text-muted small text-truncate">{{ t.owner }} &bull; {{ t.email }}</div>
+            </div>
+          </div>
+          <span class="badge badge-tag flex-shrink-0" [class.bg-success-subtle]="t.status === 'Active'" [class.text-success]="t.status === 'Active'" [class.bg-danger-subtle]="t.status !== 'Active'" [class.text-danger]="t.status !== 'Active'">
+            {{ t.status }}
+          </span>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <span class="badge bg-primary-subtle text-primary badge-tag">{{ t.plan }}</span>
+          <span class="text-muted small">{{ t.users }} Users</span>
+          <span class="text-muted small">{{ t.leads }} Leads</span>
+          <span class="text-muted small">Exp: {{ t.expiry }}</span>
+        </div>
+        <div class="d-flex gap-2 pt-2 border-top border-light">
+          <button class="btn btn-outline-primary btn-sm flex-grow-1" (click)="impersonate(t)">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Login As
+          </button>
+          <button class="btn btn-outline-danger btn-sm px-3" (click)="toggleStatus(t)">
+            <i class="bi bi-slash-circle me-1"></i> {{ t.status === 'Active' ? 'Suspend' : 'Activate' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop Table -->
+    <div class="table-responsive d-none d-md-block">
       <table class="table table-hover align-middle mb-0 table-sm">
         <thead class="table-light">
           <tr>
             <th>COMPANY NAME</th>
-            <th>OWNER & CONTACT</th>
+            <th>OWNER &amp; CONTACT</th>
             <th>CURRENT PLAN</th>
             <th>TEAM USERS</th>
             <th>STORED LEADS</th>
@@ -105,7 +144,7 @@
         <tbody>
           <tr *ngFor="let t of filteredTenants | paginate:currentPage:10">
             <td>
-              <div class="fw-semibold text-dark" style="font-size: 0.8rem; line-height: 1.2;">{{ t.name }}</div>
+              <div class="fw-semibold text-dark" style="font-size: 0.82rem; line-height: 1.2;">{{ t.name }}</div>
               <small class="text-muted" style="font-size: 0.68rem;">ID: {{ t.id }}</small>
             </td>
             <td>
@@ -133,11 +172,9 @@
             </td>
             <td class="text-end">
               <div class="btn-group">
-                <!-- Impersonate -->
                 <button class="btn btn-outline-primary btn-action-icon" (click)="impersonate(t)" title="Login as Tenant (Impersonation)">
                   <i class="bi bi-box-arrow-in-right"></i>
                 </button>
-                <!-- Toggle Suspend -->
                 <button class="btn btn-outline-danger btn-action-icon" (click)="toggleStatus(t)" [title]="t.status === 'Active' ? 'Suspend Account' : 'Activate Account'">
                   <i class="bi bi-slash-circle"></i>
                 </button>
