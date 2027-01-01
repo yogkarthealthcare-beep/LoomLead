@@ -596,7 +596,24 @@ textarea.form-control {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 12px;
+  gap: 8px;
+}
+
+.ll-dense-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (min-width: 1200px) {
+  .ll-dense-header {
+    flex-wrap: nowrap;
+    height: 40px;
+  }
+  .ll-dense-header-actions {
+    flex-wrap: nowrap;
+  }
 }
 
 .ll-dense-title {
@@ -607,10 +624,11 @@ textarea.form-control {
   color: var(--text-primary);
   margin: 0;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .ll-dense-counts {
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--text-muted);
   white-space: nowrap;
 }
@@ -705,6 +723,20 @@ textarea.form-control {
   background: var(--bg-surface);
 }
 
+.ll-dense-table th.ll-col-icon,
+.ll-dense-table td.ll-col-icon {
+  width: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  padding: 0 4px !important;
+}
+
+.ll-score-trigger-btn {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 !important;
+}
+
 .ll-dense-table tbody tr:last-child td {
   border-bottom: none;
 }
@@ -725,6 +757,12 @@ textarea.form-control {
 }
 
 @media (hover: none) and (pointer: coarse), (max-width: 767.98px) {
+  .ll-dense-tabs .nav-link,
+  .ll-score-trigger-btn {
+    min-height: 44px !important;
+    height: auto !important;
+  }
+
   .ll-dense-table .btn-action-icon,
   .ll-dense-table .ll-heart-btn {
     width: 44px !important;
