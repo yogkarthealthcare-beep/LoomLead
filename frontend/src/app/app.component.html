@@ -329,8 +329,12 @@
 
     <div class="p-2 bg-white border-top">
       <div class="input-group">
-        <input type="text" class="form-control"
-          placeholder="Type command e.g. Hot leads dikhao..." [(ngModel)]="aiPromptInput" (keyup.enter)="sendAiPrompt()">
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Type command e.g. Hot leads dikhao..."
+          [(ngModel)]="aiPromptInput"
+          (keyup.enter)="sendAiPrompt()" />
         <button class="btn btn-primary btn-sm px-2" (click)="sendAiPrompt()" [disabled]="!aiPromptInput">
           <i class="bi bi-send-fill" style="font-size: 0.72rem;"></i>
         </button>
