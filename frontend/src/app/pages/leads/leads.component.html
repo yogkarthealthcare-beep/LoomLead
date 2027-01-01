@@ -1,7 +1,7 @@
 <div class="ll-dense-crm">
   <!-- Header: Single 40px Row, No Card, No Big Icon -->
   <header class="ll-dense-header">
-    <div class="d-flex align-items-baseline gap-2 flex-wrap">
+    <div class="d-flex align-items-baseline gap-2" style="min-width: 0; flex: 1 1 auto;">
       <h1 class="ll-dense-title">Leads &amp; Contacts</h1>
       <span class="ll-dense-counts">
         {{ filteredLeads.length }} of {{ leads.length }} &bull;
@@ -436,11 +436,11 @@
               <i class="bi bi-heart"></i>
             </th>
             <th>LEAD</th>
-            <th style="width: 128px;">PHONE</th>
-            <th *ngIf="columns.company" style="max-width: 170px;">CITY &amp; CATEGORY</th>
-            <th *ngIf="columns.source" style="width: 78px;">SOURCE</th>
-            <th *ngIf="columns.score" style="width: 82px;">SCORE</th>
-            <th *ngIf="columns.status" style="width: 88px;">STATUS</th>
+            <th class="ll-col-phone">PHONE</th>
+            <th *ngIf="columns.company" class="ll-col-city">CITY &amp; CATEGORY</th>
+            <th *ngIf="columns.source" class="ll-col-source">SOURCE</th>
+            <th *ngIf="columns.score" class="ll-col-score">SCORE</th>
+            <th *ngIf="columns.status" class="ll-col-status">STATUS</th>
             <th style="width: 158px;" class="text-end">ACTIONS</th>
           </tr>
         </thead>
@@ -473,23 +473,23 @@
                 </span>
               </div>
             </td>
-            <td class="text-nowrap">
+            <td class="ll-col-phone text-nowrap">
               <span class="fw-medium font-monospace text-dark" style="font-size: 12.5px;">{{ lead.phone || '-' }}</span>
             </td>
-            <td *ngIf="columns.company" style="max-width: 170px;">
+            <td *ngIf="columns.company" class="ll-col-city">
               <div class="text-truncate text-secondary" style="font-size: 13px;" [title]="(lead.city || lead.company_name || '') + (lead.category ? ' · ' + lead.category : '')">
                 <span class="text-dark">{{ lead.city || lead.company_name || '-' }}</span>
                 <span *ngIf="lead.category" class="text-muted"> &middot; {{ lead.category }}</span>
               </div>
             </td>
-            <td *ngIf="columns.source" class="text-nowrap">
+            <td *ngIf="columns.source" class="ll-col-source text-nowrap">
               <span *ngIf="isExcelSource(lead.source)" class="badge bg-success-subtle text-success badge-tag">Excel</span>
               <span *ngIf="isGoogleMapsSource(lead.source)" class="badge bg-primary-subtle text-primary badge-tag">Maps</span>
-              <span *ngIf="!isExcelSource(lead.source) && !isGoogleMapsSource(lead.source)" class="badge bg-light text-secondary border badge-tag">
+              <span *ngIf="!isExcelSource(lead.source) && !isGoogleMapsSource(lead.source)" class="badge bg-light text-secondary border badge-tag" [title]="getSourceDisplayLabel(lead.source)">
                 {{ getSourceDisplayLabel(lead.source) }}
               </span>
             </td>
-            <td *ngIf="columns.score" class="text-nowrap">
+            <td *ngIf="columns.score" class="ll-col-score text-nowrap">
               <button type="button" class="btn ll-score-trigger-btn border-0 bg-transparent" (click)="openScoreBreakdown(lead)" title="Click to view Score Breakdown factors">
                 <span class="badge badge-tag"
                       [class.bg-danger-subtle]="lead.score === 'Hot'"
@@ -502,7 +502,7 @@
                 </span>
               </button>
             </td>
-            <td *ngIf="columns.status" class="text-nowrap">
+            <td *ngIf="columns.status" class="ll-col-status text-nowrap">
               <span class="badge badge-tag"
                     [class.bg-primary-subtle]="lead.status === 'New'"
                     [class.text-primary]="lead.status === 'New'"

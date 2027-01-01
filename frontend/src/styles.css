@@ -613,6 +613,7 @@ textarea.form-control {
   }
   .ll-dense-header-actions {
     flex-wrap: nowrap;
+    flex-shrink: 0;
   }
 }
 
@@ -631,6 +632,8 @@ textarea.form-control {
   font-size: 12.5px;
   color: var(--text-muted);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ll-dense-filters {
@@ -652,6 +655,8 @@ textarea.form-control {
 
 .ll-dense-tabs {
   display: inline-flex;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
   align-items: center;
   background: var(--bg-subtle);
   padding: 2px;
@@ -666,6 +671,8 @@ textarea.form-control {
   padding: 0 12px !important;
   font-size: 13px !important;
   border-radius: 5px !important;
+  white-space: nowrap;
+  flex-shrink: 0;
   color: var(--text-secondary);
 }
 
@@ -729,6 +736,44 @@ textarea.form-control {
   min-width: 40px !important;
   max-width: 40px !important;
   padding: 0 4px !important;
+}
+
+.ll-dense-table th.ll-col-source,
+.ll-dense-table td.ll-col-source {
+  width: 84px;
+  max-width: 84px;
+}
+
+.ll-dense-table td.ll-col-source .badge-tag {
+  max-width: 60px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.ll-dense-table th.ll-col-score,
+.ll-dense-table td.ll-col-score {
+  width: 84px;
+  max-width: 84px;
+}
+
+.ll-dense-table th.ll-col-status,
+.ll-dense-table td.ll-col-status {
+  width: 88px;
+  max-width: 88px;
+}
+
+.ll-dense-table th.ll-col-phone,
+.ll-dense-table td.ll-col-phone {
+  width: 126px;
+  max-width: 126px;
+}
+
+.ll-dense-table th.ll-col-city,
+.ll-dense-table td.ll-col-city {
+  max-width: 150px;
+  overflow: hidden;
 }
 
 .ll-score-trigger-btn {
